@@ -117,7 +117,9 @@ namespace Erumperem.Combat.Runtime
                 if (action.Actor.Identity.Faction == Faction.Enemy &&
                     _unitVisualSynchronizer.TryGetAnimationController(action.Actor.Identity.Id, out enemyActorVisual))
                 {
-                    var attackHoldSeconds = enemyActorVisual.ComputeAttackPresentationDurationSeconds(_settings.EnemyAttackClipMarginSeconds);
+                    var attackHoldSeconds = enemyActorVisual.ComputeAttackPresentationDurationSeconds(
+                        _settings.EnemyAttackClipMarginSeconds,
+                        action.Skill?.Role ?? SkillRole.None);
                     playSeconds = Mathf.Max(playSeconds, attackHoldSeconds);
                 }
 
@@ -155,7 +157,10 @@ namespace Erumperem.Combat.Runtime
                     _session.OngoingPresentationActorCombatantId,
                     _session.OngoingPresentationTargetCombatantId,
                     action.Skill?.Id ?? string.Empty);
-                enemyActorVisual?.NotifyAttackPresentationBegin(playSeconds, speedMultiplier);
+                enemyActorVisual?.NotifyAttackPresentationBegin(
+                    playSeconds,
+                    speedMultiplier,
+                    action.Skill?.Role ?? SkillRole.None);
 
                 var startEventIndex = _session.EventCollector.Events.Count;
                 _session.Simulator.ResolveChosenAction(_session.State, action);
