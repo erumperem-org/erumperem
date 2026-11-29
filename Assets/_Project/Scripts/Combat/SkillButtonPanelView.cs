@@ -65,7 +65,6 @@ namespace Erumperem.Combat
         private const float BorderThickness = 1.5f;
         private const float BorderGap = 0f;
 
-        private static readonly Color SelectedBorderColor = new(1f, 0.8f, 0.25f, 1f);
         private const float IdleIconBrightness = 0.8f;
 
         private static readonly Color UnusableIconTint = new(0.45f, 0.45f, 0.45f, 0.55f);
@@ -254,21 +253,14 @@ namespace Erumperem.Combat
             return _state.IsFocused ? FocusedScale : 1f;
         }
 
-        // Só a skill selecionada ganha borda (fina e fixa); hover é apenas o ícone clareando.
+        // A moldura fixa do HUD (FrontGround) já marca a skill central; uma segunda borda aqui duplicava o outline.
         private void ApplyBorder()
         {
-            if (_borderGroup == null)
-            {
-                return;
-            }
-
             StopSelectedPulse();
-            if (_state.IsSelected)
+            if (_borderGroup != null)
             {
-                SetBorderColor(SelectedBorderColor);
+                _borderGroup.alpha = 0f;
             }
-
-            _borderGroup.alpha = _state.IsSelected ? 1f : 0f;
         }
 
         private void SetBorderColor(Color color)
