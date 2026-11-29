@@ -36,6 +36,7 @@ namespace Erumperem.Characters
         [SerializeField] private double burnResistance = 0.05;
         [SerializeField] private double blightResistance = 0.05;
         [SerializeField] private double stunResistance = 0.05;
+        [SerializeField] private double bleedResistance = 0.05;
 
         [SerializeField] private ElementType elementType = ElementType.Anomaly;
 
@@ -56,7 +57,8 @@ namespace Erumperem.Characters
                 blightResistance,
                 stunResistance,
                 elementType,
-                preserveCurrentHitPoints);
+                preserveCurrentHitPoints,
+                bleedResistance: bleedResistance);
         }
     }
 }
