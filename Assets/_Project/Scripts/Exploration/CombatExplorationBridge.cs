@@ -63,6 +63,8 @@ public sealed class CombatExplorationBridge : MonoBehaviour
     private int _pendingHorseBossEnemySlotIndex = -1;
     private string _explorationSceneNameAtCombatEntry;
     private bool _combatEntryPrepareCompleted;
+    private readonly Dictionary<string, int> _seededStartHitPointsByCharacter =
+        new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
     private static bool _hasStaticPendingHorseBossEncounter;
     private static int _staticPendingHorseBossEnemySlotIndex = -1;
@@ -474,8 +476,10 @@ public sealed class CombatExplorationBridge : MonoBehaviour
             var hitPointsBeforeSeed = ally.Health.CurrentHp;
             var maxHitPointsBeforeSeed = ally.Health.MaxHp;
 
-            int maxHitPoints = Mathf.RoundToInt(allyHealth.MaxHealth);
-            int currentHitPoints = Mathf.Clamp(Mathf.RoundToInt(allyHealth.CurrentHealth), 0, maxHitPoints);
+            // O máximo de combate (stats + deltas) já foi escrito pelo catálogo; o overworld só define o atual.
+            int maxHitPoints = maxHitPointsBeforeSeed;
+            int currentHitPoints = CombatHitPointCarryover.ResolveStartHitPoints(allyHealth.CurrentHealth, maxHitPoints);
+            _seededStartHitPointsByCharacter[characterName] = currentHitPoints;
 
             ally.Health = new HealthComponent
             {
@@ -509,9 +513,42 @@ public sealed class CombatExplorationBridge : MonoBehaviour
             LogCategory.Player);
     }
 
+    /// <summary>
+    /// Reaplica o HP inicial salvo depois de os stats de combate serem escritos (escrever um
+    /// máximo novo desloca o HP atual). Chamar após o início de iniciativa.
+    /// </summary>
+    public void ReapplyCombatStartHitPoints(BattleState battleState)
+    {
+        if (battleState == null)
+        {
+            return;
+        }
+
+        var allies = battleState.Allies;
+        var combatAllyCharacterNames = CombatPartyResolver.GetCombatAllyCharacterNames();
+        for (int allyIndex = 0; allyIndex < allies.Count && allyIndex < combatAllyCharacterNames.Count; allyIndex++)
+        {
+            if (!_seededStartHitPointsByCharacter.TryGetValue(combatAllyCharacterNames[allyIndex], out var savedHitPoints))
+            {
+                continue;
+            }
+
+            var ally = allies[allyIndex];
+            var currentHitPoints = CombatHitPointCarryover.ResolveStartHitPoints(savedHitPoints, ally.Health.MaxHp);
+            ally.Health = new HealthComponent
+            {
+                MaxHp = ally.Health.MaxHp,
+                CurrentHp = currentHitPoints,
+                IsDead = currentHitPoints <= 0,
+                IsDeathblowPending = false,
+            };
+        }
+    }
+
     /// <summary>Regista o resultado do combate, persiste HP/corrupção e bloqueia spawn temporário.</summary>
     public void NotifyCombatEnded(BattleState battleState, bool alliesWon)
     {
+        _seededStartHitPointsByCharacter.Clear();
         _combatEntryPrepareCompleted = false;
         _cachedPendingCombatAllyCharacterNames = null;
         CombatEntrySnapshotCache.Clear();
@@ -556,7 +593,8 @@ public sealed class CombatExplorationBridge : MonoBehaviour
             battleState,
             CombatPartyResolver.GetCombatAllyCharacterNames(),
             ResolvePostCombatCorruptionValue(battleState),
-            persistToDisk: true);
+            persistToDisk: true,
+            alliesWon: alliesWon);
 
         LoggerService.PrintLogMessage(LogLevel.Debug,
             "[COMBAT-BRIDGE] HP e corrupção pós-combate persistidos.",
