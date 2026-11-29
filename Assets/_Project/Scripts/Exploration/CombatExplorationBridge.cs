@@ -72,6 +72,21 @@ public sealed class CombatExplorationBridge : MonoBehaviour
     private static bool _staticEnteredCombatFromHorseBoss;
     private static IReadOnlyList<string> _cachedPendingCombatAllyCharacterNames;
     private static string _staticPendingHorseBossInstanceId;
+
+    /// <summary>Boss do overworld a spawnar (engine id: mutated_steed, chimera, ankoku_matsuda).</summary>
+    public const string DefaultBossArchetypeId = "mutated_steed";
+
+    private static string _staticPendingBossArchetypeId = DefaultBossArchetypeId;
+
+    /// <summary>Lê e repõe o arquétipo de boss registado pelo contacto do overworld.</summary>
+    public static string ConsumePendingBossArchetypeId()
+    {
+        var bossArchetypeId = string.IsNullOrWhiteSpace(_staticPendingBossArchetypeId)
+            ? DefaultBossArchetypeId
+            : _staticPendingBossArchetypeId;
+        _staticPendingBossArchetypeId = DefaultBossArchetypeId;
+        return bossArchetypeId;
+    }
     private static readonly HashSet<string> DefeatedHorseBossInstanceIds = new HashSet<string>(StringComparer.Ordinal);
 
     /// <summary>Indica se a instância de Horse Boss do overworld já foi derrotada nesta sessão.</summary>
@@ -161,9 +176,13 @@ public sealed class CombatExplorationBridge : MonoBehaviour
     /// </summary>
     public static void RegisterHorseBossOverworldEncounter(
         string horseBossInstanceId,
-        int enemyRosterSize = DefaultCombatEnemyRosterSize)
+        int enemyRosterSize = DefaultCombatEnemyRosterSize,
+        string bossArchetypeId = DefaultBossArchetypeId)
     {
         _staticPendingHorseBossInstanceId = horseBossInstanceId;
+        _staticPendingBossArchetypeId = string.IsNullOrWhiteSpace(bossArchetypeId)
+            ? DefaultBossArchetypeId
+            : bossArchetypeId.Trim();
 
         if (Instance != null)
         {

@@ -13,7 +13,9 @@ public static class BossRules
     public const int MaxLivingOpponents = 4;
 
     public static string ArchetypeOf(Combatant combatant) =>
-        EnemyCatalogIdentity.TryResolveEnemyCatalogId(combatant, out var id) ? id : string.Empty;
+        EnemyCatalogIdentity.TryResolveEnemyCatalogId(combatant, out var id)
+            ? EnemyCatalogIdentity.ToSnakeCase(id)
+            : string.Empty;
 
     private static IEnumerable<Combatant> LivingOtherAllies(BattleState state, Combatant actor) =>
         (actor.Position.Side == Side.Allies ? state.Allies : state.Enemies)

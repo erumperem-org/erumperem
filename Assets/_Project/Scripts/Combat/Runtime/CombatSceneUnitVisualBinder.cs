@@ -16,8 +16,9 @@ namespace Erumperem.Combat.Runtime
     /// </summary>
     public sealed class CombatSceneUnitVisualBinder
     {
-        private const string HorseBossCharacterStatId = "HorseBoss";
-        private static readonly string[] RandomEncounterExcludedCharacterStatIds = { HorseBossCharacterStatId };
+        /// <summary>Bosses only enter through a boss encounter (overworld contact), never the random roster.</summary>
+        private static readonly string[] RandomEncounterExcludedCharacterStatIds =
+            { "MutatedSteed", "Chimera", "AnkokuMatsuda" };
 
         private readonly CombatSessionRuntime _session;
         private readonly CombatUnitVisualSynchronizer _unitVisualSynchronizer;
@@ -130,20 +131,33 @@ namespace Erumperem.Combat.Runtime
 
             ExplorationLoadContext.EnsureRuntimeInstance();
 
-            var horseBossEnemySlotIndex = -1;
-            var hasHorseBossEncounter = CombatExplorationBridge.TryConsumePendingHorseBossEncounter(
-                out horseBossEnemySlotIndex);
+            var bossEnemySlotIndex = -1;
+            var hasBossEncounter = CombatExplorationBridge.TryConsumePendingHorseBossEncounter(
+                out bossEnemySlotIndex);
+            var plannedArchetypeBySlot = new Dictionary<int, string>();
 
-            if (hasHorseBossEncounter)
+            if (hasBossEncounter)
             {
+                var bossArchetypeId = CombatExplorationBridge.ConsumePendingBossArchetypeId();
+                var placedMembers = EnemySpawnHelper.ApplyBossEncounter(
+                    _session.State,
+                    bossArchetypeId,
+                    bossEnemySlotIndex,
+                    _session.Random);
+                foreach (var placedMember in placedMembers)
+                {
+                    plannedArchetypeBySlot[placedMember.SlotIndex] = placedMember.ArchetypeId;
+                }
+
                 Debug.Log(
-                    $"CombatPrototypeController: encounter Horse Boss — slot enemy_{horseBossEnemySlotIndex + 1}.",
+                    $"CombatPrototypeController: encounter de boss '{bossArchetypeId}' — slot enemy_{bossEnemySlotIndex + 1}, " +
+                    $"{placedMembers.Count} combatentes colocados (boss + Escort).",
                     _settings.LogContext);
             }
             else
             {
                 Debug.Log(
-                    "CombatPrototypeController: combate normal (sem encounter Horse Boss pendente).",
+                    "CombatPrototypeController: combate normal (sem encounter de boss pendente).",
                     _settings.LogContext);
             }
 
@@ -159,7 +173,19 @@ namespace Erumperem.Combat.Runtime
                 var enemy = _session.State.Enemies[enemyIndex];
                 var enemyViewRoot = slotRoot;
 
-                if (_settings.SpawnEnemyModelsFromCatalog &&
+                if (plannedArchetypeBySlot.TryGetValue(enemyIndex, out var plannedArchetypeId))
+                {
+                    if (!TrySpawnArchetypeVisualAtSlot(slotRoot, enemy, plannedArchetypeId, out var archetypeViewRoot))
+                    {
+                        Debug.LogError(
+                            $"CombatPrototypeController: falha ao instanciar o visual de '{plannedArchetypeId}' em enemy_{enemyIndex + 1}.",
+                            _settings.LogContext);
+                        return false;
+                    }
+
+                    enemyViewRoot = archetypeViewRoot;
+                }
+                else if (_settings.SpawnEnemyModelsFromCatalog &&
                     _settings.EnemyVisualSpawnCatalog != null &&
                     TrySpawnRandomCatalogEnemyAtSlot(slotRoot, enemy, out var catalogEnemyViewRoot))
                 {
@@ -175,19 +201,6 @@ namespace Erumperem.Combat.Runtime
                         "CombatSceneUnitVisualBinder",
                         $"inimigo slot {enemyIndex + 1} sem spawn de catálogo (catalogNull={_settings.EnemyVisualSpawnCatalog == null})",
                         _settings.LogContext);
-                }
-
-                if (hasHorseBossEncounter && enemyIndex == horseBossEnemySlotIndex)
-                {
-                    if (!TryReplaceEnemySlotWithHorseBoss(slotRoot, enemy, out var horseBossViewRoot))
-                    {
-                        Debug.LogError(
-                            $"CombatPrototypeController: falha ao substituir enemy_{enemyIndex + 1} pelo Horse Boss.",
-                            _settings.LogContext);
-                        return false;
-                    }
-
-                    enemyViewRoot = horseBossViewRoot;
                 }
 
                 EnsureCombatCapsuleTagOnUnit(enemyViewRoot, enemy.Identity.Id);
@@ -303,59 +316,41 @@ namespace Erumperem.Combat.Runtime
             return true;
         }
 
-        private bool TryReplaceEnemySlotWithHorseBoss(
+        /// <summary>
+        /// Boss encounter member: the engine template was already applied by <see cref="EnemySpawnHelper.ApplyBossEncounter"/>;
+        /// this only instantiates the visual registered for the archetype.
+        /// </summary>
+        private bool TrySpawnArchetypeVisualAtSlot(
             Transform slotRoot,
             Combatant enemy,
-            out Transform horseBossViewRoot)
+            string archetypeId,
+            out Transform enemyViewRoot)
         {
-            horseBossViewRoot = slotRoot;
-            if (!TryResolveHorseBossVisualDefinition(out var horseBossVisual) ||
-                horseBossVisual.battlePrefab == null)
+            enemyViewRoot = slotRoot;
+            if (!TryResolveEnemyVisualDefinitionByArchetypeId(archetypeId, out var enemyVisualDefinition) ||
+                enemyVisualDefinition.battlePrefab == null)
             {
                 Debug.LogError(
-                    "CombatPrototypeController: HorseBossVisualDefinition ou battlePrefab em falta.",
+                    $"CombatPrototypeController: sem visual (battlePrefab) para o arquétipo '{archetypeId}'.",
                     _settings.LogContext);
                 return false;
             }
 
             EnemyVisualBattleInstaller.ClearSlotForEnemyVisualPrefab(slotRoot);
-
-            var horseBossTemplateApplied = EnemySpawnHelper.TryApplyEnemyArchetypeToCombatant(
-                _session.State,
-                enemy,
-                "horse_boss",
-                Array.Empty<string>());
-            if (!horseBossTemplateApplied)
-            {
-                Debug.LogWarning(
-                    "CombatPrototypeController: template horse_boss não encontrado; " +
-                    "aplicando só visual/stats do Horse Boss.",
-                    _settings.LogContext);
-            }
-
-            var alliesFacingReference = ResolveAlliesFacingReference();
-            var instantiatedHorseBossRoot = EnemyVisualBattleInstaller.InstantiateEnemyUnderSlot(
+            var instantiatedEnemyRoot = EnemyVisualBattleInstaller.InstantiateEnemyUnderSlot(
                 slotRoot,
-                horseBossVisual.battlePrefab,
-                alliesFacingReference);
-            if (instantiatedHorseBossRoot == null)
+                enemyVisualDefinition.battlePrefab,
+                ResolveAlliesFacingReference());
+            if (instantiatedEnemyRoot == null)
             {
-                Debug.LogError(
-                    "CombatPrototypeController: falha ao instanciar prefab do Horse Boss.",
-                    horseBossVisual.battlePrefab);
                 return false;
             }
 
-            horseBossViewRoot = instantiatedHorseBossRoot;
-            ApplyEnemyCombatantDataFromVisual(enemy, horseBossVisual, horseBossTemplateApplied);
-            ApplyEnemyPassiveIdsFromVisualDefinition(enemy, horseBossVisual);
-            AssignEnemyAlmanacCatalogIdentity(enemy, horseBossVisual);
-            _session.EnemyVisualByCombatantId[enemy.Identity.Id] = horseBossVisual;
-
-            Debug.Log(
-                $"CombatPrototypeController: Horse Boss aplicado a {enemy.Identity.Id} " +
-                $"(display '{enemy.Identity.DisplayName}').",
-                horseBossVisual);
+            enemyViewRoot = instantiatedEnemyRoot;
+            ApplyEnemyCombatantDataFromVisual(enemy, enemyVisualDefinition, engineTemplateApplied: true);
+            ApplyEnemyPassiveIdsFromVisualDefinition(enemy, enemyVisualDefinition);
+            AssignEnemyAlmanacCatalogIdentity(enemy, enemyVisualDefinition);
+            _session.EnemyVisualByCombatantId[enemy.Identity.Id] = enemyVisualDefinition;
             return true;
         }
 
@@ -534,44 +529,6 @@ namespace Erumperem.Combat.Runtime
             EnemyCatalogIdentity.AssignArchetypeTag(enemy, catalogId);
         }
 
-        private bool TryResolveHorseBossVisualDefinition(out EnemyVisualDefinition resolvedHorseBossVisualDefinition)
-        {
-            if (_settings.HorseBossVisualDefinition != null)
-            {
-                resolvedHorseBossVisualDefinition = _settings.HorseBossVisualDefinition;
-                return true;
-            }
-
-            if (TryResolveEnemyVisualDefinitionByArchetypeId("HorseBoss", out resolvedHorseBossVisualDefinition))
-            {
-                return true;
-            }
-
-            var loadedHorseBossDefinitions = Resources.FindObjectsOfTypeAll<EnemyVisualDefinition>();
-            for (var definitionIndex = 0; definitionIndex < loadedHorseBossDefinitions.Length; definitionIndex++)
-            {
-                var candidateDefinition = loadedHorseBossDefinitions[definitionIndex];
-                if (candidateDefinition == null)
-                {
-                    continue;
-                }
-
-                if (!string.Equals(
-                        candidateDefinition.ResolveCharacterStatId(),
-                        HorseBossCharacterStatId,
-                        StringComparison.OrdinalIgnoreCase))
-                {
-                    continue;
-                }
-
-                resolvedHorseBossVisualDefinition = candidateDefinition;
-                return candidateDefinition.battlePrefab != null;
-            }
-
-            resolvedHorseBossVisualDefinition = null;
-            return false;
-        }
-
         private int ResolveEnemyVisualRootIndex(Combatant spawnedCombatant, int fallbackOneBasedSlotFromEvent)
         {
             if (_session.State?.Enemies == null || spawnedCombatant == null)
@@ -629,10 +586,13 @@ namespace Erumperem.Combat.Runtime
                     continue;
                 }
 
-                if (string.Equals(
-                        candidateDefinition.ResolveCharacterStatId(),
-                        archetypeId,
-                        StringComparison.OrdinalIgnoreCase))
+                var candidateStatId = candidateDefinition.ResolveCharacterStatId();
+                if (string.Equals(candidateStatId, archetypeId, StringComparison.OrdinalIgnoreCase) ||
+                    (!string.IsNullOrEmpty(candidateStatId) &&
+                     string.Equals(
+                         ToSnakeCaseCatalogId(candidateStatId),
+                         ToSnakeCaseCatalogId(archetypeId),
+                         StringComparison.OrdinalIgnoreCase)))
                 {
                     enemyVisualDefinition = candidateDefinition;
                     return true;
