@@ -28,7 +28,9 @@ internal sealed class BattleAiActionChooser
             .Select(id => state.SkillsById[id])
             .Where(skill => isSkillUsable(actor, skill))
             .Where(skill =>
-                actor.AI is null || SkillTargetKindRules.DirectsPrimaryDamageAtEnemies(skill.TargetKind))
+                actor.AI is null ||
+                skill.Role != SkillRole.None ||
+                SkillTargetKindRules.DirectsPrimaryDamageAtEnemies(skill.TargetKind))
             .ToList();
 
         if (availableSkills.Count == 0)

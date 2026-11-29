@@ -32,7 +32,9 @@ public sealed class EnemyRosterTests
         }
 
         Assert.Equal(37, enemies["obsticken"].BaseHealth.MaxHp);
+        Assert.Equal(0.09, enemies["obsticken"].BaseStats.DefenseChance);
         Assert.Equal(33, enemies["corvus"].BaseHealth.MaxHp);
+        Assert.Equal(0.07, enemies["corvus"].BaseStats.DefenseChance);
     }
 
     [Fact]
@@ -98,6 +100,36 @@ public sealed class EnemyRosterTests
             var observed = counts[role] / (double)draws;
             Assert.InRange(observed, share - 0.03, share + 0.03);
         }
+    }
+
+    [Fact]
+    public void EnemyAi_RoleTaggedSelfTargetSkill_IsEligible()
+    {
+        var skills = CombatDataLoader.LoadSkills(CombatDataLoader.ResolveDefaultSkillsPath()).ToList();
+        skills.Add(new SkillDefinition
+        {
+            Id = "test_self_special",
+            Name = "Self",
+            Element = ElementType.None,
+            Type = "Active",
+            BaseDamage = new DamageRange { Min = 0, Max = 0 },
+            BaseCritChance = 0,
+            Accuracy = 1.0,
+            TargetKind = SkillTargetKind.Self,
+            Role = SkillRole.StrongSpecial,
+        });
+        var battle = BattleFactory.CreateSampleBattle(
+            skills,
+            allyCount: 1,
+            enemyCount: 2,
+            enemySkillIds: ["obsticken_weak", "test_self_special"]);
+        var simulator = new BattleSimulator(new SeededRandomSource(99), new CombatEventCollector());
+
+        var picked = Enumerable.Range(0, 300)
+            .Select(_ => simulator.ChooseAiAction(battle, battle.Enemies[0])!.Skill.Id)
+            .ToList();
+
+        Assert.Contains("test_self_special", picked);
     }
 
     private static BattleState CreateEnemyBattle(params string[] enemySkillIds)
