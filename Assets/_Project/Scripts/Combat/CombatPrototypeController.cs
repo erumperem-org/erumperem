@@ -94,6 +94,8 @@ namespace Erumperem.Combat
 
         [Tooltip("Action Shot: tempo máximo que a câmera segura no alvo esperando a animação de morte.")]
         [SerializeField, Min(0f)] private float actionShotDeathHoldCapSeconds = 1.5f;
+        [Tooltip("Tempo que o Target Focus segura quando um herói morre numa ação (fim da animação de morte).")]
+        [SerializeField, Min(0f)] private float heroDeathHoldSeconds = 1.5f;
 
         [Header("Feedback de dano (DOTween)")]
         [SerializeField] private Vector3 damagePunchScale = new(0.18f, 0.28f, 0.18f);
@@ -571,6 +573,7 @@ namespace Erumperem.Combat
                 EnemyAttackClipMarginSeconds = enemyAttackClipMarginSeconds,
                 EnemyDeathClipMarginSeconds = enemyDeathClipMarginSeconds,
                 ActionShotDeathHoldCapSeconds = actionShotDeathHoldCapSeconds,
+                HeroDeathHoldSeconds = heroDeathHoldSeconds,
                 DamagePunchScale = damagePunchScale,
                 DamagePunchDuration = damagePunchDuration,
                 DamagePunchVibrato = damagePunchVibrato,
