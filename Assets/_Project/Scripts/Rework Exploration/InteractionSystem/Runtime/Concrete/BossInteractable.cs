@@ -13,6 +13,9 @@ using InteractionSystem;
 ///
 /// O bossId é gerado/validado pelo BossInteractableEditor (único na cena),
 /// mas pode ser ajustado manualmente no Inspector.
+///
+/// O evento <see cref="Defeated"/> é disparado em <see cref="MarkAsDefeated"/>
+/// (usado pelo BossProgressManager para atualizar a contagem de bosses derrotados).
 /// </summary>
 public class BossInteractable : InteractableBase
 {
@@ -30,6 +33,9 @@ public class BossInteractable : InteractableBase
 
     public string BossId => bossId;
     public bool IsDefeated { get; private set; }
+
+    /// <summary>Disparado depois que o boss é marcado como derrotado (já salvo e indisponível).</summary>
+    public event Action<BossInteractable> Defeated;
 
     // Start (e não Awake/OnEnable) para garantir que SaveSlotAccess já existe
     // e que sensores/UI já assinaram AvailabilityChanged.
@@ -67,6 +73,7 @@ public class BossInteractable : InteractableBase
         IsDefeated = true;
         WriteState(true);
         SetAvailable(false);
+        Defeated?.Invoke(this);
     }
 
     protected override void OnInteractionStarted(IInteractionContext context)
