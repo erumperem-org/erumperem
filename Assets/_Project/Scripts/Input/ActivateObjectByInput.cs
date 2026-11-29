@@ -375,7 +375,12 @@ namespace Erumperem.Input
 
             if (waitDuration > 0f)
             {
-                await Awaitable.WaitForSecondsAsync(waitDuration);
+                // Tempo real: painéis (ex.: Pause) precisam fechar mesmo com Time.timeScale = 0.
+                float closeDeadline = Time.realtimeSinceStartup + waitDuration;
+                while (Time.realtimeSinceStartup < closeDeadline)
+                {
+                    await Awaitable.NextFrameAsync();
+                }
             }
 
             if (binding.AnimationVersion != animationVersion || binding.panelObject == null)
@@ -456,7 +461,8 @@ namespace Erumperem.Input
             }
 
             sequence.SetEase(settings.ease);
-            sequence.SetUpdate(settings.useUnscaledTime);
+            // Animações de painel sempre em tempo real: o Pause congela Time.timeScale.
+            sequence.SetUpdate(true);
             binding.SetActiveTween(sequence);
             return true;
         }
@@ -582,6 +588,7 @@ namespace Erumperem.Input
             if (binding.animator != null)
             {
                 binding.animator.ResetTrigger(binding.closeTrigger);
+                binding.animator.updateMode = AnimatorUpdateMode.UnscaledTime;
                 binding.animator.SetTrigger(binding.openTrigger);
                 hasAnimator = true;
             }
@@ -599,6 +606,7 @@ namespace Erumperem.Input
                 }
 
                 animator.ResetTrigger(binding.closeTrigger);
+                animator.updateMode = AnimatorUpdateMode.UnscaledTime;
                 animator.SetTrigger(binding.openTrigger);
                 hasAnimator = true;
             }
@@ -613,6 +621,7 @@ namespace Erumperem.Input
             if (binding.animator != null)
             {
                 binding.animator.ResetTrigger(binding.openTrigger);
+                binding.animator.updateMode = AnimatorUpdateMode.UnscaledTime;
                 binding.animator.SetTrigger(binding.closeTrigger);
                 hasAnimator = true;
             }
@@ -630,6 +639,7 @@ namespace Erumperem.Input
                 }
 
                 animator.ResetTrigger(binding.openTrigger);
+                animator.updateMode = AnimatorUpdateMode.UnscaledTime;
                 animator.SetTrigger(binding.closeTrigger);
                 hasAnimator = true;
             }

@@ -13,6 +13,8 @@ using UnityEngine.SceneManagement;
 public sealed class PauseTimeController : MonoBehaviour
 {
     private const float PanelScanIntervalSeconds = 0.5f;
+    // Cenas sem PausePanel não devem varrer todos os Transforms para sempre.
+    private const int MaxPanelScansPerScene = 10;
 
     private static PauseTimeController _instance;
 
@@ -20,6 +22,7 @@ public sealed class PauseTimeController : MonoBehaviour
     private bool _frozen;
     private float _previousTimeScale = 1f;
     private float _nextPanelScanTime;
+    private int _panelScansLeft = MaxPanelScansPerScene;
 
     /// <summary>True enquanto o PausePanel congela o jogo. Ações de jogo devem ignorar input nesse estado.</summary>
     public static bool IsPaused => _instance != null && _instance._frozen;
@@ -74,6 +77,7 @@ public sealed class PauseTimeController : MonoBehaviour
         // A cena nova começa viva: o painel antigo foi destruído junto com a cena anterior.
         _pausePanel = null;
         _nextPanelScanTime = 0f;
+        _panelScansLeft = MaxPanelScansPerScene;
 
         if (_frozen)
         {
@@ -104,8 +108,9 @@ public sealed class PauseTimeController : MonoBehaviour
 
     private bool IsPausePanelOpen()
     {
-        if (_pausePanel == null && Time.unscaledTime >= _nextPanelScanTime)
+        if (_pausePanel == null && _panelScansLeft > 0 && Time.unscaledTime >= _nextPanelScanTime)
         {
+            _panelScansLeft--;
             _nextPanelScanTime = Time.unscaledTime + PanelScanIntervalSeconds;
             _pausePanel = FindPausePanel();
         }
