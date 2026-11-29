@@ -5,7 +5,9 @@ using UnityEngine;
 namespace Erumperem.Characters
 {
     /// <summary>
-    /// Stats de combate de um arquétipo inimigo.
+    /// Stats de combate de um arquétipo inimigo. Legado: a fonte de verdade para inimigos
+    /// do catálogo do motor é o engine (EnemyDefinition); <see cref="ApplyToCombatant"/> só
+    /// é chamado para IDs fora desse catálogo.
     /// </summary>
     [CreateAssetMenu(
         menuName = "Erumperem/Characters/Enemy Character Stat Definition",

@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using DG.Tweening;
+using Game.Core.Domain;
 using UnityEngine;
 
 namespace Erumperem.Combat
@@ -13,6 +14,8 @@ namespace Erumperem.Combat
         [Header("Animator state names (Base Layer)")]
         [SerializeField] private string idleStateName = "Idle";
         [SerializeField] private string attackStateName = "Attack";
+        [Tooltip("Usado para Strong e Strong Special quando o controller tem este estado; senão toca Attack.")]
+        [SerializeField] private string hardAttackStateName = "HardAttack";
         [SerializeField] private string hitTakenStateName = "HitTaken";
         [SerializeField] private string deathStateName = "Death";
 
@@ -78,9 +81,28 @@ namespace Erumperem.Combat
             }
         }
 
-        public float ComputeAttackPresentationDurationSeconds(float marginSeconds)
+        public float ComputeAttackPresentationDurationSeconds(float marginSeconds, SkillRole skillRole = SkillRole.None)
         {
-            return Mathf.Max(0.05f, TryResolveClipLengthSeconds(attackStateName, attackClipLengthFallbackSeconds) + marginSeconds);
+            return Mathf.Max(
+                0.05f,
+                TryResolveClipLengthSeconds(ResolveAttackStateName(skillRole), attackClipLengthFallbackSeconds) + marginSeconds);
+        }
+
+        /// <summary>
+        /// Strong e Strong Special tocam HardAttack quando o Animator tem esse estado; o resto toca Attack.
+        /// </summary>
+        public string ResolveAttackStateName(SkillRole skillRole)
+        {
+            var isHeavyRole = skillRole == SkillRole.Strong || skillRole == SkillRole.StrongSpecial;
+            if (isHeavyRole &&
+                unitAnimator != null &&
+                !string.IsNullOrEmpty(hardAttackStateName) &&
+                unitAnimator.HasState(0, Animator.StringToHash(hardAttackStateName)))
+            {
+                return hardAttackStateName;
+            }
+
+            return attackStateName;
         }
 
         public float ComputeHitTakenPresentationDurationSeconds(float marginSeconds)
@@ -93,7 +115,10 @@ namespace Erumperem.Combat
             return Mathf.Max(0.05f, TryResolveClipLengthSeconds(deathStateName, deathClipLengthFallbackSeconds) + marginAfterClipSeconds);
         }
 
-        public void NotifyAttackPresentationBegin(float holdAttackStateSeconds, float speedMultiplier = 1f)
+        public void NotifyAttackPresentationBegin(
+            float holdAttackStateSeconds,
+            float speedMultiplier = 1f,
+            SkillRole skillRole = SkillRole.None)
         {
             if (_deathVisualSequenceStarted || unitAnimator == null)
             {
@@ -102,7 +127,11 @@ namespace Erumperem.Combat
 
             StopAttackReturnRoutine();
             SetPlaybackSpeed(speedMultiplier);
-            unitAnimator.CrossFade(attackStateName, crossFadeSeconds / Mathf.Max(0.1f, speedMultiplier), 0, 0f);
+            unitAnimator.CrossFade(
+                ResolveAttackStateName(skillRole),
+                crossFadeSeconds / Mathf.Max(0.1f, speedMultiplier),
+                0,
+                0f);
             _attackReturnToIdleRoutine = StartCoroutine(AttackHoldThenIdleRoutine(holdAttackStateSeconds));
         }
 

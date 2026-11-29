@@ -251,8 +251,8 @@ namespace Erumperem.Combat.Runtime
                 return;
             }
 
-            OverrideEnemySkillLoadoutFromVisualDefinition(spawnedCombatant, enemyVisualDefinition);
-            ApplyEnemyCharacterStatsFromCatalog(spawnedCombatant, enemyVisualDefinition);
+            // Invocados já receberam o template do motor em EnemySpawnHelper.TrySpawnEnemyInDeadSlot.
+            ApplyEnemyCombatantDataFromVisual(spawnedCombatant, enemyVisualDefinition, engineTemplateApplied: true);
             ApplyEnemyPassiveIdsFromVisualDefinition(spawnedCombatant, enemyVisualDefinition);
             AssignEnemyAlmanacCatalogIdentity(spawnedCombatant, enemyVisualDefinition);
             EnsureCombatCapsuleTagOnUnit(instantiatedEnemyRoot, spawnedCombatant.Identity.Id);
@@ -296,8 +296,7 @@ namespace Erumperem.Combat.Runtime
                 enemyViewRoot = instantiatedEnemyRoot;
             }
 
-            OverrideEnemySkillLoadoutFromVisualDefinition(enemy, enemyVisualDefinition);
-            ApplyEnemyCharacterStatsFromCatalog(enemy, enemyVisualDefinition);
+            ApplyEnemyCombatantDataFromVisual(enemy, enemyVisualDefinition, engineTemplateApplied: false);
             ApplyEnemyPassiveIdsFromVisualDefinition(enemy, enemyVisualDefinition);
             AssignEnemyAlmanacCatalogIdentity(enemy, enemyVisualDefinition);
             _session.EnemyVisualByCombatantId[enemy.Identity.Id] = enemyVisualDefinition;
@@ -321,11 +320,12 @@ namespace Erumperem.Combat.Runtime
 
             EnemyVisualBattleInstaller.ClearSlotForEnemyVisualPrefab(slotRoot);
 
-            if (!EnemySpawnHelper.TryApplyEnemyArchetypeToCombatant(
-                    _session.State,
-                    enemy,
-                    "horse_boss",
-                    BattleFactory.DefaultEnemySkillIds))
+            var horseBossTemplateApplied = EnemySpawnHelper.TryApplyEnemyArchetypeToCombatant(
+                _session.State,
+                enemy,
+                "horse_boss",
+                Array.Empty<string>());
+            if (!horseBossTemplateApplied)
             {
                 Debug.LogWarning(
                     "CombatPrototypeController: template horse_boss não encontrado; " +
@@ -347,8 +347,7 @@ namespace Erumperem.Combat.Runtime
             }
 
             horseBossViewRoot = instantiatedHorseBossRoot;
-            OverrideEnemySkillLoadoutFromVisualDefinition(enemy, horseBossVisual);
-            ApplyEnemyCharacterStatsFromCatalog(enemy, horseBossVisual);
+            ApplyEnemyCombatantDataFromVisual(enemy, horseBossVisual, horseBossTemplateApplied);
             ApplyEnemyPassiveIdsFromVisualDefinition(enemy, horseBossVisual);
             AssignEnemyAlmanacCatalogIdentity(enemy, horseBossVisual);
             _session.EnemyVisualByCombatantId[enemy.Identity.Id] = horseBossVisual;
@@ -395,6 +394,78 @@ namespace Erumperem.Combat.Runtime
 
             enemy.SkillLoadout.Skills.Clear();
             enemy.SkillLoadout.Skills.AddRange(validSkillIds);
+        }
+
+        /// <summary>
+        /// Stats e skills do inimigo vêm do catálogo do motor (<c>EnemyDefinition</c>, via ID).
+        /// A definição visual só fornece o ID de lookup e o prefab. Os SOs de stats/skills
+        /// só são usados como legado para IDs que não existem no catálogo do motor.
+        /// </summary>
+        private void ApplyEnemyCombatantDataFromVisual(
+            Combatant enemy,
+            EnemyVisualDefinition enemyVisualDefinition,
+            bool engineTemplateApplied)
+        {
+            if (enemy == null || enemyVisualDefinition == null || engineTemplateApplied)
+            {
+                return;
+            }
+
+            if (TryResolveEngineEnemyCatalogId(enemyVisualDefinition, out var engineCatalogId))
+            {
+                EnemySpawnHelper.TryApplyEnemyArchetypeToCombatant(
+                    _session.State,
+                    enemy,
+                    engineCatalogId,
+                    Array.Empty<string>());
+                return;
+            }
+
+            Debug.LogWarning(
+                $"CombatPrototypeController: '{enemyVisualDefinition.name}' não existe no catálogo de inimigos do motor; " +
+                "usando stats/skills legados da Unity.",
+                enemyVisualDefinition);
+            OverrideEnemySkillLoadoutFromVisualDefinition(enemy, enemyVisualDefinition);
+            ApplyEnemyCharacterStatsFromCatalog(enemy, enemyVisualDefinition);
+        }
+
+        private bool TryResolveEngineEnemyCatalogId(EnemyVisualDefinition enemyVisualDefinition, out string engineCatalogId)
+        {
+            engineCatalogId = string.Empty;
+            var engineCatalog = _session.State?.EnemyDefinitionsById;
+            var rawCatalogId = enemyVisualDefinition.ResolveCharacterStatId();
+            if (engineCatalog == null || string.IsNullOrWhiteSpace(rawCatalogId))
+            {
+                return false;
+            }
+
+            foreach (var candidateId in new[] { rawCatalogId, ToSnakeCaseCatalogId(rawCatalogId) })
+            {
+                if (engineCatalog.TryGetValue(candidateId, out var engineDefinition))
+                {
+                    engineCatalogId = engineDefinition.Id;
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        private static string ToSnakeCaseCatalogId(string id)
+        {
+            var builder = new System.Text.StringBuilder(id.Length + 4);
+            for (var charIndex = 0; charIndex < id.Length; charIndex++)
+            {
+                var currentChar = id[charIndex];
+                if (char.IsUpper(currentChar) && charIndex > 0 && id[charIndex - 1] != '_')
+                {
+                    builder.Append('_');
+                }
+
+                builder.Append(char.ToLowerInvariant(currentChar));
+            }
+
+            return builder.ToString();
         }
 
         private void ApplyEnemyCharacterStatsFromCatalog(
