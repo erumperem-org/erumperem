@@ -37,5 +37,27 @@
     "skills": [],
     "aiPolicy": "KillThenWeighted",
     "element": "Anomaly"
+  },
+  {
+    "id": "obsticken",
+    "name": "Obsticken",
+    "size": 1,
+    "baseStats": { "speed": 6, "accuracy": 1.0, "critChance": 0.08, "defenseChance": 0.09 },
+    "baseHealth": { "currentHp": 37, "maxHp": 37, "isDead": false, "isDeathblowPending": false },
+    "resistances": { "burnRes": 0.05, "blightRes": 0.05, "moveRes": 0.05, "stunRes": 0.05, "deathblowRes": 0.05 },
+    "skills": ["obsticken_weak", "obsticken_strong", "obsticken_weak_special", "obsticken_strong_special"],
+    "aiPolicy": "KillThenWeighted",
+    "element": "Anomaly"
+  },
+  {
+    "id": "corvus",
+    "name": "Corvus",
+    "size": 1,
+    "baseStats": { "speed": 6, "accuracy": 1.0, "critChance": 0.06, "defenseChance": 0.07 },
+    "baseHealth": { "currentHp": 33, "maxHp": 33, "isDead": false, "isDeathblowPending": false },
+    "resistances": { "burnRes": 0.05, "blightRes": 0.05, "moveRes": 0.05, "stunRes": 0.05, "deathblowRes": 0.05 },
+    "skills": ["corvus_weak", "corvus_strong", "corvus_weak_special", "corvus_strong_special"],
+    "aiPolicy": "KillThenWeighted",
+    "element": "Anomaly"
   }
 ]

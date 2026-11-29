@@ -12,6 +12,12 @@ internal sealed class BattleCombatEffectApplicator
     private readonly IRandomSource _random;
     private readonly BattleCombatEventEmitter _eventEmitter;
 
+    private static readonly TokenType[] GenericBuffTokens =
+        [TokenType.Strength, TokenType.Defense, TokenType.Dexterity, TokenType.Stealth];
+
+    private static readonly TokenType[] GenericDebuffTokens =
+        [TokenType.Weaken, TokenType.Vulnerability, TokenType.Clumsy, TokenType.Exposition];
+
     public BattleCombatEffectApplicator(IRandomSource random, BattleCombatEventEmitter eventEmitter)
     {
         _random = random;
@@ -166,6 +172,37 @@ internal sealed class BattleCombatEffectApplicator
                 foreach (var recipient in effectRecipients)
                 {
                     TryApplyDotToCombatant(state, actor, recipient, skill, chosenDotType, effect.Potency, effect.Duration);
+                }
+
+                break;
+            }
+            case EffectType.ApplyRandomToken:
+            {
+                if (!effect.TokenPool.HasValue)
+                {
+                    return;
+                }
+
+                var pool = effect.TokenPool.Value == RandomTokenPool.GenericBuff
+                    ? GenericBuffTokens
+                    : GenericDebuffTokens;
+                var chosenToken = pool[_random.Next(0, pool.Length)];
+                var randomStacks = Math.Max(1, effect.Stacks);
+
+                IReadOnlyList<Combatant> tokenRecipients = effectRecipients;
+                if (effect.PickRandomLivingAlly)
+                {
+                    var livingSameSide = state.GetAllCombatants()
+                        .Where(combatant => !combatant.Health.IsDead && combatant.Position.Side == actor.Position.Side)
+                        .ToList();
+                    tokenRecipients = livingSameSide.Count == 0
+                        ? []
+                        : [livingSameSide[_random.Next(0, livingSameSide.Count)]];
+                }
+
+                foreach (var recipient in tokenRecipients)
+                {
+                    ApplyTokenToCombatant(state, actor, recipient, skill, chosenToken, randomStacks);
                 }
 
                 break;

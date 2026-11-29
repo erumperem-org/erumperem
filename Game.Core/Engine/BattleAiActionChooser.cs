@@ -125,6 +125,11 @@ internal sealed class BattleAiActionChooser
         IReadOnlyList<Combatant> targets,
         IReadOnlyList<SkillDefinition> skills)
     {
+        if (skills.All(skill => skill.Role != SkillRole.None))
+        {
+            return ChooseSkillByRoleWeight(skills);
+        }
+
         var lethalSkills = new List<SkillDefinition>();
         foreach (var skill in skills)
         {
@@ -154,6 +159,32 @@ internal sealed class BattleAiActionChooser
         var finalPool = rolledCandidates.Count > 0 ? rolledCandidates : skillPool;
         var pickedIndex = _random.Next(0, finalPool.Count);
         return finalPool[pickedIndex];
+    }
+
+    /// <summary>Enemy role weights from the spec: Weak 40 / Strong 20 / Weak Special 20 / Strong Special 20.</summary>
+    private SkillDefinition ChooseSkillByRoleWeight(IReadOnlyList<SkillDefinition> skills)
+    {
+        static int WeightOf(SkillRole role) => role switch
+        {
+            SkillRole.Weak => 40,
+            SkillRole.Strong => 20,
+            SkillRole.WeakSpecial => 20,
+            SkillRole.StrongSpecial => 20,
+            _ => 0,
+        };
+
+        var totalWeight = skills.Sum(skill => WeightOf(skill.Role));
+        var roll = _random.NextDouble() * totalWeight;
+        foreach (var skill in skills)
+        {
+            roll -= WeightOf(skill.Role);
+            if (roll < 0)
+            {
+                return skill;
+            }
+        }
+
+        return skills[^1];
     }
 
     private static int EstimateDamage(BattleState state, Combatant actor, Combatant target, SkillDefinition skill) =>
