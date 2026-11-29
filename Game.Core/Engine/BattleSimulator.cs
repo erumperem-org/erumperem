@@ -312,7 +312,11 @@ public sealed class BattleSimulator
         var hasDirectDamage = skill.BaseDamage.Min != 0 ||
                               skill.BaseDamage.Max != 0 ||
                               skill.ComputeFromDebuffTypesOnTarget ||
-                              skill.BonusDamagePerOwnToken.HasValue;
+                              skill.BonusDamagePerOwnToken.HasValue ||
+                              skill.BonusDamagePerTargetToken.HasValue ||
+                              // Enemy roster rule: damageless skills aimed at heroes still roll ACC.
+                              (skill.Role != SkillRole.None &&
+                               SkillTargetKindRules.DirectsPrimaryDamageAtEnemies(skill.TargetKind));
         var hasAppliedSkillWideEffects = false;
         Combatant? lastSuccessfulHitTarget = null;
         var actorModifiers = PassiveDataDrivenEngine.GetPermanentStatModifiers(

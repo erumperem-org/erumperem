@@ -242,7 +242,7 @@ public static class EnemySpawnHelper
                 StunRes = 0.05,
                 DeathblowRes = 0.05,
             },
-            Skills = BattleFactory.DefaultEnemySkillIds.ToList(),
+            Skills = ["fairy_burnt_weak", "fairy_burnt_strong", "fairy_burnt_weak_special", "fairy_burnt_strong_special"],
             AiPolicy = "KillThenWeighted",
             Element = ElementType.Anomaly,
         };

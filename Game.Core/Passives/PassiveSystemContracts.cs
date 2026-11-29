@@ -19,6 +19,10 @@ public enum PassiveEffectKind
     DotTickDamageBonusWhenTargetHpBelow = 10,
     GrantTokenAtTurnStartIfCondition = 11,
     SummonEnemyAtTurnStartWhenHpBelowTiered = 12,
+    /// <summary>While the owner lives every hit (hero or enemy) is a critical strike (Trap Chest).</summary>
+    AllHitsCriticalWhileAlive = 13,
+    /// <summary>Owner-applied buff/debuff stacks are multiplied by <see cref="Models.PassiveDefinition.Additive"/>, rounded up (Suila).</summary>
+    TokenStacksAppliedMultiplier = 14,
 }
 
 /// <summary>

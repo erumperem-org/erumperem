@@ -87,6 +87,8 @@ public enum RandomTokenPool
 {
     GenericBuff = 0,
     GenericDebuff = 1,
+    /// <summary>Hypnosis, Dizzy, Confusion.</summary>
+    Control = 2,
 }
 
 /// <summary>Enemy skill role for AI weights (Weak 40 / Strong 20 / Weak Special 20 / Strong Special 20).</summary>
@@ -124,6 +126,8 @@ public enum EffectScope
     Self = 1,
     AllAllies = 2,
     AllEnemies = 3,
+    /// <summary>Every living combatant on the field, actor included.</summary>
+    Everyone = 4,
 }
 
 public enum ActionType

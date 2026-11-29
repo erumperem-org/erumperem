@@ -2193,5 +2193,101 @@
         "statChangeTarget": "Opposite"
       }
     ]
+  },
+  {
+    "id": "miner_passive_defense",
+    "conditions": [
+      {
+        "activation": "UponDamageTaken",
+        "minDamage": 1,
+        "maxDamage": 5,
+        "requiresSkillHit": true
+      }
+    ],
+    "effects": [
+      {
+        "operation": "TokenManipulation",
+        "token": "Defense",
+        "stacks": 2,
+        "statChangeTarget": "Self"
+      }
+    ]
+  },
+  {
+    "id": "extranger_passive_corrosion",
+    "conditions": [
+      {
+        "activation": "Permanent"
+      }
+    ],
+    "effects": [
+      {
+        "operation": "ExtraStatsFromResource",
+        "characterStat": "DamageCaused",
+        "resource": "OppositeTokenStacks",
+        "token": "Corrosion",
+        "magnitude": 0.1
+      }
+    ]
+  },
+  {
+    "id": "trap_chest_passive_all_crit",
+    "effectKind": "AllHitsCriticalWhileAlive"
+  },
+  {
+    "id": "fairy_passive_perma_strength",
+    "conditions": [
+      {
+        "activation": "OnTurnEnd"
+      }
+    ],
+    "effects": [
+      {
+        "operation": "TokenManipulation",
+        "token": "PermaStrength",
+        "stacks": 1,
+        "statChangeTarget": "Self"
+      }
+    ]
+  },
+  {
+    "id": "beacon_passive_perma_strength",
+    "conditions": [
+      {
+        "activation": "UponDamageTaken",
+        "requiresSkillHit": true
+      }
+    ],
+    "effects": [
+      {
+        "operation": "TokenManipulation",
+        "token": "PermaStrength",
+        "stacks": 1,
+        "statChangeTarget": "Self"
+      }
+    ]
+  },
+  {
+    "id": "suila_passive_stack_multiplier",
+    "effectKind": "TokenStacksAppliedMultiplier",
+    "additive": 1.5
+  },
+  {
+    "id": "forged_robot_passive_regeneration",
+    "conditions": [
+      {
+        "activation": "UponDamageTaken",
+        "requiredStatus": "Burn",
+        "requiresSkillHit": true
+      }
+    ],
+    "effects": [
+      {
+        "operation": "TokenManipulation",
+        "token": "Regeneration",
+        "stacks": 2,
+        "statChangeTarget": "Self"
+      }
+    ]
   }
 ]

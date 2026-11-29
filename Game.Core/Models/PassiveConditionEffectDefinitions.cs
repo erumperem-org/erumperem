@@ -23,6 +23,15 @@ public sealed class PassiveConditionDefinition
         PassiveStatThresholdComparison.BelowOrEqual;
 
     public string? SkillId { get; init; }
+
+    /// <summary>UponDamageTaken: only fires when final damage is at least this (0 = unused).</summary>
+    public int MinDamage { get; init; }
+
+    /// <summary>UponDamageTaken: only fires when final damage is at most this (0 = unused).</summary>
+    public int MaxDamage { get; init; }
+
+    /// <summary>UponDamageTaken: only fires for skill hits, never for DoT ticks.</summary>
+    public bool RequiresSkillHit { get; init; }
 }
 
 /// <summary>

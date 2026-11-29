@@ -913,6 +913,24 @@ public static class PassiveDataDrivenEngine
                 continue;
             }
 
+            if (condition.Activation == PassiveActivationKind.UponDamageTaken)
+            {
+                if (condition.RequiresSkillHit && skill == null)
+                {
+                    continue;
+                }
+
+                if (condition.MinDamage > 0 && damageAmount < condition.MinDamage)
+                {
+                    continue;
+                }
+
+                if (condition.MaxDamage > 0 && damageAmount > condition.MaxDamage)
+                {
+                    continue;
+                }
+            }
+
             if (!ConditionMatches(
                     condition,
                     owner,

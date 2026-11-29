@@ -42,6 +42,9 @@ public sealed class ResistanceComponent
 {
     public required double BurnRes { get; init; }
     public required double BlightRes { get; init; }
+
+    /// <summary>Resistance to Bleed application. Own stat (previously borrowed BlightRes).</summary>
+    public double BleedRes { get; init; }
     public required double MoveRes { get; init; }
     public required double StunRes { get; init; }
     public required double DeathblowRes { get; init; }

@@ -145,7 +145,15 @@ public static class BattleFactory
         "matsuda_corruption_tier3_passive1",
     ];
 
-    public static readonly string[] DefaultEnemySkillIds = ["spider_bite", "spider_web", "enemy_claw"];
+    /// <summary>
+    /// Removed fallback: enemies without catalog skills are a configuration error (see CombatDataLoader.LoadEnemies).
+    /// Kept empty only so existing callers still compile.
+    /// </summary>
+    public static readonly string[] DefaultEnemySkillIds = [];
+
+    /// <summary>Skills given to generic sample-battle enemies when the caller passes none (tests, stress runs).</summary>
+    public static readonly string[] SampleEnemySkillIds =
+        ["obsticken_weak", "obsticken_strong", "obsticken_weak_special", "obsticken_strong_special"];
 
     public static BattleState CreateSampleBattle(
         IReadOnlyList<SkillDefinition> skills,
@@ -162,7 +170,7 @@ public static class BattleFactory
         var passiveCatalog = passivesById ?? new Dictionary<string, PassiveDefinition>();
 
         var allySkills = allySkillIds ?? DefaultAllySkillIds;
-        var foeSkills = enemySkillIds ?? DefaultEnemySkillIds;
+        var foeSkills = enemySkillIds ?? SampleEnemySkillIds;
 
         var allies = new List<Combatant>();
         for (var i = 0; i < allyCount; i++)
