@@ -391,6 +391,7 @@ public sealed class BattleSimulator
         FlushPendingCastSkills(state, actor, selectedTarget);
 
         actor.PassiveRuntime.LastResolvedSkillId = skill.Id;
+        CombatHypnosisRules.CaptureLockFromLastResolvedSkill(actor);
         if (!isFollowUpInvocation)
         {
             actor.PassiveRuntime.ActionsTakenThisTurn++;
