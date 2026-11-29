@@ -762,7 +762,8 @@ namespace Erumperem.Combat
                 _runtime.FindCombatantById,
                 enemyDeathClipMarginSeconds,
                 syncHpAsVerticalScale,
-                _runtime.DamageFeedbackBusy);
+                _runtime.DamageFeedbackBusy,
+                _runtime.DeathPresentationPending);
             ConsumeFrameInputFlags();
         }
 
@@ -850,6 +851,7 @@ namespace Erumperem.Combat
             InputManager.Instance.OnCombatCheatKillAllAlliesPressed += OnCombatCheatKillAllAlliesPressed;
             InputManager.Instance.OnCombatCheatInfiniteAllyHealthPressed += OnCombatCheatInfiniteAllyHealthPressed;
             InputManager.Instance.OnCombatCheatDoubleAllyDamagePressed += OnCombatCheatDoubleAllyDamagePressed;
+            InputManager.Instance.OnCombatCheatInstakillHoveredPressed += OnCombatCheatInstakillHoveredPressed;
         }
 
         private void UnsubscribeFromInputEvents()
@@ -866,6 +868,7 @@ namespace Erumperem.Combat
             InputManager.Instance.OnCombatCheatKillAllAlliesPressed -= OnCombatCheatKillAllAlliesPressed;
             InputManager.Instance.OnCombatCheatInfiniteAllyHealthPressed -= OnCombatCheatInfiniteAllyHealthPressed;
             InputManager.Instance.OnCombatCheatDoubleAllyDamagePressed -= OnCombatCheatDoubleAllyDamagePressed;
+            InputManager.Instance.OnCombatCheatInstakillHoveredPressed -= OnCombatCheatInstakillHoveredPressed;
         }
 
         private void OnPointerPositionChanged(Vector2 pointerScreenPosition)
@@ -893,6 +896,61 @@ namespace Erumperem.Combat
         private void OnCombatCheatKillAllAlliesPressed() => DebugKillAllAlliesInstantly();
         private void OnCombatCheatInfiniteAllyHealthPressed() => _debugCheats?.ToggleInfiniteAllyHealthCheat();
         private void OnCombatCheatDoubleAllyDamagePressed() => _debugCheats?.ToggleDoubleAllyDamageCheat();
+
+        private void OnCombatCheatInstakillHoveredPressed()
+        {
+            if (_debugCheats == null || _pointerRaycast == null || PauseTimeController.IsPaused)
+            {
+                return;
+            }
+
+            if (!_pointerRaycast.TryRaycastCombatCapsuleTagFromInputManager(out var capsuleTag))
+            {
+                Debug.Log("Cheat I ignorado: nenhuma entidade sob o cursor.");
+                return;
+            }
+
+            var target = FindCombatantById(capsuleTag.combatantId);
+            if (_debugCheats.DebugKillCombatantInstantly(
+                    target,
+                    () => _playerTargetSelection?.ClearSkillBarSelection()))
+            {
+                if (_instakillFocusRoutine != null)
+                {
+                    StopCoroutine(_instakillFocusRoutine);
+                }
+
+                _instakillFocusRoutine = StartCoroutine(InstakillCameraFocusRoutine(target));
+            }
+        }
+
+        private Coroutine _instakillFocusRoutine;
+
+        // Mesmo zoom do Action Shot: foca a vítima do cheat I durante a animação de morte e volta ao plano geral.
+        private IEnumerator InstakillCameraFocusRoutine(Combatant target)
+        {
+            if (_sessionHub == null
+                || !_runtime.UnitVisualRootsByCombatantId.TryGetValue(target.Identity.Id, out var visualRoot)
+                || visualRoot == null)
+            {
+                _instakillFocusRoutine = null;
+                yield break;
+            }
+
+            _sessionHub.RaiseActionShotActorFocus(visualRoot, target.Identity.Faction == Faction.Enemy);
+
+            var holdSeconds = 1f;
+            if (_unitVisualSynchronizer.TryGetAnimationController(target.Identity.Id, out var animationController))
+            {
+                holdSeconds = Mathf.Max(
+                    holdSeconds,
+                    animationController.ComputeDeathVisualSequenceTotalSeconds(enemyDeathClipMarginSeconds));
+            }
+
+            yield return new WaitForSeconds(holdSeconds);
+            _sessionHub.RaiseCinemachineFocusEnded();
+            _instakillFocusRoutine = null;
+        }
 
         private void ConsumeFrameInputFlags()
         {
