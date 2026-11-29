@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Erumperem.Characters;
+using Game.Core.Domain;
 using Services.DebugUtilities;
 using Services.IO;
 using System.Linq;
@@ -751,7 +752,8 @@ public sealed class ExplorationLoadContext : MonoBehaviour
         Game.Core.Models.BattleState battleState,
         IReadOnlyList<string> combatAllyCharacterNames,
         double corruptionValue,
-        bool persistToDisk = true)
+        bool persistToDisk = true,
+        bool alliesWon = false)
     {
         if (battleState == null)
         {
@@ -772,7 +774,10 @@ public sealed class ExplorationLoadContext : MonoBehaviour
 
             var ally = allies[allyIndex];
             var maxHealth = ResolveAllyMaxHealth(characterName);
-            snapshot.CurrentHealth = Mathf.Clamp(ally.Health.CurrentHp, 0f, maxHealth);
+            snapshot.CurrentHealth = CombatHitPointCarryover.ResolvePostCombatHitPoints(
+                ally.Health.CurrentHp,
+                Mathf.RoundToInt(maxHealth),
+                alliesWon);
 
             LoggerService.PrintLogMessage(LogLevel.Debug,
                 $"[HEAL-DEBUG] [COMBAT-SAVE] '{characterName}' HP pós-combate salvo → " +
