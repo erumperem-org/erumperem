@@ -80,6 +80,12 @@ public enum EffectType
     ApplyBonusAction = 13,
     /// <summary>Applies one token drawn uniformly from <see cref="RandomTokenPool"/> to the recipient.</summary>
     ApplyRandomToken = 14,
+    /// <summary>Summons one enemy from <see cref="Models.EffectSpec.SummonEnemyIds"/> into a dead slot (field cap 4).</summary>
+    SummonEnemy = 15,
+    /// <summary>Adds <see cref="Models.EffectSpec.Potency"/> percentage points (may be negative) to the corruption bar.</summary>
+    AdjustCorruption = 16,
+    /// <summary>Sets the corruption bar to <see cref="Models.EffectSpec.Potency"/> percent.</summary>
+    SetCorruption = 17,
 }
 
 /// <summary>Pools sampled by <see cref="EffectType.ApplyRandomToken"/>.</summary>
@@ -89,6 +95,10 @@ public enum RandomTokenPool
     GenericDebuff = 1,
     /// <summary>Hypnosis, Dizzy, Confusion.</summary>
     Control = 2,
+    /// <summary>Generic buffs plus Regeneration (Ankoku).</summary>
+    FullBuff = 3,
+    /// <summary>Generic debuffs, controls, Burn, Bleeding and Corrosion (Ankoku).</summary>
+    FullDebuff = 4,
 }
 
 /// <summary>Enemy skill role for AI weights (Weak 40 / Strong 20 / Weak Special 20 / Strong Special 20).</summary>
@@ -99,6 +109,10 @@ public enum SkillRole
     Strong = 2,
     WeakSpecial = 3,
     StrongSpecial = 4,
+    /// <summary>Boss powerful skill (equal weight among usable ones).</summary>
+    Power = 5,
+    /// <summary>Boss Unique skill (own use condition).</summary>
+    Unique = 6,
 }
 
 /// <summary>
@@ -311,6 +325,10 @@ public enum PassiveActivationKind
     UponAllyDamageTaken = 15,
     /// <summary>Fires on living same-side allies when another ally deals damage.</summary>
     UponAllyDealingDamage = 16,
+    /// <summary>Fires on the owner when another living same-side combatant receives a status token (StatusMatch filters buff/debuff).</summary>
+    UponAllyReceivingStatus = 17,
+    /// <summary>Fires on the owner when a combatant on the opposite side receives a status token.</summary>
+    UponOpponentReceivingStatus = 18,
 }
 
 /// <summary>
@@ -329,6 +347,8 @@ public enum PassiveEffectOperationKind
     TriggerDestabilization = 8,
     CastSkill = 9,
     SummonEnemy = 10,
+    /// <summary>Adds <see cref="Models.PassiveEffectDefinition.Magnitude"/> percentage points to the corruption bar.</summary>
+    AdjustCorruption = 11,
 }
 
 /// <summary>Icon background only. The item icon itself is shared per icon family.</summary>

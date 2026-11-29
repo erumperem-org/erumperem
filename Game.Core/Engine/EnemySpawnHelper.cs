@@ -33,7 +33,56 @@ public static class EnemySpawnHelper
         }
 
         ReinitializeCombatantFromTemplate(combatant, template, defaultSkillIds);
+        BossRules.ApplyTierGain(state, combatant, template);
         return true;
+    }
+
+    /// <summary>
+    /// Boss encounter: puts the boss in <paramref name="bossSlotIndex"/> and its Escort in the other enemy slots.
+    /// Escort members enter without their own escort (their Uniques stay active). Returns (slot index, archetype id) per placed member, boss first.
+    /// </summary>
+    public static IReadOnlyList<(int SlotIndex, string ArchetypeId)> ApplyBossEncounter(
+        BattleState state,
+        string bossArchetypeId,
+        int bossSlotIndex,
+        IRandomSource random)
+    {
+        var placed = new List<(int, string)>();
+        if (bossSlotIndex < 0 ||
+            bossSlotIndex >= state.Enemies.Count ||
+            !TryResolveEnemyTemplate(state, bossArchetypeId, out var bossTemplate))
+        {
+            return placed;
+        }
+
+        var escortIds = bossTemplate.EscortIds.ToList();
+        var pool = bossTemplate.EscortDistinctPool.ToList();
+        for (var drawn = 0; drawn < bossTemplate.EscortDistinctCount && pool.Count > 0; drawn++)
+        {
+            var pick = random.Next(0, pool.Count);
+            escortIds.Add(pool[pick]);
+            pool.RemoveAt(pick);
+        }
+
+        TryApplyEnemyArchetypeToCombatant(state, state.Enemies[bossSlotIndex], bossArchetypeId, []);
+        placed.Add((bossSlotIndex, bossTemplate.Id));
+
+        var escortQueue = new Queue<string>(escortIds);
+        for (var slot = 0; slot < state.Enemies.Count && escortQueue.Count > 0; slot++)
+        {
+            if (slot == bossSlotIndex)
+            {
+                continue;
+            }
+
+            var escortId = escortQueue.Dequeue();
+            if (TryApplyEnemyArchetypeToCombatant(state, state.Enemies[slot], escortId, []))
+            {
+                placed.Add((slot, escortId));
+            }
+        }
+
+        return placed;
     }
 
     public static bool TryResolveEnemyTemplate(
@@ -82,7 +131,7 @@ public static class EnemySpawnHelper
         }
 
         var deadEnemySlots = state.Enemies.Where(enemy => enemy.Health.IsDead).ToList();
-        if (deadEnemySlots.Count == 0)
+        if (deadEnemySlots.Count == 0 || !BossRules.CanSummonEnemy(state))
         {
             return false;
         }
@@ -184,7 +233,11 @@ public static class EnemySpawnHelper
         combatant.Dots = new DotComponent();
         combatant.Progression = new ProgressionComponent { Level = 0, SpentPoints = 0 };
         combatant.PassiveRuntime = new PassiveRuntimeState();
-        combatant.AI = new AIComponent { DecisionPolicyId = template.AiPolicy };
+        combatant.AI = new AIComponent
+        {
+            DecisionPolicyId = template.AiPolicy,
+            ActionsPerTurn = Math.Max(1, template.ActionsPerTurn),
+        };
         combatant.PartyRole = CombatantPartyRole.None;
 
         combatant.SkillLoadout.Skills.Clear();

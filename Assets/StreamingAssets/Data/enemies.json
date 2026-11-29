@@ -1,40 +1,5 @@
 [
   {
-    "id": "horse_boss",
-    "name": "Horse Boss",
-    "size": 1,
-    "baseStats": {
-      "speed": 7,
-      "accuracy": 1,
-      "critChance": 0.1
-    },
-    "baseHealth": {
-      "currentHp": 100,
-      "maxHp": 100,
-      "isDead": false,
-      "isDeathblowPending": false
-    },
-    "resistances": {
-      "burnRes": 0.05,
-      "blightRes": 0.05,
-      "moveRes": 0.05,
-      "stunRes": 0.05,
-      "deathblowRes": 0.05,
-      "bleedRes": 0.05
-    },
-    "skills": [
-      "horse_boss_sharp_claws",
-      "horse_boss_painful_bite",
-      "horse_boss_chilling_howl",
-      "horse_boss_blinding_vomit"
-    ],
-    "aiPolicy": "KillThenWeighted",
-    "element": "Anomaly",
-    "passiveIds": [
-      "horse_boss_summon_fairy_on_hp_tier"
-    ]
-  },
-  {
     "id": "corrupted_fairy",
     "name": "CorruptedFairy",
     "size": 1,
@@ -601,6 +566,164 @@
     "element": "Anomaly",
     "passiveIds": [
       "forged_robot_passive_regeneration"
+    ]
+  },
+  {
+    "id": "mutated_steed",
+    "name": "Mutated Steed",
+    "size": 1,
+    "baseStats": {
+      "speed": 6,
+      "accuracy": 1,
+      "critChance": 0.08,
+      "defenseChance": 0.12
+    },
+    "baseHealth": {
+      "currentHp": 100,
+      "maxHp": 100,
+      "isDead": false,
+      "isDeathblowPending": false
+    },
+    "resistances": {
+      "burnRes": 0.05,
+      "blightRes": 0.05,
+      "bleedRes": 0.05,
+      "moveRes": 0.05,
+      "stunRes": 0.05,
+      "deathblowRes": 0.05
+    },
+    "skills": [
+      "mutated_steed_skill1",
+      "mutated_steed_skill2",
+      "mutated_steed_skill3",
+      "mutated_steed_skill4",
+      "mutated_steed_unique"
+    ],
+    "aiPolicy": "KillThenWeighted",
+    "element": "Anomaly",
+    "passiveIds": [
+      "mutated_steed_passive1",
+      "mutated_steed_passive2",
+      "mutated_steed_passive3",
+      "mutated_steed_passive4"
+    ],
+    "actionsPerTurn": 2,
+    "tierGain": {
+      "maxHp": 50,
+      "defenseChance": 0.03,
+      "critChance": 0.02,
+      "accuracy": 0.03
+    },
+    "escortDistinctPool": [
+      "fairy_burnt",
+      "fairy_ghost",
+      "fairy_plant",
+      "fairy_rotten"
+    ],
+    "escortDistinctCount": 3
+  },
+  {
+    "id": "chimera",
+    "name": "Chimera",
+    "size": 1,
+    "baseStats": {
+      "speed": 6,
+      "accuracy": 1,
+      "critChance": 0.2,
+      "defenseChance": 0.16
+    },
+    "baseHealth": {
+      "currentHp": 180,
+      "maxHp": 180,
+      "isDead": false,
+      "isDeathblowPending": false
+    },
+    "resistances": {
+      "burnRes": 0.05,
+      "blightRes": 0.05,
+      "bleedRes": 0.05,
+      "moveRes": 0.05,
+      "stunRes": 0.05,
+      "deathblowRes": 0.05
+    },
+    "skills": [
+      "chimera_skill1",
+      "chimera_skill2",
+      "chimera_skill3",
+      "chimera_skill4",
+      "chimera_unique"
+    ],
+    "aiPolicy": "KillThenWeighted",
+    "element": "Anomaly",
+    "passiveIds": [
+      "chimera_passive1",
+      "chimera_passive2",
+      "chimera_passive3",
+      "chimera_passive4"
+    ],
+    "actionsPerTurn": 3,
+    "tierGain": {
+      "maxHp": 30,
+      "defenseChance": 0.02,
+      "critChance": 0.03,
+      "accuracy": 0.06
+    },
+    "escortIds": [
+      "extranger",
+      "extranger",
+      "trap_chest"
+    ]
+  },
+  {
+    "id": "ankoku_matsuda",
+    "name": "Ankoku Matsuda",
+    "size": 1,
+    "baseStats": {
+      "speed": 6,
+      "accuracy": 1,
+      "critChance": 0.24,
+      "defenseChance": 0.24
+    },
+    "baseHealth": {
+      "currentHp": 380,
+      "maxHp": 380,
+      "isDead": false,
+      "isDeathblowPending": false
+    },
+    "resistances": {
+      "burnRes": 0.05,
+      "blightRes": 0.05,
+      "bleedRes": 0.05,
+      "moveRes": 0.05,
+      "stunRes": 0.05,
+      "deathblowRes": 0.05
+    },
+    "skills": [
+      "ankoku_matsuda_skill1",
+      "ankoku_matsuda_skill2",
+      "ankoku_matsuda_skill3",
+      "ankoku_matsuda_skill4",
+      "ankoku_matsuda_unique"
+    ],
+    "aiPolicy": "KillThenWeighted",
+    "element": "Anomaly",
+    "passiveIds": [
+      "ankoku_matsuda_passive1",
+      "ankoku_matsuda_passive2",
+      "ankoku_matsuda_passive3",
+      "ankoku_matsuda_passive4"
+    ],
+    "actionsPerTurn": 2,
+    "tierGain": {
+      "maxHp": 60,
+      "defenseChance": 0.03,
+      "critChance": 0.02,
+      "accuracy": 0.05
+    },
+    "escortIds": [
+      "chimera",
+      "mutated_steed",
+      "mutated_steed"
     ]
   }
 ]

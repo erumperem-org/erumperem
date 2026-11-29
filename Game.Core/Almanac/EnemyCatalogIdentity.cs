@@ -77,6 +77,35 @@ public static class EnemyCatalogIdentity
             return matchedDefinition.Id;
         }
 
+        if (enemyDefinitionsById != null &&
+            enemyDefinitionsById.TryGetValue(ToSnakeCase(trimmedId), out var snakeMatchedDefinition))
+        {
+            return snakeMatchedDefinition.Id;
+        }
+
         return trimmedId;
+    }
+
+    /// <summary>PascalCase visual ids (FairyBurnt, MutatedSteed) to engine snake_case ids (fairy_burnt, mutated_steed).</summary>
+    public static string ToSnakeCase(string id)
+    {
+        if (string.IsNullOrEmpty(id))
+        {
+            return string.Empty;
+        }
+
+        var builder = new System.Text.StringBuilder(id.Length + 4);
+        for (var charIndex = 0; charIndex < id.Length; charIndex++)
+        {
+            var currentChar = id[charIndex];
+            if (char.IsUpper(currentChar) && charIndex > 0 && id[charIndex - 1] != '_')
+            {
+                builder.Append('_');
+            }
+
+            builder.Append(char.ToLowerInvariant(currentChar));
+        }
+
+        return builder.ToString();
     }
 }

@@ -108,6 +108,10 @@ public static class CombatDamageCalculator
         if (tierModifiers != null)
         {
             baseChance += tierModifiers.GlobalCritBonus;
+            if (state != null && BossRules.HasDoubledTierBonus(state, actor))
+            {
+                baseChance += tierModifiers.GlobalCritBonus;
+            }
         }
         else if (state != null)
         {
@@ -365,6 +369,10 @@ public static class CombatDamageCalculator
         if (tierModifiers != null)
         {
             hitChance += tierModifiers.GlobalAccuracyBonus;
+            if (state != null && BossRules.HasDoubledTierBonus(state, actor))
+            {
+                hitChance += tierModifiers.GlobalAccuracyBonus;
+            }
         }
         else if (state != null)
         {

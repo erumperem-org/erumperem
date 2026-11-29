@@ -12,15 +12,6 @@ internal sealed class BattleCombatEffectApplicator
     private readonly IRandomSource _random;
     private readonly BattleCombatEventEmitter _eventEmitter;
 
-    private static readonly TokenType[] GenericBuffTokens =
-        [TokenType.Strength, TokenType.Defense, TokenType.Dexterity, TokenType.Stealth];
-
-    private static readonly TokenType[] GenericDebuffTokens =
-        [TokenType.Weaken, TokenType.Vulnerability, TokenType.Clumsy, TokenType.Exposition];
-
-    private static readonly TokenType[] ControlTokens =
-        [TokenType.Hypnosis, TokenType.Dizzy, TokenType.Confusion];
-
     public BattleCombatEffectApplicator(IRandomSource random, BattleCombatEventEmitter eventEmitter)
     {
         _random = random;
@@ -186,12 +177,7 @@ internal sealed class BattleCombatEffectApplicator
                     return;
                 }
 
-                var pool = effect.TokenPool.Value switch
-                {
-                    RandomTokenPool.GenericBuff => GenericBuffTokens,
-                    RandomTokenPool.Control => ControlTokens,
-                    _ => GenericDebuffTokens,
-                };
+                var pool = TokenPoolRules.Resolve(effect.TokenPool.Value);
                 var randomStacks = Math.Max(1, effect.Stacks);
 
                 IReadOnlyList<Combatant> tokenRecipients = effectRecipients;
@@ -207,7 +193,7 @@ internal sealed class BattleCombatEffectApplicator
 
                 foreach (var recipient in tokenRecipients)
                 {
-                    var chosenToken = pool[_random.Next(0, pool.Length)];
+                    var chosenToken = pool[_random.Next(0, pool.Count)];
                     ApplyTokenToCombatant(state, actor, recipient, skill, chosenToken, randomStacks);
                 }
 
@@ -279,6 +265,20 @@ internal sealed class BattleCombatEffectApplicator
                 }
 
                 break;
+            case EffectType.SummonEnemy:
+                TrySummonEnemy(state, actor, effect);
+                break;
+            case EffectType.AdjustCorruption:
+                BossRules.ChangeCorruption(state, _eventEmitter, effect.Potency, actor.Identity.Id, skill.Id);
+                break;
+            case EffectType.SetCorruption:
+                BossRules.ChangeCorruption(
+                    state,
+                    _eventEmitter,
+                    effect.Potency - state.CorruptionValue,
+                    actor.Identity.Id,
+                    skill.Id);
+                break;
             case EffectType.ApplyBonusAction:
                 foreach (var recipient in effectRecipients)
                 {
@@ -288,6 +288,40 @@ internal sealed class BattleCombatEffectApplicator
 
                 break;
         }
+    }
+
+    private void TrySummonEnemy(BattleState state, Combatant actor, EffectSpec effect)
+    {
+        if (effect.SummonEnemyIds.Count == 0)
+        {
+            return;
+        }
+
+        var archetypeId = effect.SummonEnemyIds[_random.Next(0, effect.SummonEnemyIds.Count)];
+        if (!string.IsNullOrEmpty(effect.SummonReplacementWhenAlive) &&
+            BossRules.AnyLivingAllyWithArchetype(state, actor, effect.SummonEnemyIds[0]))
+        {
+            archetypeId = effect.SummonReplacementWhenAlive;
+        }
+
+        if (!EnemySpawnHelper.TrySpawnEnemyInDeadSlot(
+                state,
+                archetypeId,
+                BattleFactory.DefaultEnemySkillIds,
+                _random,
+                out var spawned,
+                out var rankUsed))
+        {
+            return;
+        }
+
+        _eventEmitter.Emit(
+            state,
+            BattleEventType.CombatantSpawned,
+            actorId: actor.Identity.Id,
+            targetId: spawned.Identity.Id,
+            skillId: archetypeId,
+            passiveAuxInt: rankUsed);
     }
 
     private void ApplyHealHpEffect(
