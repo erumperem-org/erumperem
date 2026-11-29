@@ -721,6 +721,9 @@ namespace Erumperem.Combat
                 _sessionHub?.RaiseBattleInitiativeResolved(_runtime.State.Initiative.FirstActingSide);
             }
 
+            // Stats de combate escritos na iniciativa deslocam o HP atual; reaplica o HP salvo do overworld.
+            CombatExplorationBridge.Instance?.ReapplyCombatStartHitPoints(_runtime.State);
+
             _turnAdvanceDriver.BeginRound(_runtime);
             _isBattleReady = true;
             _sessionHub?.RaiseCombatSessionReadyForUi(this);
@@ -733,7 +736,8 @@ namespace Erumperem.Combat
 
         private void Update()
         {
-            if (!_isBattleReady || SceneTransitionHandler.IsTransitioning || _runtime.BattleEnded || _runtime.State == null)
+            if (!_isBattleReady || SceneTransitionHandler.IsTransitioning || _runtime.BattleEnded || _runtime.State == null
+                || PauseTimeController.IsPaused)
             {
                 ConsumeFrameInputFlags();
                 return;
@@ -879,8 +883,21 @@ namespace Erumperem.Combat
             _hasPointerScreenPosition = true;
         }
 
-        private void OnLeftClickPressed() => _leftClickPressedThisFrame = true;
-        private void OnRightClickPressed() => _rightClickPressedThisFrame = true;
+        private void OnLeftClickPressed()
+        {
+            if (!PauseTimeController.IsPaused)
+            {
+                _leftClickPressedThisFrame = true;
+            }
+        }
+
+        private void OnRightClickPressed()
+        {
+            if (!PauseTimeController.IsPaused)
+            {
+                _rightClickPressedThisFrame = true;
+            }
+        }
         private void OnCombatCheatKillAllEnemiesPressed() => DebugKillAllEnemiesInstantly();
         private void OnCombatCheatKillAllAlliesPressed() => DebugKillAllAlliesInstantly();
         private void OnCombatCheatInfiniteAllyHealthPressed() => _debugCheats?.ToggleInfiniteAllyHealthCheat();
