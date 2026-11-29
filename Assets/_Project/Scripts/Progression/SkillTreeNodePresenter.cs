@@ -16,8 +16,11 @@ namespace Erumperem.Progression
     /// Visual decisions (colors, etc.) live in <see cref="SkillTreeView"/>; this script only forwards them.
     /// </summary>
     [RequireComponent(typeof(Button))]
-    public sealed class SkillTreeNodePresenter : MonoBehaviour, IPointerEnterHandler
+    public sealed class SkillTreeNodePresenter : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
+        /// <summary>Hover clareia o botão (multiplicador > 1 sobre o tint); o ColorTint do Button não escurece.</summary>
+        private const float HoverBrightness = 1.25f;
+
         [SerializeField] private SkillTreeNodeAsset _nodeAsset;
 
         [Header("Ícone (Opcional - resolvido automaticamente se não atribuído)")]
@@ -29,12 +32,15 @@ namespace Erumperem.Progression
         private Button _button;
         private Image _resolvedTintTargetImage;
         private SkillTreeView _owner;
+        private Color _appliedTint = Color.white;
 
         public SkillTreeNodeAsset NodeAsset => _nodeAsset;
 
         private void Awake()
         {
             _button = GetComponent<Button>();
+            // Sem transição de cor do Button: o hover passa a ser o tint clareado de ApplyHoverTint.
+            _button.transition = Selectable.Transition.None;
             ResolveTintTargetIfMissing();
         }
 
@@ -80,11 +86,22 @@ namespace Erumperem.Progression
                 _button.interactable = canUnlock;
             }
 
-            if (_resolvedTintTargetImage != null)
-            {
-                _resolvedTintTargetImage.color = tintColor;
-            }
+            _appliedTint = tintColor;
+            ApplyHoverTint(false);
         }
+
+        private void ApplyHoverTint(bool hovered)
+        {
+            if (_resolvedTintTargetImage == null)
+            {
+                return;
+            }
+
+            var brighten = hovered && _button != null && _button.interactable;
+            _resolvedTintTargetImage.color = brighten ? _appliedTint * HoverBrightness : _appliedTint;
+        }
+
+        public void OnPointerExit(PointerEventData eventData) => ApplyHoverTint(false);
 
         private void OnButtonClicked()
         {
@@ -98,6 +115,7 @@ namespace Erumperem.Progression
 
         public void OnPointerEnter(PointerEventData eventData)
         {
+            ApplyHoverTint(true);
             if (_owner == null || _nodeAsset == null)
             {
                 return;
