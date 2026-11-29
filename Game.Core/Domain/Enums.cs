@@ -78,6 +78,25 @@ public enum EffectType
     SelfDamageFlat = 11,
     TriggerDestabilizationOnTargets = 12,
     ApplyBonusAction = 13,
+    /// <summary>Applies one token drawn uniformly from <see cref="RandomTokenPool"/> to the recipient.</summary>
+    ApplyRandomToken = 14,
+}
+
+/// <summary>Pools sampled by <see cref="EffectType.ApplyRandomToken"/>.</summary>
+public enum RandomTokenPool
+{
+    GenericBuff = 0,
+    GenericDebuff = 1,
+}
+
+/// <summary>Enemy skill role for AI weights (Weak 40 / Strong 20 / Weak Special 20 / Strong Special 20).</summary>
+public enum SkillRole
+{
+    None = 0,
+    Weak = 1,
+    Strong = 2,
+    WeakSpecial = 3,
+    StrongSpecial = 4,
 }
 
 /// <summary>

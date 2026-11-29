@@ -44,6 +44,12 @@ public sealed class EffectSpec
 
     /// <summary>Divisor for <see cref="ScaleFromToken"/> (e.g. +1 Defense per 2 ControlledInstability → divisor 2).</summary>
     public int ScaleStacksSourceDivisor { get; init; } = 1;
+
+    /// <summary>Pool sampled by <see cref="EffectType.ApplyRandomToken"/>.</summary>
+    public RandomTokenPool? TokenPool { get; init; }
+
+    /// <summary>When true, the random token goes to one random living same-side combatant (self included) instead of the hit target.</summary>
+    public bool PickRandomLivingAlly { get; init; }
 }
 
 public sealed class SkillDefinition
@@ -108,6 +114,9 @@ public sealed class SkillDefinition
 
     /// <summary>Allow SelfAndAlly / OneAlly pools to include dead allies (Resurrection Hymn MVP).</summary>
     public bool CanTargetDeadAllies { get; init; }
+
+    /// <summary>Enemy AI role (weights 40/20/20/20). <see cref="SkillRole.None"/> for skills outside the enemy roster.</summary>
+    public SkillRole Role { get; init; } = SkillRole.None;
 }
 
 public sealed class EnemyDefinition

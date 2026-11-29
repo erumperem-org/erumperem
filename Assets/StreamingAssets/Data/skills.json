@@ -1298,5 +1298,113 @@
         "chance": 1
       }
     ]
+  },
+  {
+    "id": "obsticken_weak",
+    "name": "Golpe",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Weak",
+    "targetKind": "OneEnemy",
+    "baseDamage": { "min": 5, "max": 5 },
+    "baseCritChance": 0,
+    "accuracy": 0.9,
+    "effectsOnHit": [{ "type": "ApplyRandomToken", "tokenPool": "GenericBuff", "pickRandomLivingAlly": true, "stacks": 1, "chance": 1 }]
+  },
+  {
+    "id": "obsticken_strong",
+    "name": "Golpe Forte",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Strong",
+    "targetKind": "OneEnemy",
+    "baseDamage": { "min": 10, "max": 10 },
+    "baseCritChance": 0,
+    "accuracy": 0.8,
+    "effectsOnHit": [{ "type": "ApplyRandomToken", "tokenPool": "GenericBuff", "pickRandomLivingAlly": true, "stacks": 1, "chance": 1 }]
+  },
+  {
+    "id": "obsticken_weak_special",
+    "name": "Golpe Duplo",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "WeakSpecial",
+    "targetKind": "OneEnemy",
+    "baseDamage": { "min": 4, "max": 4 },
+    "baseCritChance": 0,
+    "accuracy": 0.75,
+    "hitCount": 2,
+    "effectsOnHit": [{ "type": "ApplyRandomToken", "tokenPool": "GenericBuff", "pickRandomLivingAlly": true, "stacks": 1, "chance": 1 }]
+  },
+  {
+    "id": "obsticken_strong_special",
+    "name": "Golpe Duplo Forte",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "StrongSpecial",
+    "targetKind": "OneEnemy",
+    "baseDamage": { "min": 8, "max": 8 },
+    "baseCritChance": 0,
+    "accuracy": 0.7,
+    "hitCount": 2,
+    "effectsOnHit": [{ "type": "ApplyRandomToken", "tokenPool": "GenericBuff", "pickRandomLivingAlly": true, "stacks": 1, "chance": 1 }]
+  },
+  {
+    "id": "corvus_weak",
+    "name": "Golpe",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Weak",
+    "targetKind": "OneEnemy",
+    "baseDamage": { "min": 5, "max": 5 },
+    "baseCritChance": 0,
+    "accuracy": 0.9,
+    "effectsOnHit": [{ "type": "ApplyRandomToken", "tokenPool": "GenericDebuff", "stacks": 1, "chance": 1 }]
+  },
+  {
+    "id": "corvus_strong",
+    "name": "Golpe Forte",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Strong",
+    "targetKind": "OneEnemy",
+    "baseDamage": { "min": 10, "max": 10 },
+    "baseCritChance": 0,
+    "accuracy": 0.8,
+    "effectsOnHit": [{ "type": "ApplyRandomToken", "tokenPool": "GenericDebuff", "stacks": 1, "chance": 1 }]
+  },
+  {
+    "id": "corvus_weak_special",
+    "name": "Golpe Duplo",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "WeakSpecial",
+    "targetKind": "OneEnemy",
+    "baseDamage": { "min": 4, "max": 4 },
+    "baseCritChance": 0,
+    "accuracy": 0.75,
+    "hitCount": 2,
+    "effectsOnHit": [{ "type": "ApplyRandomToken", "tokenPool": "GenericDebuff", "stacks": 1, "chance": 1 }]
+  },
+  {
+    "id": "corvus_strong_special",
+    "name": "Golpe Duplo Forte",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "StrongSpecial",
+    "targetKind": "OneEnemy",
+    "baseDamage": { "min": 8, "max": 8 },
+    "baseCritChance": 0,
+    "accuracy": 0.7,
+    "hitCount": 2,
+    "effectsOnHit": [{ "type": "ApplyRandomToken", "tokenPool": "GenericDebuff", "stacks": 1, "chance": 1 }]
   }
 ]
