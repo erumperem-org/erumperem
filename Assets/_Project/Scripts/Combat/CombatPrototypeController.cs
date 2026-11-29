@@ -94,6 +94,8 @@ namespace Erumperem.Combat
 
         [Tooltip("Action Shot: tempo máximo que a câmera segura no alvo esperando a animação de morte.")]
         [SerializeField, Min(0f)] private float actionShotDeathHoldCapSeconds = 1.5f;
+        [Tooltip("Tempo que o Target Focus segura quando um herói morre numa ação (fim da animação de morte).")]
+        [SerializeField, Min(0f)] private float heroDeathHoldSeconds = 1.5f;
 
         [Header("Feedback de dano (DOTween)")]
         [SerializeField] private Vector3 damagePunchScale = new(0.18f, 0.28f, 0.18f);
@@ -571,6 +573,7 @@ namespace Erumperem.Combat
                 EnemyAttackClipMarginSeconds = enemyAttackClipMarginSeconds,
                 EnemyDeathClipMarginSeconds = enemyDeathClipMarginSeconds,
                 ActionShotDeathHoldCapSeconds = actionShotDeathHoldCapSeconds,
+                HeroDeathHoldSeconds = heroDeathHoldSeconds,
                 DamagePunchScale = damagePunchScale,
                 DamagePunchDuration = damagePunchDuration,
                 DamagePunchVibrato = damagePunchVibrato,
@@ -718,6 +721,9 @@ namespace Erumperem.Combat
                 _sessionHub?.RaiseBattleInitiativeResolved(_runtime.State.Initiative.FirstActingSide);
             }
 
+            // Stats de combate escritos na iniciativa deslocam o HP atual; reaplica o HP salvo do overworld.
+            CombatExplorationBridge.Instance?.ReapplyCombatStartHitPoints(_runtime.State);
+
             _turnAdvanceDriver.BeginRound(_runtime);
             _isBattleReady = true;
             _sessionHub?.RaiseCombatSessionReadyForUi(this);
@@ -730,7 +736,8 @@ namespace Erumperem.Combat
 
         private void Update()
         {
-            if (!_isBattleReady || SceneTransitionHandler.IsTransitioning || _runtime.BattleEnded || _runtime.State == null)
+            if (!_isBattleReady || SceneTransitionHandler.IsTransitioning || _runtime.BattleEnded || _runtime.State == null
+                || PauseTimeController.IsPaused)
             {
                 ConsumeFrameInputFlags();
                 return;
@@ -876,8 +883,21 @@ namespace Erumperem.Combat
             _hasPointerScreenPosition = true;
         }
 
-        private void OnLeftClickPressed() => _leftClickPressedThisFrame = true;
-        private void OnRightClickPressed() => _rightClickPressedThisFrame = true;
+        private void OnLeftClickPressed()
+        {
+            if (!PauseTimeController.IsPaused)
+            {
+                _leftClickPressedThisFrame = true;
+            }
+        }
+
+        private void OnRightClickPressed()
+        {
+            if (!PauseTimeController.IsPaused)
+            {
+                _rightClickPressedThisFrame = true;
+            }
+        }
         private void OnCombatCheatKillAllEnemiesPressed() => DebugKillAllEnemiesInstantly();
         private void OnCombatCheatKillAllAlliesPressed() => DebugKillAllAlliesInstantly();
         private void OnCombatCheatInfiniteAllyHealthPressed() => _debugCheats?.ToggleInfiniteAllyHealthCheat();

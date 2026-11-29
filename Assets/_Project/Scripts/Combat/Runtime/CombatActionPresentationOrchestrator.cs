@@ -156,10 +156,6 @@ namespace Erumperem.Combat.Runtime
                     _session.OngoingPresentationTargetCombatantId,
                     action.Skill?.Id ?? string.Empty);
                 enemyActorVisual?.NotifyAttackPresentationBegin(playSeconds, speedMultiplier);
-                if (playSeconds > 0.02f)
-                {
-                    BeginActorActionRock(action, playSeconds);
-                }
 
                 var startEventIndex = _session.EventCollector.Events.Count;
                 _session.Simulator.ResolveChosenAction(_session.State, action);
@@ -183,6 +179,12 @@ namespace Erumperem.Combat.Runtime
 
                 // Passo 4: reações (HitTaken, dano, morte, narrativa).
                 var targetHoldSeconds = Mathf.Max(postPauseSeconds, ApplyImpactFeedback(action, eventSlice, speedMultiplier));
+                // Herói não tem EnemyAnimationController: a morte dele segura o foco por um tempo fixo.
+                if (plan.DiedCombatantIds.Any(diedId => !_unitVisualSynchronizer.TryGetAnimationController(diedId, out _)))
+                {
+                    targetHoldSeconds = Mathf.Max(targetHoldSeconds, _settings.HeroDeathHoldSeconds / speedMultiplier);
+                }
+
                 var deathHoldCapSeconds = _settings.ActionShotDeathHoldCapSeconds / speedMultiplier;
                 var heldSeconds = 0f;
                 while (heldSeconds < targetHoldSeconds ||
@@ -317,33 +319,8 @@ namespace Erumperem.Combat.Runtime
             _sessionHub?.RaiseActionPresentationEnded();
         }
 
-        private void BeginActorActionRock(ChosenAction action, float totalDurationSeconds)
-        {
-            StopActorActionRock();
-            if (totalDurationSeconds <= 0.02f)
-            {
-                return;
-            }
-
-            if (!_session.UnitVisualRootsByCombatantId.TryGetValue(action.Actor.Identity.Id, out var actorRoot) || actorRoot == null)
-            {
-                return;
-            }
-
-            _actionRockTransform = actorRoot;
-            _actionRockBaseLocalPosition = actorRoot.localPosition;
-            actorRoot.DOPunchPosition(
-                    _settings.ActorActionRockPunch,
-                    totalDurationSeconds,
-                    _settings.ActorActionRockVibrato,
-                    _settings.ActorActionRockElasticity)
-                .SetRelative(true)
-                .SetId(ActionRockTweenId)
-                .SetTarget(actorRoot)
-                .OnKill(RestoreActorActionRockLocal)
-                .OnComplete(RestoreActorActionRockLocal);
-        }
-
+        // O balanço do ator (Actor Action Rock) está desligado: heróis e inimigos não balançam ao atacar.
+        // Os campos e settings ActorActionRock* ficam só para não mexer na serialização do prefab.
         private void RestoreActorActionRockLocal()
         {
             if (_actionRockTransform == null)
@@ -437,6 +414,7 @@ namespace Erumperem.Combat.Runtime
         public float EnemyAttackClipMarginSeconds { get; set; }
         public float EnemyDeathClipMarginSeconds { get; set; }
         public float ActionShotDeathHoldCapSeconds { get; set; }
+        public float HeroDeathHoldSeconds { get; set; }
         public Vector3 DamagePunchScale { get; set; }
         public float DamagePunchDuration { get; set; }
         public int DamagePunchVibrato { get; set; }

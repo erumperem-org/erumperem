@@ -436,6 +436,8 @@ namespace Erumperem.Combat
             var borderObject = new GameObject(StateBorderObjectName, typeof(RectTransform), typeof(CanvasGroup));
             var borderRect = (RectTransform)borderObject.transform;
             borderRect.SetParent(_rect, false);
+            // Primeiro irmão: desenhada atrás do ícone de barra de espaço (e demais filhos) para não cobri-lo.
+            borderRect.SetAsFirstSibling();
             borderRect.anchorMin = Vector2.zero;
             borderRect.anchorMax = Vector2.one;
             borderRect.offsetMin = new Vector2(-(BorderGap + BorderThickness), -(BorderGap + BorderThickness));
