@@ -115,6 +115,14 @@ namespace Erumperem.Combat
             return Mathf.Max(0.05f, TryResolveClipLengthSeconds(deathStateName, deathClipLengthFallbackSeconds) + marginAfterClipSeconds);
         }
 
+        /// <summary>Clip de morte + margem + punch + encolher, em segundos de velocidade 1x.</summary>
+        public float ComputeDeathVisualSequenceTotalSeconds(float marginAfterClipSeconds)
+        {
+            return ComputeDeathPresentationWaitSeconds(marginAfterClipSeconds) +
+                   deathDespawnPunchDurationSeconds +
+                   deathDespawnScaleDownDurationSeconds;
+        }
+
         public void NotifyAttackPresentationBegin(
             float holdAttackStateSeconds,
             float speedMultiplier = 1f,

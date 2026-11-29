@@ -17,6 +17,7 @@ namespace Erumperem.Combat.Runtime
         private const string ActionRockTweenId = "CombatActionRock";
         private const float MultiHitDamageStaggerSeconds = 0.12f;
         private const string CorruptionPulseTweenId = "CombatCorruptionPulse";
+        private const float DeathHoldSafetySeconds = 0.5f;
 
         private readonly MonoBehaviour _coroutineHost;
         private readonly CombatSessionRuntime _session;
@@ -105,6 +106,7 @@ namespace Erumperem.Combat.Runtime
         {
             float speedMultiplier = Mathf.Max(0.2f, CombatSpeedSettings.SpeedMultiplier);
             CombatAttackImpactRelay impactRelay = null;
+            ActionShotPlan plan = null;
             var impactReceived = false;
             void HandleImpact() => impactReceived = true;
 
@@ -167,7 +169,12 @@ namespace Erumperem.Combat.Runtime
                 var eventSlice = _session.EventCollector.Events.GetRange(
                     startEventIndex,
                     _session.EventCollector.Events.Count - startEventIndex);
-                var plan = ActionShotPlan.Build(action.Actor.Identity.Id, action.Target.Identity.Id, eventSlice);
+                plan = ActionShotPlan.Build(action.Actor.Identity.Id, action.Target.Identity.Id, eventSlice);
+                // A morte só pode tocar quando a câmera chegar no alvo (Impact), não no frame da resolução.
+                foreach (var diedCombatantId in plan.DiedCombatantIds)
+                {
+                    _session.DeathPresentationPending.Add(diedCombatantId);
+                }
 
                 var secondsUntilImpact = 0f;
                 while (!impactReceived && secondsUntilImpact < playSeconds)
@@ -190,7 +197,9 @@ namespace Erumperem.Combat.Runtime
                     targetHoldSeconds = Mathf.Max(targetHoldSeconds, _settings.HeroDeathHoldSeconds / speedMultiplier);
                 }
 
-                var deathHoldCapSeconds = _settings.ActionShotDeathHoldCapSeconds / speedMultiplier;
+                var deathHoldCapSeconds = Mathf.Max(
+                    _settings.ActionShotDeathHoldCapSeconds,
+                    ComputeLongestDeathVisualSeconds(plan.DiedCombatantIds) + DeathHoldSafetySeconds) / speedMultiplier;
                 var heldSeconds = 0f;
                 while (heldSeconds < targetHoldSeconds ||
                        (heldSeconds < deathHoldCapSeconds && AnyDeathVisualPending(plan.DiedCombatantIds)))
@@ -210,6 +219,14 @@ namespace Erumperem.Combat.Runtime
                 {
                     _currentActingAnimator.speed = 1f;
                     _currentActingAnimator = null;
+                }
+
+                if (plan != null)
+                {
+                    foreach (var diedCombatantId in plan.DiedCombatantIds)
+                    {
+                        _session.DeathPresentationPending.Remove(diedCombatantId);
+                    }
                 }
 
                 // Passo 5: Return. O próximo turno pode começar durante o blend.
@@ -302,6 +319,22 @@ namespace Erumperem.Combat.Runtime
             }
 
             return visualRoots;
+        }
+
+        private float ComputeLongestDeathVisualSeconds(IReadOnlyList<string> diedCombatantIds)
+        {
+            var longestSeconds = 0f;
+            foreach (var combatantId in diedCombatantIds)
+            {
+                if (_unitVisualSynchronizer.TryGetAnimationController(combatantId, out var enemyVisual))
+                {
+                    longestSeconds = Mathf.Max(
+                        longestSeconds,
+                        enemyVisual.ComputeDeathVisualSequenceTotalSeconds(_settings.EnemyDeathClipMarginSeconds));
+                }
+            }
+
+            return longestSeconds;
         }
 
         private bool AnyDeathVisualPending(IReadOnlyList<string> diedCombatantIds)
