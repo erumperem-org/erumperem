@@ -18,6 +18,9 @@ internal sealed class BattleCombatEffectApplicator
     private static readonly TokenType[] GenericDebuffTokens =
         [TokenType.Weaken, TokenType.Vulnerability, TokenType.Clumsy, TokenType.Exposition];
 
+    private static readonly TokenType[] ControlTokens =
+        [TokenType.Hypnosis, TokenType.Dizzy, TokenType.Confusion];
+
     public BattleCombatEffectApplicator(IRandomSource random, BattleCombatEventEmitter eventEmitter)
     {
         _random = random;
@@ -40,7 +43,7 @@ internal sealed class BattleCombatEffectApplicator
                 continue;
             }
 
-            if (!isDefaultScope && !includeNonDefaultScopedEffects)
+            if (!isDefaultScope && !includeNonDefaultScopedEffects && !effect.PerHit)
             {
                 continue;
             }
@@ -183,10 +186,12 @@ internal sealed class BattleCombatEffectApplicator
                     return;
                 }
 
-                var pool = effect.TokenPool.Value == RandomTokenPool.GenericBuff
-                    ? GenericBuffTokens
-                    : GenericDebuffTokens;
-                var chosenToken = pool[_random.Next(0, pool.Length)];
+                var pool = effect.TokenPool.Value switch
+                {
+                    RandomTokenPool.GenericBuff => GenericBuffTokens,
+                    RandomTokenPool.Control => ControlTokens,
+                    _ => GenericDebuffTokens,
+                };
                 var randomStacks = Math.Max(1, effect.Stacks);
 
                 IReadOnlyList<Combatant> tokenRecipients = effectRecipients;
@@ -202,6 +207,7 @@ internal sealed class BattleCombatEffectApplicator
 
                 foreach (var recipient in tokenRecipients)
                 {
+                    var chosenToken = pool[_random.Next(0, pool.Length)];
                     ApplyTokenToCombatant(state, actor, recipient, skill, chosenToken, randomStacks);
                 }
 
@@ -494,6 +500,7 @@ internal sealed class BattleCombatEffectApplicator
         TokenType tokenType,
         int stacks)
     {
+        stacks = ApplyAppliedStackMultiplier(state, actor, tokenType, stacks);
         recipient.Tokens.Add(tokenType, stacks, actor.Identity.Id);
         if (tokenType == TokenType.Hypnosis)
         {
@@ -515,6 +522,25 @@ internal sealed class BattleCombatEffectApplicator
             skillId: skill.Id,
             tokenType: tokenType.ToString(),
             tokenDelta: stacks);
+    }
+
+    private static int ApplyAppliedStackMultiplier(BattleState state, Combatant actor, TokenType tokenType, int stacks)
+    {
+        if (stacks <= 0 ||
+            !(CombatStatusRules.IsBuffToken(tokenType) || CombatStatusRules.IsDebuffToken(tokenType)))
+        {
+            return stacks;
+        }
+
+        foreach (var passive in PassiveRuleApplier.EnumerateActivePassives(actor, state))
+        {
+            if (passive.EffectKind == PassiveEffectKind.TokenStacksAppliedMultiplier && passive.Additive > 0)
+            {
+                return (int)Math.Ceiling(stacks * passive.Additive);
+            }
+        }
+
+        return stacks;
     }
 
     private void TryApplyDotToCombatant(
@@ -595,7 +621,7 @@ internal sealed class BattleCombatEffectApplicator
         {
             DotType.Burn => target.Resistances.BurnRes,
             DotType.Blight => target.Resistances.BlightRes,
-            DotType.Bleed => target.Resistances.BlightRes,
+            DotType.Bleed => target.Resistances.BleedRes,
             _ => 0,
         };
         return _random.NextDouble() >= resistance;

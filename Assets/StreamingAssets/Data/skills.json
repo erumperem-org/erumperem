@@ -1,309 +1,5 @@
 [
   {
-    "id": "corrupted_miner_punch",
-    "name": "Soco Normal",
-    "corruptionCost": 0,
-    "element": "Metal",
-    "type": "Active",
-    "targetKind": "OneEnemy",
-    "baseDamage": {
-      "min": 4,
-      "max": 7
-    },
-    "baseCritChance": 0.05,
-    "accuracy": 0.9,
-    "chanceToUse": 1,
-    "effectsOnHit": []
-  },
-  {
-    "id": "corrupted_miner_throw_rock",
-    "name": "Lança Pedra",
-    "corruptionCost": 0,
-    "element": "Metal",
-    "type": "Active",
-    "targetKind": "OneEnemy",
-    "baseDamage": {
-      "min": 3,
-      "max": 8
-    },
-    "baseCritChance": 0.18,
-    "accuracy": 0.85,
-    "chanceToUse": 1,
-    "effectsOnHit": []
-  },
-  {
-    "id": "corrupted_miner_lightning_rod",
-    "name": "Para-raio",
-    "corruptionCost": 0,
-    "element": "Anomaly",
-    "type": "Active",
-    "targetKind": "Self",
-    "baseDamage": {
-      "min": 0,
-      "max": 0
-    },
-    "baseCritChance": 0,
-    "accuracy": 1,
-    "chanceToUse": 0.6,
-    "effectsOnHit": [
-      {
-        "type": "HealHpPercent",
-        "potency": 20,
-        "chance": 1
-      },
-      {
-        "type": "ApplyToken",
-        "token": "Defense",
-        "stacks": 2,
-        "chance": 1
-      }
-    ]
-  },
-  {
-    "id": "corrupted_miner_distorted_laser",
-    "name": "Laser Distorcido",
-    "corruptionCost": 0,
-    "element": "Anomaly",
-    "type": "Active",
-    "targetKind": "OneEnemy",
-    "baseDamage": {
-      "min": 2,
-      "max": 3
-    },
-    "baseCritChance": 0.04,
-    "accuracy": 0.92,
-    "chanceToUse": 0.7,
-    "effectsOnHit": [
-      {
-        "type": "ApplyToken",
-        "token": "Clumsy",
-        "stacks": 1,
-        "chance": 1
-      }
-    ]
-  },
-  {
-    "id": "corrupted_miner_amethist_giro_turbina",
-    "name": "Giro Turbina (Ametista)",
-    "corruptionCost": 0,
-    "element": "Metal",
-    "type": "Active",
-    "targetKind": "OneEnemy",
-    "baseDamage": {
-      "min": 7,
-      "max": 10
-    },
-    "baseCritChance": 0.1,
-    "accuracy": 0.95,
-    "chanceToUse": 0.2,
-    "selfHpPercentBelow": 0.15,
-    "effectsOnHit": []
-  },
-  {
-    "id": "corrupted_miner_aghata_giro_turbina",
-    "name": "Giro Turbina (Ágata)",
-    "corruptionCost": 0,
-    "element": "Metal",
-    "type": "Active",
-    "targetKind": "OneEnemy",
-    "baseDamage": {
-      "min": 6,
-      "max": 9
-    },
-    "baseCritChance": 0.1,
-    "accuracy": 0.95,
-    "chanceToUse": 0.2,
-    "selfHpPercentBelow": 0.15,
-    "effectsOnHit": []
-  },
-  {
-    "id": "corrupted_miner_citrine_giro_turbina",
-    "name": "Giro Turbina (Citrino)",
-    "corruptionCost": 0,
-    "element": "Metal",
-    "type": "Active",
-    "targetKind": "OneEnemy",
-    "baseDamage": {
-      "min": 6,
-      "max": 8
-    },
-    "baseCritChance": 0.1,
-    "accuracy": 0.95,
-    "chanceToUse": 0.2,
-    "selfHpPercentBelow": 0.15,
-    "effectsOnHit": []
-  },
-  {
-    "id": "corrupted_miner_emerald_giro_turbina",
-    "name": "Giro Turbina (Esmeralda)",
-    "corruptionCost": 0,
-    "element": "Metal",
-    "type": "Active",
-    "targetKind": "OneEnemy",
-    "baseDamage": {
-      "min": 8,
-      "max": 11
-    },
-    "baseCritChance": 0.1,
-    "accuracy": 0.95,
-    "chanceToUse": 0.2,
-    "selfHpPercentBelow": 0.15,
-    "effectsOnHit": []
-  },
-  {
-    "id": "beacon_of_desire_iron_lash",
-    "name": "Açoite Metálico",
-    "corruptionCost": 0,
-    "element": "Metal",
-    "type": "Active",
-    "targetKind": "OneEnemy",
-    "baseDamage": {
-      "min": 3,
-      "max": 7
-    },
-    "baseCritChance": 0.08,
-    "accuracy": 0.92,
-    "chanceToUse": 1,
-    "effectsOnHit": []
-  },
-  {
-    "id": "beacon_of_desire_hypnotic_glare",
-    "name": "Brilho Hipnótico",
-    "corruptionCost": 0,
-    "element": "Anomaly",
-    "type": "Active",
-    "targetKind": "OneEnemy",
-    "baseDamage": {
-      "min": 1,
-      "max": 3
-    },
-    "baseCritChance": 0.04,
-    "accuracy": 0.95,
-    "chanceToUse": 0.7,
-    "effectsOnHit": [
-      {
-        "type": "ApplyToken",
-        "token": "Clumsy",
-        "stacks": 1,
-        "chance": 1
-      }
-    ]
-  },
-  {
-    "id": "beacon_of_desire_addiction_whisper",
-    "name": "Sussurro do Vício",
-    "corruptionCost": 0,
-    "element": "Anomaly",
-    "type": "Active",
-    "targetKind": "OneEnemy",
-    "baseDamage": {
-      "min": 2,
-      "max": 4
-    },
-    "baseCritChance": 0.08,
-    "accuracy": 0.88,
-    "chanceToUse": 0.8,
-    "effectsOnHit": [
-      {
-        "type": "ApplyDot",
-        "dot": "Blight",
-        "potency": 3,
-        "duration": 3,
-        "chance": 1
-      }
-    ]
-  },
-  {
-    "id": "beacon_of_desire_armor_collapse",
-    "name": "Colapso da Armadura",
-    "corruptionCost": 0,
-    "element": "Anomaly",
-    "type": "Active",
-    "targetKind": "Self",
-    "baseDamage": {
-      "min": 0,
-      "max": 0
-    },
-    "baseCritChance": 0,
-    "accuracy": 1,
-    "chanceToUse": 0.5,
-    "selfHpPercentBelow": 0.5,
-    "effectsOnHit": [
-      {
-        "type": "HealHpPercent",
-        "potency": 15,
-        "chance": 1
-      },
-      {
-        "type": "ApplyToken",
-        "token": "Defense",
-        "stacks": 2,
-        "chance": 1
-      }
-    ]
-  },
-  {
-    "id": "enemy_claw",
-    "name": "Garra",
-    "corruptionCost": 0,
-    "element": "Metal",
-    "type": "Active",
-    "targetKind": "OneEnemy",
-    "baseDamage": {
-      "min": 3,
-      "max": 6
-    },
-    "baseCritChance": 0.06,
-    "accuracy": 0.88,
-    "effectsOnHit": []
-  },
-  {
-    "id": "spider_bite",
-    "name": "Bite",
-    "corruptionCost": 0,
-    "element": "Fire",
-    "type": "Active",
-    "targetKind": "OneEnemy",
-    "baseDamage": {
-      "min": 2,
-      "max": 4
-    },
-    "baseCritChance": 0.1,
-    "accuracy": 0.9,
-    "effectsOnHit": [
-      {
-        "type": "ApplyDot",
-        "dot": "Blight",
-        "potency": 2,
-        "duration": 2,
-        "chance": 1
-      }
-    ]
-  },
-  {
-    "id": "spider_web",
-    "name": "Web",
-    "corruptionCost": 0,
-    "element": "Anomaly",
-    "type": "Active",
-    "targetKind": "OneEnemy",
-    "baseDamage": {
-      "min": 1,
-      "max": 2
-    },
-    "baseCritChance": 0.05,
-    "accuracy": 0.85,
-    "effectsOnHit": [
-      {
-        "type": "ApplyDot",
-        "dot": "Blight",
-        "potency": 2,
-        "duration": 2,
-        "chance": 1
-      }
-    ]
-  },
-  {
     "id": "horse_boss_sharp_claws",
     "name": "Garras afiadas",
     "corruptionCost": 0,
@@ -1307,10 +1003,21 @@
     "type": "Active",
     "role": "Weak",
     "targetKind": "OneEnemy",
-    "baseDamage": { "min": 5, "max": 5 },
+    "baseDamage": {
+      "min": 5,
+      "max": 5
+    },
     "baseCritChance": 0,
     "accuracy": 0.9,
-    "effectsOnHit": [{ "type": "ApplyRandomToken", "tokenPool": "GenericBuff", "pickRandomLivingAlly": true, "stacks": 1, "chance": 1 }]
+    "effectsOnHit": [
+      {
+        "type": "ApplyRandomToken",
+        "tokenPool": "GenericBuff",
+        "pickRandomLivingAlly": true,
+        "stacks": 1,
+        "chance": 1
+      }
+    ]
   },
   {
     "id": "obsticken_strong",
@@ -1320,10 +1027,21 @@
     "type": "Active",
     "role": "Strong",
     "targetKind": "OneEnemy",
-    "baseDamage": { "min": 10, "max": 10 },
+    "baseDamage": {
+      "min": 10,
+      "max": 10
+    },
     "baseCritChance": 0,
     "accuracy": 0.8,
-    "effectsOnHit": [{ "type": "ApplyRandomToken", "tokenPool": "GenericBuff", "pickRandomLivingAlly": true, "stacks": 1, "chance": 1 }]
+    "effectsOnHit": [
+      {
+        "type": "ApplyRandomToken",
+        "tokenPool": "GenericBuff",
+        "pickRandomLivingAlly": true,
+        "stacks": 1,
+        "chance": 1
+      }
+    ]
   },
   {
     "id": "obsticken_weak_special",
@@ -1333,11 +1051,22 @@
     "type": "Active",
     "role": "WeakSpecial",
     "targetKind": "OneEnemy",
-    "baseDamage": { "min": 4, "max": 4 },
+    "baseDamage": {
+      "min": 4,
+      "max": 4
+    },
     "baseCritChance": 0,
     "accuracy": 0.75,
     "hitCount": 2,
-    "effectsOnHit": [{ "type": "ApplyRandomToken", "tokenPool": "GenericBuff", "pickRandomLivingAlly": true, "stacks": 1, "chance": 1 }]
+    "effectsOnHit": [
+      {
+        "type": "ApplyRandomToken",
+        "tokenPool": "GenericBuff",
+        "pickRandomLivingAlly": true,
+        "stacks": 1,
+        "chance": 1
+      }
+    ]
   },
   {
     "id": "obsticken_strong_special",
@@ -1347,11 +1076,22 @@
     "type": "Active",
     "role": "StrongSpecial",
     "targetKind": "OneEnemy",
-    "baseDamage": { "min": 8, "max": 8 },
+    "baseDamage": {
+      "min": 8,
+      "max": 8
+    },
     "baseCritChance": 0,
     "accuracy": 0.7,
     "hitCount": 2,
-    "effectsOnHit": [{ "type": "ApplyRandomToken", "tokenPool": "GenericBuff", "pickRandomLivingAlly": true, "stacks": 1, "chance": 1 }]
+    "effectsOnHit": [
+      {
+        "type": "ApplyRandomToken",
+        "tokenPool": "GenericBuff",
+        "pickRandomLivingAlly": true,
+        "stacks": 1,
+        "chance": 1
+      }
+    ]
   },
   {
     "id": "corvus_weak",
@@ -1361,10 +1101,20 @@
     "type": "Active",
     "role": "Weak",
     "targetKind": "OneEnemy",
-    "baseDamage": { "min": 5, "max": 5 },
+    "baseDamage": {
+      "min": 5,
+      "max": 5
+    },
     "baseCritChance": 0,
     "accuracy": 0.9,
-    "effectsOnHit": [{ "type": "ApplyRandomToken", "tokenPool": "GenericDebuff", "stacks": 1, "chance": 1 }]
+    "effectsOnHit": [
+      {
+        "type": "ApplyRandomToken",
+        "tokenPool": "GenericDebuff",
+        "stacks": 1,
+        "chance": 1
+      }
+    ]
   },
   {
     "id": "corvus_strong",
@@ -1374,10 +1124,20 @@
     "type": "Active",
     "role": "Strong",
     "targetKind": "OneEnemy",
-    "baseDamage": { "min": 10, "max": 10 },
+    "baseDamage": {
+      "min": 10,
+      "max": 10
+    },
     "baseCritChance": 0,
     "accuracy": 0.8,
-    "effectsOnHit": [{ "type": "ApplyRandomToken", "tokenPool": "GenericDebuff", "stacks": 1, "chance": 1 }]
+    "effectsOnHit": [
+      {
+        "type": "ApplyRandomToken",
+        "tokenPool": "GenericDebuff",
+        "stacks": 1,
+        "chance": 1
+      }
+    ]
   },
   {
     "id": "corvus_weak_special",
@@ -1387,11 +1147,21 @@
     "type": "Active",
     "role": "WeakSpecial",
     "targetKind": "OneEnemy",
-    "baseDamage": { "min": 4, "max": 4 },
+    "baseDamage": {
+      "min": 4,
+      "max": 4
+    },
     "baseCritChance": 0,
     "accuracy": 0.75,
     "hitCount": 2,
-    "effectsOnHit": [{ "type": "ApplyRandomToken", "tokenPool": "GenericDebuff", "stacks": 1, "chance": 1 }]
+    "effectsOnHit": [
+      {
+        "type": "ApplyRandomToken",
+        "tokenPool": "GenericDebuff",
+        "stacks": 1,
+        "chance": 1
+      }
+    ]
   },
   {
     "id": "corvus_strong_special",
@@ -1401,10 +1171,1233 @@
     "type": "Active",
     "role": "StrongSpecial",
     "targetKind": "OneEnemy",
-    "baseDamage": { "min": 8, "max": 8 },
+    "baseDamage": {
+      "min": 8,
+      "max": 8
+    },
     "baseCritChance": 0,
     "accuracy": 0.7,
     "hitCount": 2,
-    "effectsOnHit": [{ "type": "ApplyRandomToken", "tokenPool": "GenericDebuff", "stacks": 1, "chance": 1 }]
+    "effectsOnHit": [
+      {
+        "type": "ApplyRandomToken",
+        "tokenPool": "GenericDebuff",
+        "stacks": 1,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "miner_weak",
+    "name": "Golpe de Picareta",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Weak",
+    "targetKind": "AllEnemies",
+    "baseDamage": {
+      "min": 2,
+      "max": 2
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.7,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Weaken",
+        "stacks": 1,
+        "chance": 0.3
+      }
+    ]
+  },
+  {
+    "id": "miner_strong",
+    "name": "Desmoronamento",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Strong",
+    "targetKind": "AllEnemies",
+    "baseDamage": {
+      "min": 4,
+      "max": 4
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.6,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Weaken",
+        "stacks": 1,
+        "chance": 0.55
+      }
+    ]
+  },
+  {
+    "id": "miner_weak_special",
+    "name": "Pedrada",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "WeakSpecial",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 5,
+      "max": 5
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.8,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Clumsy",
+        "stacks": 1,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "miner_strong_special",
+    "name": "Reforçar Túnel",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "StrongSpecial",
+    "targetKind": "Self",
+    "baseDamage": {
+      "min": 0,
+      "max": 0
+    },
+    "baseCritChance": 0,
+    "accuracy": 1,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "ControlledInstability",
+        "stacks": 1,
+        "chance": 1
+      },
+      {
+        "type": "ApplyToken",
+        "token": "Taunt",
+        "stacks": 1,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "miner_agate_weak",
+    "name": "Golpe de Picareta",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Weak",
+    "targetKind": "AllEnemies",
+    "baseDamage": {
+      "min": 2,
+      "max": 2
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.7,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Weaken",
+        "stacks": 1,
+        "chance": 0.3
+      }
+    ]
+  },
+  {
+    "id": "miner_agate_strong",
+    "name": "Desmoronamento",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Strong",
+    "targetKind": "AllEnemies",
+    "baseDamage": {
+      "min": 4,
+      "max": 4
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.6,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Weaken",
+        "stacks": 1,
+        "chance": 0.55
+      }
+    ]
+  },
+  {
+    "id": "miner_agate_weak_special",
+    "name": "Pedrada",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "WeakSpecial",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 7,
+      "max": 7
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.8,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Clumsy",
+        "stacks": 1,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "miner_agate_strong_special",
+    "name": "Reforçar Túnel",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "StrongSpecial",
+    "targetKind": "Self",
+    "baseDamage": {
+      "min": 0,
+      "max": 0
+    },
+    "baseCritChance": 0,
+    "accuracy": 1,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "ControlledInstability",
+        "stacks": 2,
+        "chance": 1
+      },
+      {
+        "type": "ApplyToken",
+        "token": "Taunt",
+        "stacks": 2,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "miner_amethyst_weak",
+    "name": "Golpe de Picareta",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Weak",
+    "targetKind": "AllEnemies",
+    "baseDamage": {
+      "min": 3,
+      "max": 3
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.7,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Weaken",
+        "stacks": 2,
+        "chance": 0.5
+      }
+    ]
+  },
+  {
+    "id": "miner_amethyst_strong",
+    "name": "Desmoronamento",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Strong",
+    "targetKind": "AllEnemies",
+    "baseDamage": {
+      "min": 5,
+      "max": 5
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.6,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Weaken",
+        "stacks": 2,
+        "chance": 0.75
+      }
+    ]
+  },
+  {
+    "id": "miner_amethyst_weak_special",
+    "name": "Pedrada",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "WeakSpecial",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 5,
+      "max": 5
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.8,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Clumsy",
+        "stacks": 1,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "miner_amethyst_strong_special",
+    "name": "Reforçar Túnel",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "StrongSpecial",
+    "targetKind": "Self",
+    "baseDamage": {
+      "min": 0,
+      "max": 0
+    },
+    "baseCritChance": 0,
+    "accuracy": 1,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "ControlledInstability",
+        "stacks": 1,
+        "chance": 1
+      },
+      {
+        "type": "ApplyToken",
+        "token": "Taunt",
+        "stacks": 1,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "miner_emerald_weak",
+    "name": "Golpe de Picareta",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Weak",
+    "targetKind": "AllEnemies",
+    "baseDamage": {
+      "min": 3,
+      "max": 3
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.8,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Weaken",
+        "stacks": 2,
+        "chance": 0.5
+      }
+    ]
+  },
+  {
+    "id": "miner_emerald_strong",
+    "name": "Desmoronamento",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Strong",
+    "targetKind": "AllEnemies",
+    "baseDamage": {
+      "min": 5,
+      "max": 5
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.7,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Weaken",
+        "stacks": 2,
+        "chance": 0.75
+      }
+    ]
+  },
+  {
+    "id": "miner_emerald_weak_special",
+    "name": "Pedrada",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "WeakSpecial",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 7,
+      "max": 7
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.9,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Clumsy",
+        "stacks": 1,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "miner_emerald_strong_special",
+    "name": "Reforçar Túnel",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "StrongSpecial",
+    "targetKind": "Self",
+    "baseDamage": {
+      "min": 0,
+      "max": 0
+    },
+    "baseCritChance": 0,
+    "accuracy": 1.1,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "ControlledInstability",
+        "stacks": 2,
+        "chance": 1
+      },
+      {
+        "type": "ApplyToken",
+        "token": "Taunt",
+        "stacks": 2,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "extranger_weak",
+    "name": "Golpe",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Weak",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 5,
+      "max": 5
+    },
+    "baseCritChance": 0,
+    "accuracy": 2,
+    "effectsOnHit": []
+  },
+  {
+    "id": "extranger_strong",
+    "name": "Golpe Duplo",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Strong",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 8,
+      "max": 8
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.5,
+    "chanceToNotEndTurn": 0.5,
+    "effectsOnHit": []
+  },
+  {
+    "id": "extranger_weak_special",
+    "name": "Toque Corrosivo",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "WeakSpecial",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 0,
+      "max": 0
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.8,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Corrosion",
+        "stacks": 5,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "extranger_strong_special",
+    "name": "Nuvem Corrosiva",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "StrongSpecial",
+    "targetKind": "AllEnemies",
+    "baseDamage": {
+      "min": 0,
+      "max": 0
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.8,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Corrosion",
+        "stacks": 2,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "trap_chest_weak",
+    "name": "Mordida",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Weak",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 2,
+      "max": 2
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.8,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Bleeding",
+        "stacks": 2,
+        "chance": 0.35
+      }
+    ]
+  },
+  {
+    "id": "trap_chest_strong",
+    "name": "Mordida Forte",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Strong",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 4,
+      "max": 4
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.7,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Bleeding",
+        "stacks": 4,
+        "chance": 0.7
+      }
+    ]
+  },
+  {
+    "id": "trap_chest_weak_special",
+    "name": "Dentada Sangrenta",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "WeakSpecial",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 6,
+      "max": 6
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.6,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Bleeding",
+        "stacks": 3,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "trap_chest_strong_special",
+    "name": "Banquete",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "StrongSpecial",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 3,
+      "max": 3
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.9,
+    "bonusDamagePerTargetToken": "Bleeding",
+    "bonusDamagePerTargetTokenStacks": 2,
+    "effectsOnHit": []
+  },
+  {
+    "id": "fairy_burnt_weak",
+    "name": "Toque da Fada",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Weak",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 1,
+      "max": 1
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.9,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Burn",
+        "stacks": 2,
+        "chance": 0.9
+      }
+    ]
+  },
+  {
+    "id": "fairy_burnt_strong",
+    "name": "Pó da Fada",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Strong",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 3,
+      "max": 3
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.85,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Burn",
+        "stacks": 4,
+        "chance": 0.8
+      }
+    ]
+  },
+  {
+    "id": "fairy_burnt_weak_special",
+    "name": "Bênção Própria",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "WeakSpecial",
+    "targetKind": "Self",
+    "baseDamage": {
+      "min": 0,
+      "max": 0
+    },
+    "baseCritChance": 0,
+    "accuracy": 1,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Strength",
+        "stacks": 4,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "fairy_burnt_strong_special",
+    "name": "Bênção do Bando",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "StrongSpecial",
+    "targetKind": "Self",
+    "baseDamage": {
+      "min": 0,
+      "max": 0
+    },
+    "baseCritChance": 0,
+    "accuracy": 1,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Strength",
+        "stacks": 2,
+        "chance": 1,
+        "effectScope": "AllAllies"
+      }
+    ]
+  },
+  {
+    "id": "fairy_ghost_weak",
+    "name": "Toque da Fada",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Weak",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 1,
+      "max": 1
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.9,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Vulnerability",
+        "stacks": 2,
+        "chance": 0.9
+      }
+    ]
+  },
+  {
+    "id": "fairy_ghost_strong",
+    "name": "Pó da Fada",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Strong",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 3,
+      "max": 3
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.85,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Vulnerability",
+        "stacks": 4,
+        "chance": 0.8
+      }
+    ]
+  },
+  {
+    "id": "fairy_ghost_weak_special",
+    "name": "Bênção Própria",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "WeakSpecial",
+    "targetKind": "Self",
+    "baseDamage": {
+      "min": 0,
+      "max": 0
+    },
+    "baseCritChance": 0,
+    "accuracy": 1,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Stealth",
+        "stacks": 4,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "fairy_ghost_strong_special",
+    "name": "Bênção do Bando",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "StrongSpecial",
+    "targetKind": "Self",
+    "baseDamage": {
+      "min": 0,
+      "max": 0
+    },
+    "baseCritChance": 0,
+    "accuracy": 1,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Stealth",
+        "stacks": 2,
+        "chance": 1,
+        "effectScope": "AllAllies"
+      }
+    ]
+  },
+  {
+    "id": "fairy_plant_weak",
+    "name": "Toque da Fada",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Weak",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 1,
+      "max": 1
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.9,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Weaken",
+        "stacks": 2,
+        "chance": 0.9
+      }
+    ]
+  },
+  {
+    "id": "fairy_plant_strong",
+    "name": "Pó da Fada",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Strong",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 3,
+      "max": 3
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.85,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Weaken",
+        "stacks": 4,
+        "chance": 0.8
+      }
+    ]
+  },
+  {
+    "id": "fairy_plant_weak_special",
+    "name": "Bênção Própria",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "WeakSpecial",
+    "targetKind": "Self",
+    "baseDamage": {
+      "min": 0,
+      "max": 0
+    },
+    "baseCritChance": 0,
+    "accuracy": 1,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Regeneration",
+        "stacks": 4,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "fairy_plant_strong_special",
+    "name": "Bênção do Bando",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "StrongSpecial",
+    "targetKind": "Self",
+    "baseDamage": {
+      "min": 0,
+      "max": 0
+    },
+    "baseCritChance": 0,
+    "accuracy": 1,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Regeneration",
+        "stacks": 2,
+        "chance": 1,
+        "effectScope": "AllAllies"
+      }
+    ]
+  },
+  {
+    "id": "fairy_rotten_weak",
+    "name": "Toque da Fada",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Weak",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 1,
+      "max": 1
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.9,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Corrosion",
+        "stacks": 2,
+        "chance": 0.9
+      }
+    ]
+  },
+  {
+    "id": "fairy_rotten_strong",
+    "name": "Pó da Fada",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Strong",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 3,
+      "max": 3
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.85,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Corrosion",
+        "stacks": 4,
+        "chance": 0.8
+      }
+    ]
+  },
+  {
+    "id": "fairy_rotten_weak_special",
+    "name": "Bênção Própria",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "WeakSpecial",
+    "targetKind": "Self",
+    "baseDamage": {
+      "min": 0,
+      "max": 0
+    },
+    "baseCritChance": 0,
+    "accuracy": 1,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "ControlledInstability",
+        "stacks": 4,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "fairy_rotten_strong_special",
+    "name": "Bênção do Bando",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "StrongSpecial",
+    "targetKind": "Self",
+    "baseDamage": {
+      "min": 0,
+      "max": 0
+    },
+    "baseCritChance": 0,
+    "accuracy": 1,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "ControlledInstability",
+        "stacks": 2,
+        "chance": 1,
+        "effectScope": "AllAllies"
+      }
+    ]
+  },
+  {
+    "id": "beacon_weak",
+    "name": "Pulso",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Weak",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 7,
+      "max": 7
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.8,
+    "effectsOnHit": [
+      {
+        "type": "ApplyRandomToken",
+        "tokenPool": "Control",
+        "stacks": 1,
+        "chance": 0.4
+      }
+    ]
+  },
+  {
+    "id": "beacon_strong",
+    "name": "Pulso Forte",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Strong",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 9,
+      "max": 9
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.7,
+    "effectsOnHit": [
+      {
+        "type": "ApplyRandomToken",
+        "tokenPool": "Control",
+        "stacks": 1,
+        "chance": 0.6
+      }
+    ]
+  },
+  {
+    "id": "beacon_weak_special",
+    "name": "Sinal Caótico",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "WeakSpecial",
+    "targetKind": "AllEnemies",
+    "baseDamage": {
+      "min": 0,
+      "max": 0
+    },
+    "baseCritChance": 0,
+    "accuracy": 2,
+    "effectsOnHit": [
+      {
+        "type": "ApplyRandomToken",
+        "tokenPool": "Control",
+        "stacks": 1,
+        "chance": 1,
+        "effectScope": "Everyone"
+      }
+    ]
+  },
+  {
+    "id": "beacon_strong_special",
+    "name": "Raio Sugador",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "StrongSpecial",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 10,
+      "max": 10
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.8,
+    "effectsOnHit": [
+      {
+        "type": "HealHp",
+        "potency": 10,
+        "chance": 1,
+        "effectScope": "Self"
+      }
+    ]
+  },
+  {
+    "id": "suila_weak",
+    "name": "Mordida Peçonhenta",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Weak",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 4,
+      "max": 4
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.9,
+    "effectsOnHit": [
+      {
+        "type": "ApplyRandomToken",
+        "tokenPool": "GenericDebuff",
+        "stacks": 1,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "suila_strong",
+    "name": "Mordida Peçonhenta Forte",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Strong",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 9,
+      "max": 9
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.8,
+    "effectsOnHit": [
+      {
+        "type": "ApplyRandomToken",
+        "tokenPool": "GenericDebuff",
+        "stacks": 1,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "suila_weak_special",
+    "name": "Dança Dupla",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "WeakSpecial",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 3,
+      "max": 3
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.75,
+    "hitCount": 2,
+    "effectsOnHit": [
+      {
+        "type": "ApplyRandomToken",
+        "tokenPool": "GenericBuff",
+        "stacks": 1,
+        "chance": 1,
+        "effectScope": "Self",
+        "perHit": true
+      }
+    ]
+  },
+  {
+    "id": "suila_strong_special",
+    "name": "Dança do Bando",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "StrongSpecial",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 7,
+      "max": 7
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.7,
+    "hitCount": 2,
+    "effectsOnHit": [
+      {
+        "type": "ApplyRandomToken",
+        "tokenPool": "GenericBuff",
+        "stacks": 1,
+        "chance": 1,
+        "effectScope": "AllAllies",
+        "perHit": true
+      }
+    ]
+  },
+  {
+    "id": "forged_robot_weak",
+    "name": "Jato de Brasa",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Weak",
+    "targetKind": "AllEnemies",
+    "baseDamage": {
+      "min": 3,
+      "max": 3
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.8,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Burn",
+        "stacks": 2,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "forged_robot_strong",
+    "name": "Explosão de Forja",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Strong",
+    "targetKind": "AllEnemies",
+    "baseDamage": {
+      "min": 5,
+      "max": 5
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.6,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Burn",
+        "stacks": 4,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "forged_robot_weak_special",
+    "name": "Pulso Defeituoso",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "WeakSpecial",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 0,
+      "max": 0
+    },
+    "baseCritChance": 0,
+    "accuracy": 2,
+    "effectsOnHit": [
+      {
+        "type": "ApplyRandomToken",
+        "tokenPool": "Control",
+        "stacks": 1,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "forged_robot_strong_special",
+    "name": "Provocar",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "StrongSpecial",
+    "targetKind": "Self",
+    "baseDamage": {
+      "min": 0,
+      "max": 0
+    },
+    "baseCritChance": 0,
+    "accuracy": 1,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Taunt",
+        "stacks": 1,
+        "chance": 1
+      }
+    ]
   }
 ]

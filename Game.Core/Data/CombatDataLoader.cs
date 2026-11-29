@@ -239,6 +239,11 @@ public static class CombatDataLoader
     {
         foreach (var enemy in enemies)
         {
+            if (enemy.Skills.Count == 0)
+            {
+                throw new InvalidDataException($"Enemy {enemy.Id} has no skills (enemies must define their own skills; no fallback exists).");
+            }
+
             if (enemy.Size is < 1 or > 3)
             {
                 throw new InvalidDataException($"Enemy {enemy.Id} has invalid size.");

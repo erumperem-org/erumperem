@@ -50,6 +50,12 @@ public sealed class EffectSpec
 
     /// <summary>When true, the random token goes to one random living same-side combatant (self included) instead of the hit target.</summary>
     public bool PickRandomLivingAlly { get; init; }
+
+    /// <summary>
+    /// Non-default scopes (Self/AllAllies/...) normally apply once per skill (first landed hit).
+    /// When true the effect applies on every landed hit instead (Suila, multi-hit specials).
+    /// </summary>
+    public bool PerHit { get; init; }
 }
 
 public sealed class SkillDefinition
@@ -102,6 +108,11 @@ public sealed class SkillDefinition
     public TokenType? BonusDamagePerOwnToken { get; init; }
 
     public int BonusDamagePerOwnTokenStacks { get; init; } = 1;
+
+    /// <summary>Flat bonus damage per stack of this token on the primary target (Trap Chest + Bleeding). Not consumed.</summary>
+    public TokenType? BonusDamagePerTargetToken { get; init; }
+
+    public int BonusDamagePerTargetTokenStacks { get; init; } = 1;
 
     /// <summary>When true, Strangle-style: damage/crit/accuracy scale with distinct debuff types on the target.</summary>
     public bool ComputeFromDebuffTypesOnTarget { get; init; }
