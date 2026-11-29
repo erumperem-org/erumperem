@@ -18,7 +18,7 @@ namespace Erumperem.Combat.Runtime
     {
         /// <summary>Bosses only enter through a boss encounter (overworld contact), never the random roster.</summary>
         private static readonly string[] RandomEncounterExcludedCharacterStatIds =
-            { "MutatedSteed", "Chimera", "AnkokuMatsuda" };
+            { "mutated_steed", "chimera", "ankoku_matsuda" };
 
         private readonly CombatSessionRuntime _session;
         private readonly CombatUnitVisualSynchronizer _unitVisualSynchronizer;
