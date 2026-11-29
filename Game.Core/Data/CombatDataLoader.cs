@@ -167,10 +167,6 @@ public static class CombatDataLoader
                 index["CorruptedFairy"] = enemyDefinition;
             }
 
-            if (string.Equals(enemyDefinition.Id, "horse_boss", StringComparison.OrdinalIgnoreCase))
-            {
-                index["HorseBoss"] = enemyDefinition;
-            }
         }
 
         return index;

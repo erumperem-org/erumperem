@@ -23,6 +23,10 @@ public enum PassiveEffectKind
     AllHitsCriticalWhileAlive = 13,
     /// <summary>Owner-applied buff/debuff stacks are multiplied by <see cref="Models.PassiveDefinition.Additive"/>, rounded up (Suila).</summary>
     TokenStacksAppliedMultiplier = 14,
+    /// <summary>At 0 HP the owner sacrifices a random living ally and revives with that ally's current HP (Ankoku).</summary>
+    ReviveBySacrifice = 15,
+    /// <summary>Corruption Tier accuracy and crit bonuses count double for the owner's living allies (Ankoku).</summary>
+    DoubleTierBonusForAllies = 16,
 }
 
 /// <summary>

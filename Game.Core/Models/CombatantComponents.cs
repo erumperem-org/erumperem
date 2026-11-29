@@ -179,6 +179,9 @@ public sealed class ProgressionComponent
 public sealed class AIComponent
 {
     public required string DecisionPolicyId { get; init; }
+
+    /// <summary>Actions per turn (bosses: 2-3). Extra actions are granted as BonusAction tokens at turn start.</summary>
+    public int ActionsPerTurn { get; init; } = 1;
 }
 
 public sealed class ElementAffinityComponent

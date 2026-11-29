@@ -92,4 +92,7 @@ public sealed class PassiveEffectDefinition
 
     /// <summary>Absolute chance that one stack of <see cref="Token"/> is not lost at end of turn.</summary>
     public double SkipEndOfTurnDecayChance { get; init; }
+
+    /// <summary>TokenManipulation Apply: draw one token from this pool (one draw shared by every recipient) instead of <see cref="Token"/>.</summary>
+    public RandomTokenPool? TokenPool { get; init; }
 }

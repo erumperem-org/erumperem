@@ -1,102 +1,5 @@
 [
   {
-    "id": "horse_boss_sharp_claws",
-    "name": "Garras afiadas",
-    "corruptionCost": 0,
-    "element": "Metal",
-    "type": "Active",
-    "targetKind": "OneEnemy",
-    "baseDamage": {
-      "min": 5,
-      "max": 9
-    },
-    "baseCritChance": 0.08,
-    "accuracy": 0.9,
-    "chanceToUse": 1,
-    "selfHpPercentBelow": 1,
-    "effectsOnHit": [
-      {
-        "type": "ApplyDot",
-        "dot": "Bleed",
-        "potency": 2,
-        "duration": 3,
-        "chance": 1
-      }
-    ]
-  },
-  {
-    "id": "horse_boss_painful_bite",
-    "name": "Mordida dilacerante",
-    "corruptionCost": 0,
-    "element": "Fire",
-    "type": "Active",
-    "targetKind": "OneEnemy",
-    "baseDamage": {
-      "min": 16,
-      "max": 24
-    },
-    "baseCritChance": 0.12,
-    "accuracy": 0.85,
-    "chanceToUse": 0.4,
-    "selfHpPercentBelow": 0.5,
-    "effectsOnHit": []
-  },
-  {
-    "id": "horse_boss_chilling_howl",
-    "name": "Uivo gelado",
-    "corruptionCost": 0,
-    "element": "Anomaly",
-    "type": "Active",
-    "targetKind": "OneEnemy",
-    "baseDamage": {
-      "min": 0,
-      "max": 2
-    },
-    "baseCritChance": 0.05,
-    "accuracy": 0.88,
-    "chanceToUse": 0.55,
-    "selfHpPercentBelow": 1,
-    "effectsOnHit": [
-      {
-        "type": "ApplyRandomDot",
-        "potency": 2,
-        "duration": 3,
-        "chance": 1
-      }
-    ]
-  },
-  {
-    "id": "horse_boss_blinding_vomit",
-    "name": "Vómito cegante",
-    "corruptionCost": 0,
-    "element": "Anomaly",
-    "type": "Active",
-    "targetKind": "OneEnemy",
-    "baseDamage": {
-      "min": 3,
-      "max": 7
-    },
-    "baseCritChance": 0.06,
-    "accuracy": 0.82,
-    "chanceToUse": 0.45,
-    "selfHpPercentBelow": 1,
-    "effectsOnHit": [
-      {
-        "type": "ApplyToken",
-        "token": "Clumsy",
-        "stacks": 1,
-        "chance": 1
-      },
-      {
-        "type": "ApplyDot",
-        "dot": "Blight",
-        "potency": 3,
-        "duration": 3,
-        "chance": 1
-      }
-    ]
-  },
-  {
     "id": "wulfric_innate_active1",
     "name": "Sword cleave",
     "corruptionCost": 0,
@@ -2399,5 +2302,394 @@
         "chance": 1
       }
     ]
+  },
+  {
+    "id": "mutated_steed_skill1",
+    "name": "Mordida",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Power",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 10,
+      "max": 10
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.55,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Bleeding",
+        "stacks": 4,
+        "chance": 0.7
+      }
+    ]
+  },
+  {
+    "id": "mutated_steed_skill2",
+    "name": "Garrada",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Power",
+    "targetKind": "AllEnemies",
+    "baseDamage": {
+      "min": 5,
+      "max": 5
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.55,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Bleeding",
+        "stacks": 2,
+        "chance": 0.7
+      }
+    ]
+  },
+  {
+    "id": "mutated_steed_skill3",
+    "name": "Bafo de fogo",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Power",
+    "targetKind": "AllEnemies",
+    "baseDamage": {
+      "min": 3,
+      "max": 3
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.75,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Burn",
+        "stacks": 5,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "mutated_steed_skill4",
+    "name": "Stomp",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Power",
+    "targetKind": "AllEnemies",
+    "baseDamage": {
+      "min": 4,
+      "max": 4
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.65,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Dizzy",
+        "stacks": 1,
+        "chance": 0.5
+      }
+    ]
+  },
+  {
+    "id": "mutated_steed_unique",
+    "name": "Relincho",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Unique",
+    "targetKind": "Self",
+    "baseDamage": {
+      "min": 0,
+      "max": 0
+    },
+    "baseCritChance": 0,
+    "accuracy": 1,
+    "effectsOnHit": [
+      {
+        "type": "SummonEnemy",
+        "chance": 1,
+        "effectScope": "Self",
+        "summonEnemyIds": [
+          "fairy_burnt",
+          "fairy_ghost",
+          "fairy_plant",
+          "fairy_rotten"
+        ]
+      },
+      {
+        "type": "ApplyToken",
+        "token": "PermaStrength",
+        "stacks": 1,
+        "chance": 1,
+        "effectScope": "AllAllies"
+      }
+    ],
+    "consumesAllActions": true,
+    "use": {
+      "firstActionOnly": true,
+      "livingAlliesBelow": 3,
+      "allyArchetypePrefix": "fairy_"
+    }
+  },
+  {
+    "id": "chimera_skill1",
+    "name": "Devorar",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Power",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 25,
+      "max": 25
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.15,
+    "effectsOnHit": [],
+    "healDamageDealtFraction": 1,
+    "use": {
+      "minLivingOtherAllies": 3
+    }
+  },
+  {
+    "id": "chimera_skill2",
+    "name": "Cacar",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Power",
+    "targetKind": "AllEnemies",
+    "baseDamage": {
+      "min": 0,
+      "max": 0
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.65,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Mark",
+        "stacks": 2,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "chimera_skill3",
+    "name": "Arranhar",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Power",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 4,
+      "max": 4
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.85,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Corrosion",
+        "stacks": 4,
+        "chance": 1
+      }
+    ]
+  },
+  {
+    "id": "chimera_skill4",
+    "name": "Perseguir",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Power",
+    "targetKind": "AllEnemies",
+    "baseDamage": {
+      "min": 0,
+      "max": 0
+    },
+    "baseCritChance": 0,
+    "accuracy": 2,
+    "effectsOnHit": [
+      {
+        "type": "ApplyToken",
+        "token": "Exposition",
+        "stacks": 2,
+        "chance": 1
+      },
+      {
+        "type": "ApplyToken",
+        "token": "Stealth",
+        "stacks": 2,
+        "chance": 1,
+        "effectScope": "Self"
+      }
+    ]
+  },
+  {
+    "id": "chimera_unique",
+    "name": "Grupo de caca",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Unique",
+    "targetKind": "Self",
+    "baseDamage": {
+      "min": 0,
+      "max": 0
+    },
+    "baseCritChance": 0,
+    "accuracy": 1,
+    "effectsOnHit": [
+      {
+        "type": "SummonEnemy",
+        "chance": 1,
+        "effectScope": "Self",
+        "summonEnemyIds": [
+          "trap_chest"
+        ],
+        "summonReplacementWhenAlive": "extranger"
+      }
+    ],
+    "forcedWhenUsable": true,
+    "use": {
+      "firstActionOnly": true,
+      "requiresAllyDiedSinceLastUse": true
+    }
+  },
+  {
+    "id": "ankoku_matsuda_skill1",
+    "name": "Raio de corrupcao",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Power",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 13,
+      "max": 13
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.5,
+    "effectsOnHit": [
+      {
+        "type": "AdjustCorruption",
+        "potency": 8,
+        "chance": 1,
+        "effectScope": "Self"
+      }
+    ]
+  },
+  {
+    "id": "ankoku_matsuda_skill2",
+    "name": "Experimentos explosivos",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Power",
+    "targetKind": "AllEnemies",
+    "baseDamage": {
+      "min": 6,
+      "max": 6
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.5,
+    "effectsOnHit": [
+      {
+        "type": "AdjustCorruption",
+        "potency": 6,
+        "chance": 1,
+        "effectScope": "Self"
+      }
+    ],
+    "hitCount": 2
+  },
+  {
+    "id": "ankoku_matsuda_skill3",
+    "name": "Anomalia controlada",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Power",
+    "targetKind": "OneEnemy",
+    "baseDamage": {
+      "min": 4,
+      "max": 4
+    },
+    "baseCritChance": 0,
+    "accuracy": 0.5,
+    "effectsOnHit": [
+      {
+        "type": "AdjustCorruption",
+        "potency": 5,
+        "chance": 1,
+        "effectScope": "Self",
+        "perHit": true
+      }
+    ],
+    "hitCount": 4
+  },
+  {
+    "id": "ankoku_matsuda_skill4",
+    "name": "Caos controlado",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Power",
+    "targetKind": "SelfOrAlly",
+    "baseDamage": {
+      "min": 0,
+      "max": 0
+    },
+    "baseCritChance": 0,
+    "accuracy": 2,
+    "effectsOnHit": [
+      {
+        "type": "ApplyBonusAction",
+        "stacks": 2,
+        "chance": 1
+      }
+    ],
+    "mandatoryEachTurn": true
+  },
+  {
+    "id": "ankoku_matsuda_unique",
+    "name": "Sifao de corrupcao",
+    "corruptionCost": 0,
+    "element": "None",
+    "type": "Active",
+    "role": "Unique",
+    "targetKind": "Self",
+    "baseDamage": {
+      "min": 0,
+      "max": 0
+    },
+    "baseCritChance": 0,
+    "accuracy": 1,
+    "effectsOnHit": [
+      {
+        "type": "SetCorruption",
+        "potency": 100,
+        "chance": 1,
+        "effectScope": "Self"
+      },
+      {
+        "type": "HealHp",
+        "potency": 100,
+        "chance": 1,
+        "effectScope": "Self"
+      }
+    ],
+    "forcedWhenUsable": true,
+    "use": {
+      "minCorruption": 200,
+      "selfHpBelowFlat": 250
+    }
   }
 ]
