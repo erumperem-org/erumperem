@@ -291,6 +291,7 @@ public static class EnemySpawnHelper
             {
                 BurnRes = 0.05,
                 BlightRes = 0.05,
+                BleedRes = 0.05,
                 MoveRes = 0.05,
                 StunRes = 0.05,
                 DeathblowRes = 0.05,
@@ -307,11 +308,6 @@ public static class EnemySpawnHelper
             return string.Empty;
         }
 
-        if (string.Equals(archetypeId, "CorruptedFairy", StringComparison.OrdinalIgnoreCase))
-        {
-            return "corrupted_fairy";
-        }
-
-        return archetypeId;
+        return EnemyCatalogIdentity.ToSnakeCase(archetypeId);
     }
 }

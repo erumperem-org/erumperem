@@ -112,12 +112,6 @@ namespace Erumperem.Combat
         [SerializeField] private int corruptionPulseVibrato = 10;
         [SerializeField] private float corruptionPulseElasticity = 0.45f;
 
-        [Header("Actor a agir (balanço frente–trás)")]
-        [Tooltip("Força do DOPunchPosition em espaço local (ex.: Z = profundidade / frente do boneco).")]
-        [SerializeField] private Vector3 actorActionRockPunch = new(0f, 0f, 0.14f);
-        [SerializeField] private int actorActionRockVibrato = 12;
-        [SerializeField] private float actorActionRockElasticity = 0.32f;
-
         private readonly CombatSessionRuntime _runtime = new();
         private readonly CombatBattleOutcomeMonitor _battleOutcomeMonitor = new();
 
@@ -585,9 +579,6 @@ namespace Erumperem.Combat
                 CorruptionPulseDuration = corruptionPulseDuration,
                 CorruptionPulseVibrato = corruptionPulseVibrato,
                 CorruptionPulseElasticity = corruptionPulseElasticity,
-                ActorActionRockPunch = actorActionRockPunch,
-                ActorActionRockVibrato = actorActionRockVibrato,
-                ActorActionRockElasticity = actorActionRockElasticity,
             };
 
         private CombatSceneUnitVisualBinderSettings BuildSceneUnitVisualBinderSettings() =>

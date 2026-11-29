@@ -81,12 +81,14 @@ public sealed class CombatExplorationBridge : MonoBehaviour
     /// <summary>Lê e repõe o arquétipo de boss registado pelo contacto do overworld.</summary>
     public static string ConsumePendingBossArchetypeId()
     {
-        var bossArchetypeId = string.IsNullOrWhiteSpace(_staticPendingBossArchetypeId)
-            ? DefaultBossArchetypeId
-            : _staticPendingBossArchetypeId;
+        var bossArchetypeId = ResolveBossArchetypeId(_staticPendingBossArchetypeId);
         _staticPendingBossArchetypeId = DefaultBossArchetypeId;
         return bossArchetypeId;
     }
+
+    /// <summary>Blank ids fall back to the default boss; others are trimmed.</summary>
+    private static string ResolveBossArchetypeId(string bossArchetypeId) =>
+        string.IsNullOrWhiteSpace(bossArchetypeId) ? DefaultBossArchetypeId : bossArchetypeId.Trim();
     private static readonly HashSet<string> DefeatedHorseBossInstanceIds = new HashSet<string>(StringComparer.Ordinal);
 
     /// <summary>Indica se a instância de Horse Boss do overworld já foi derrotada nesta sessão.</summary>
@@ -180,9 +182,7 @@ public sealed class CombatExplorationBridge : MonoBehaviour
         string bossArchetypeId = DefaultBossArchetypeId)
     {
         _staticPendingHorseBossInstanceId = horseBossInstanceId;
-        _staticPendingBossArchetypeId = string.IsNullOrWhiteSpace(bossArchetypeId)
-            ? DefaultBossArchetypeId
-            : bossArchetypeId.Trim();
+        _staticPendingBossArchetypeId = ResolveBossArchetypeId(bossArchetypeId);
 
         if (Instance != null)
         {
