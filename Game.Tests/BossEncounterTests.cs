@@ -88,6 +88,19 @@ public sealed class BossEncounterTests
     }
 
     [Fact]
+    public void AnkokuMatsuda_CaosControlado_UsedOncePerTurn_EvenAfterItGrantsItselfBonusAction()
+    {
+        var battle = CreateBossBattle("ankoku_matsuda");
+        var ankoku = battle.Enemies[0];
+        var simulator = new BattleSimulator(new ConstRandomSource(0.0), new CombatEventCollector());
+
+        PlayTurn(battle, simulator, ankoku, out var used);
+
+        Assert.Equal(1, used.Count(id => id == "ankoku_matsuda_skill4"));
+        Assert.True(used.Count > 1, "Caos controlado grants a BonusAction that Ankoku must spend on another skill.");
+    }
+
+    [Fact]
     public void Relincho_OnlyFirstActionAndUnderThreeFairies_SummonsFairy_BuffsTeam_SpendsAllActions()
     {
         var battle = CreateBossBattle("mutated_steed");

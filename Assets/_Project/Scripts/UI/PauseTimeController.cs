@@ -32,9 +32,9 @@ public sealed class PauseTimeController : MonoBehaviour
             return;
         }
 
-        var go = new GameObject(nameof(PauseTimeController));
-        DontDestroyOnLoad(go);
-        _instance = go.AddComponent<PauseTimeController>();
+        var pauseControllerObject = new GameObject(nameof(PauseTimeController));
+        DontDestroyOnLoad(pauseControllerObject);
+        _instance = pauseControllerObject.AddComponent<PauseTimeController>();
     }
 
     private void OnEnable()

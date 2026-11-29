@@ -446,22 +446,7 @@ namespace Erumperem.Combat.Runtime
             return false;
         }
 
-        private static string ToSnakeCaseCatalogId(string id)
-        {
-            var builder = new System.Text.StringBuilder(id.Length + 4);
-            for (var charIndex = 0; charIndex < id.Length; charIndex++)
-            {
-                var currentChar = id[charIndex];
-                if (char.IsUpper(currentChar) && charIndex > 0 && id[charIndex - 1] != '_')
-                {
-                    builder.Append('_');
-                }
-
-                builder.Append(char.ToLowerInvariant(currentChar));
-            }
-
-            return builder.ToString();
-        }
+        private static string ToSnakeCaseCatalogId(string id) => EnemyCatalogIdentity.ToSnakeCase(id);
 
         private void ApplyEnemyCharacterStatsFromCatalog(
             Combatant enemy,

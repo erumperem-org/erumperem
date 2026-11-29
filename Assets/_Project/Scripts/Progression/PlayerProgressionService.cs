@@ -384,9 +384,10 @@ namespace Erumperem.Progression
             }
         }
 
+        /// <summary>Grants shared skill levels on top of the current one; the fixed cap (MaxSkillPoints) still applies.</summary>
         public void GiveProgressionPoints(int pointsToGive)
         {
-            _maxSkillPoints += pointsToGive;
+            TrySetSharedSkillLevel(_sharedSkillLevel + pointsToGive);
         }
     }
 }

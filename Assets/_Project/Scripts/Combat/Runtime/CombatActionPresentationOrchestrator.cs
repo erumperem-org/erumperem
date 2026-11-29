@@ -325,7 +325,6 @@ namespace Erumperem.Combat.Runtime
         }
 
         // O balanço do ator (Actor Action Rock) está desligado: heróis e inimigos não balançam ao atacar.
-        // Os campos e settings ActorActionRock* ficam só para não mexer na serialização do prefab.
         private void RestoreActorActionRockLocal()
         {
             if (_actionRockTransform == null)
@@ -431,8 +430,5 @@ namespace Erumperem.Combat.Runtime
         public float CorruptionPulseDuration { get; set; }
         public int CorruptionPulseVibrato { get; set; }
         public float CorruptionPulseElasticity { get; set; }
-        public Vector3 ActorActionRockPunch { get; set; }
-        public int ActorActionRockVibrato { get; set; }
-        public float ActorActionRockElasticity { get; set; }
     }
 }
