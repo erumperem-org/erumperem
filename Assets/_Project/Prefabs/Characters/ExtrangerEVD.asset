@@ -12,10 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b44943d9163abe44f9b051236841ffdf, type: 3}
   m_Name: ExtrangerEVD
   m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Combat.EnemyVisualDefinition
-  tier: 0
+  tier: 2
   elementType: 1
-  spawnWeight: 1
+  spawnWeight: 6
   battlePrefab: {fileID: 3288727713357253258, guid: 39aa67159a07a434cba7028e4b180444, type: 3}
-  enemySkillIds: []
-  enemyPassiveIds: []
+  enemySkillIds:
+  - extranger_weak
+  - extranger_strong
+  - extranger_weak_special
+  - extranger_strong_special
+  enemyPassiveIds:
+  - extranger_passive_corrosion
   characterStatId: extranger

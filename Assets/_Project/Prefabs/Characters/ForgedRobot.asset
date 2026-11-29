@@ -12,10 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b44943d9163abe44f9b051236841ffdf, type: 3}
   m_Name: ForgedRobot
   m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Combat.EnemyVisualDefinition
-  tier: 1
+  tier: 0
   elementType: 2
-  spawnWeight: 1
+  spawnWeight: 6
   battlePrefab: {fileID: 8323242251799260082, guid: a23a207e8b4d1ed4387678a6d8611fab, type: 3}
-  enemySkillIds: []
-  enemyPassiveIds: []
+  enemySkillIds:
+  - forged_robot_weak
+  - forged_robot_strong
+  - forged_robot_weak_special
+  - forged_robot_strong_special
+  enemyPassiveIds:
+  - forged_robot_passive_regeneration
   characterStatId: forged_robot

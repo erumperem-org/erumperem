@@ -14,8 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Combat.EnemyVisualDefinition
   tier: 1
   elementType: 1
-  spawnWeight: 0.5
+  spawnWeight: 0
   battlePrefab: {fileID: 2070143912985818890, guid: 884e38a7959f00c44a173a14300f8f87, type: 3}
-  enemySkillIds: []
-  enemyPassiveIds: []
+  enemySkillIds:
+  - mutated_steed_skill1
+  - mutated_steed_skill2
+  - mutated_steed_skill3
+  - mutated_steed_skill4
+  - mutated_steed_unique
+  enemyPassiveIds:
+  - mutated_steed_passive1
+  - mutated_steed_passive2
+  - mutated_steed_passive3
+  - mutated_steed_passive4
   characterStatId: mutated_steed

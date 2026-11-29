@@ -14,8 +14,17 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Combat.EnemyVisualDefinition
   tier: 0
   elementType: 1
-  spawnWeight: 1
+  spawnWeight: 0
   battlePrefab: {fileID: 9160522871279112426, guid: eee832b446564ce4fb76bc66358d9699, type: 3}
-  enemySkillIds: []
-  enemyPassiveIds: []
+  enemySkillIds:
+  - chimera_skill1
+  - chimera_skill2
+  - chimera_skill3
+  - chimera_skill4
+  - chimera_unique
+  enemyPassiveIds:
+  - chimera_passive1
+  - chimera_passive2
+  - chimera_passive3
+  - chimera_passive4
   characterStatId: chimera

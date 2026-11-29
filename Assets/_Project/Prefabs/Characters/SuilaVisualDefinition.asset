@@ -12,10 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b44943d9163abe44f9b051236841ffdf, type: 3}
   m_Name: SuilaVisualDefinition
   m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Combat.EnemyVisualDefinition
-  tier: 0
+  tier: 1
   elementType: 2
-  spawnWeight: 1
+  spawnWeight: 7
   battlePrefab: {fileID: 5321783942420078077, guid: e9f7360a9d6dcca46b4dbea8d02b2ce2, type: 3}
-  enemySkillIds: []
-  enemyPassiveIds: []
+  enemySkillIds:
+  - suila_weak
+  - suila_strong
+  - suila_weak_special
+  - suila_strong_special
+  enemyPassiveIds:
+  - suila_passive_stack_multiplier
   characterStatId: suila

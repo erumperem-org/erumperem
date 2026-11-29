@@ -14,8 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Combat.EnemyVisualDefinition
   tier: 0
   elementType: 2
-  spawnWeight: 1
+  spawnWeight: 5
   battlePrefab: {fileID: 385034567682731787, guid: 063a2c33e7f6eb34097bddeee60b7254, type: 3}
-  enemySkillIds: []
-  enemyPassiveIds: []
+  enemySkillIds:
+  - miner_weak
+  - miner_strong
+  - miner_weak_special
+  - miner_strong_special
+  enemyPassiveIds:
+  - miner_passive_defense
   characterStatId: miner

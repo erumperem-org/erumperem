@@ -12,10 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b44943d9163abe44f9b051236841ffdf, type: 3}
   m_Name: CorrupterMiner_Amethist
   m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Combat.EnemyVisualDefinition
-  tier: 0
+  tier: 1
   elementType: 2
-  spawnWeight: 1
+  spawnWeight: 4
   battlePrefab: {fileID: 2827831051315923513, guid: 1f348ed10026e19418c468953977a27a, type: 3}
-  enemySkillIds: []
-  enemyPassiveIds: []
+  enemySkillIds:
+  - miner_amethyst_weak
+  - miner_amethyst_strong
+  - miner_amethyst_weak_special
+  - miner_amethyst_strong_special
+  enemyPassiveIds:
+  - miner_passive_defense
   characterStatId: miner_amethyst

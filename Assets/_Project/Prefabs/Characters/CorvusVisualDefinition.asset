@@ -14,8 +14,12 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Combat.EnemyVisualDefinition
   tier: 1
   elementType: 0
-  spawnWeight: 1
+  spawnWeight: 7
   battlePrefab: {fileID: 4123258501965928279, guid: a6a8f9d04d9e6214b99a37c6a2d90ac5, type: 3}
-  enemySkillIds: []
+  enemySkillIds:
+  - corvus_weak
+  - corvus_strong
+  - corvus_weak_special
+  - corvus_strong_special
   enemyPassiveIds: []
   characterStatId: corvus

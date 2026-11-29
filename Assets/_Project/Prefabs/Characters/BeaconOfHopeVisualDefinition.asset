@@ -12,10 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b44943d9163abe44f9b051236841ffdf, type: 3}
   m_Name: BeaconOfHopeVisualDefinition
   m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Combat.EnemyVisualDefinition
-  tier: 0
+  tier: 2
   elementType: 0
-  spawnWeight: 1
+  spawnWeight: 5
   battlePrefab: {fileID: 954375284019023373, guid: 8f56c55aaef28174cb152c6b15af3ae3, type: 3}
-  enemySkillIds: []
-  enemyPassiveIds: []
+  enemySkillIds:
+  - beacon_weak
+  - beacon_strong
+  - beacon_weak_special
+  - beacon_strong_special
+  enemyPassiveIds:
+  - beacon_passive_perma_strength
   characterStatId: beacon
