@@ -21,7 +21,7 @@ public sealed class CombatCatalogLocationTests
     }
 
     [Fact]
-    public void CatalogLoadsFromStreamingAssets_IncludesHorseBossAndHeroKits()
+    public void CatalogLoadsFromStreamingAssets_IncludesBossesAndHeroKits()
     {
         var skillsPath = CombatDataLoader.ResolveDefaultSkillsPath();
         var passivesPath = CombatDataLoader.ResolveDefaultPassivesPath();
@@ -35,10 +35,10 @@ public sealed class CombatCatalogLocationTests
 
         Assert.Contains(skills, skill => skill.Id == "wulfric_innate_active1");
         Assert.Contains(skills, skill => skill.Id == "phase_a_pipeline_test_active");
-        Assert.Contains(skills, skill => skill.Id == "horse_boss_painful_bite");
-        Assert.Contains(passives, passive => passive.Id == "horse_boss_summon_fairy_on_hp_tier");
+        Assert.Contains(skills, skill => skill.Id == "mutated_steed_skill1");
+        Assert.Contains(passives, passive => passive.Id == "mutated_steed_passive1");
         Assert.Contains(skillTrees, character => character.CharacterId == "wulfric");
-        Assert.Contains(enemies, enemy => enemy.Id == "horse_boss");
+        Assert.Contains(enemies, enemy => enemy.Id == "mutated_steed");
     }
 
     [Fact]
@@ -223,7 +223,7 @@ public sealed class CombatCatalogLocationTests
     public void UpsertSkill_ReplacesMatchingId_AndKeepsUnrelatedSkills()
     {
         var existing = CombatDataLoader.LoadSkills(CombatDataLoader.ResolveDefaultSkillsPath());
-        var horseBossBite = existing.First(skill => skill.Id == "horse_boss_painful_bite");
+        var horseBossBite = existing.First(skill => skill.Id == "mutated_steed_skill1");
         var replacement = new SkillDefinition
         {
             Id = "wulfric_innate_active1",

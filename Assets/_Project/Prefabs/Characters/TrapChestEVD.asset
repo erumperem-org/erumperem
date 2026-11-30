@@ -12,10 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b44943d9163abe44f9b051236841ffdf, type: 3}
   m_Name: TrapChestEVD
   m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Combat.EnemyVisualDefinition
-  tier: 0
+  tier: 2
   elementType: 1
   spawnWeight: 1
   battlePrefab: {fileID: 3158546309966885509, guid: 27473ee3741dece488cf687293352d97, type: 3}
-  enemySkillIds: []
-  enemyPassiveIds: []
-  characterStatId: TrapChest
+  enemySkillIds:
+  - trap_chest_weak
+  - trap_chest_strong
+  - trap_chest_weak_special
+  - trap_chest_strong_special
+  enemyPassiveIds:
+  - trap_chest_passive_all_crit
+  characterStatId: trap_chest

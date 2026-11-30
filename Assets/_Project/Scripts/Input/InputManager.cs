@@ -32,6 +32,9 @@ public sealed class InputManager : MonoBehaviour
     /// <summary>F10: alterna dano dos aliados a ×2 no combate actual (toggle).</summary>
     public event Action OnCombatCheatDoubleAllyDamagePressed;
 
+    /// <summary>I: cheat de combate para matar instantaneamente a entidade sob o cursor.</summary>
+    public event Action OnCombatCheatInstakillHoveredPressed;
+
     private DefaultInputActions _defaultInputActions;
     private Vector2 _lastPointerScreenPosition;
     private bool _hasPointerScreenPosition;
@@ -129,6 +132,7 @@ public sealed class InputManager : MonoBehaviour
         gameplay.CombatCheatKillAllAllies.performed += OnCombatCheatKillAllAlliesPerformed;
         gameplay.CombatCheatInfiniteAllyHealth.performed += OnCombatCheatInfiniteAllyHealthPerformed;
         gameplay.CombatCheatDoubleAllyDamage.performed += OnCombatCheatDoubleAllyDamagePerformed;
+        gameplay.CombatCheatInstakillHovered.performed += OnCombatCheatInstakillHoveredPerformed;
     }
 
     private void UnsubscribeGameplayInputEvents()
@@ -156,6 +160,7 @@ public sealed class InputManager : MonoBehaviour
         gameplay.CombatCheatKillAllAllies.performed -= OnCombatCheatKillAllAlliesPerformed;
         gameplay.CombatCheatInfiniteAllyHealth.performed -= OnCombatCheatInfiniteAllyHealthPerformed;
         gameplay.CombatCheatDoubleAllyDamage.performed -= OnCombatCheatDoubleAllyDamagePerformed;
+        gameplay.CombatCheatInstakillHovered.performed -= OnCombatCheatInstakillHoveredPerformed;
     }
 
     private void OnMovePerformedOrCanceled(InputAction.CallbackContext callbackContext)
@@ -196,6 +201,9 @@ public sealed class InputManager : MonoBehaviour
 
     private void OnCombatCheatInfiniteAllyHealthPerformed(InputAction.CallbackContext callbackContext) =>
         OnCombatCheatInfiniteAllyHealthPressed?.Invoke();
+
+    private void OnCombatCheatInstakillHoveredPerformed(InputAction.CallbackContext callbackContext) =>
+        OnCombatCheatInstakillHoveredPressed?.Invoke();
 
     private void OnCombatCheatDoubleAllyDamagePerformed(InputAction.CallbackContext callbackContext) =>
         OnCombatCheatDoubleAllyDamagePressed?.Invoke();

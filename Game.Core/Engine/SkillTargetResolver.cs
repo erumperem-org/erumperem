@@ -75,6 +75,9 @@ public static class SkillTargetResolver
             EffectScope.Self => actor.Health.IsDead ? Array.Empty<Combatant>() : new[] { actor },
             EffectScope.AllAllies => LivingCombatantsOnRoster(SameSideRoster(battleState, actor)),
             EffectScope.AllEnemies => LivingCombatantsOnRoster(OppositeSideRoster(battleState, actor)),
+            EffectScope.Everyone => LivingCombatantsOnRoster(SameSideRoster(battleState, actor))
+                .Concat(LivingCombatantsOnRoster(OppositeSideRoster(battleState, actor)))
+                .ToList(),
             EffectScope.Default =>
                 primaryHitTarget != null && (allowDeadPrimaryTarget || !primaryHitTarget.Health.IsDead)
                     ? new[] { primaryHitTarget }

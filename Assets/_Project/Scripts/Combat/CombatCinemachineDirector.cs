@@ -73,6 +73,15 @@ namespace Erumperem.Combat
         private CinemachineBlendDefinition _savedDefaultBlend;
         private bool _brainBlendOverrideActive;
 
+        // Seguimento: a câmera mantém o offset do enquadramento em relação ao centro dos pivots acompanhados,
+        // para continuar no combatente enquanto ele se move (ataque, dano, morte).
+        private readonly List<Transform> _followRoots = new List<Transform>();
+        private Vector3 _followOffset;
+        private Vector3 _lastFollowAnchor;
+        private bool _isFollowing;
+        private Vector3 _snapStartPosition;
+        private float _snapProgress = 1f;
+
         private void Awake()
         {
             if (cinemachineBrain == null && Camera.main != null)
@@ -95,12 +104,26 @@ namespace Erumperem.Combat
         private void OnDisable()
         {
             DOTween.Kill(TargetSnapTweenId, false);
+            StopFollowing();
             if (actionZoomCamera != null)
             {
                 actionZoomCamera.Priority = actionZoomPriorityIdle;
             }
 
             RestoreBrainBlend();
+        }
+
+        private void LateUpdate()
+        {
+            if (!_isFollowing || actionZoomCamera == null)
+            {
+                return;
+            }
+
+            var desired = ResolveFollowAnchor() + _followOffset;
+            actionZoomCamera.transform.position = _snapProgress >= 1f
+                ? desired
+                : Vector3.LerpUnclamped(_snapStartPosition, desired, _snapProgress);
         }
 
         /// <summary>Passo 1: blend suave do plano geral até o ator.</summary>
@@ -133,6 +156,7 @@ namespace Erumperem.Combat
             }
 
             actionZoomCamera.transform.SetPositionAndRotation(shotPosition, _shotRotation);
+            StartFollowing(new[] { actorVisualRoot }, shotPosition);
 
             SetBrainBlend(actorFocusBlendSeconds);
             actionZoomCamera.Priority = actionZoomPriorityActive;
@@ -174,8 +198,10 @@ namespace Erumperem.Combat
             var shotPosition = FramePoints(points, targetShotPadding, targetShotMinimumDistance);
 
             DOTween.Kill(TargetSnapTweenId, false);
-            actionZoomCamera.transform
-                .DOMove(shotPosition, targetSnapSeconds / SpeedMultiplier)
+            _snapStartPosition = actionZoomCamera.transform.position;
+            StartFollowing(affectedVisualRoots, shotPosition);
+            _snapProgress = 0f;
+            DOTween.To(() => _snapProgress, value => _snapProgress = value, 1f, targetSnapSeconds / SpeedMultiplier)
                 .SetEase(Ease.OutCubic)
                 .SetId(TargetSnapTweenId)
                 .SetLink(actionZoomCamera.gameObject);
@@ -189,12 +215,73 @@ namespace Erumperem.Combat
                 return;
             }
 
+            DOTween.Kill(TargetSnapTweenId, false);
+            StopFollowing();
             SetBrainBlend(returnBlendSeconds);
             actionZoomCamera.Priority = actionZoomPriorityIdle;
             if (wideBattleCamera != null)
             {
                 wideBattleCamera.Priority = wideBattlePriority;
             }
+        }
+
+        // StartFollowing zera o progresso do snap; BeginTargetFocus o reinicia logo depois para animar a transição.
+        private void StartFollowing(IEnumerable<Transform> roots, Vector3 shotPosition)
+        {
+            _followRoots.Clear();
+            foreach (var root in roots)
+            {
+                if (root != null)
+                {
+                    _followRoots.Add(root);
+                }
+            }
+
+            _snapProgress = 1f;
+            _isFollowing = _followRoots.Count > 0;
+            if (!_isFollowing)
+            {
+                return;
+            }
+
+            _lastFollowAnchor = Vector3.zero;
+            foreach (var root in _followRoots)
+            {
+                _lastFollowAnchor += root.position;
+            }
+
+            _lastFollowAnchor /= _followRoots.Count;
+            _followOffset = shotPosition - _lastFollowAnchor;
+        }
+
+        private void StopFollowing()
+        {
+            _isFollowing = false;
+            _followRoots.Clear();
+            _snapProgress = 1f;
+        }
+
+        // Usa os pivots (não as meshes) para a câmera não tremer com a animação. Se algum combatente for
+        // destruído (morte), mantém a última âncora conhecida para o enquadramento não saltar.
+        private Vector3 ResolveFollowAnchor()
+        {
+            var sum = Vector3.zero;
+            var count = 0;
+            foreach (var root in _followRoots)
+            {
+                if (root != null)
+                {
+                    sum += root.position;
+                    count++;
+                }
+            }
+
+            if (count > 0 && count == _followRoots.Count)
+            {
+                _lastFollowAnchor = sum / count;
+            }
+
+            return _lastFollowAnchor;
         }
 
         /// <summary>Posição da câmera (rotação fixa do prefab) que enquadra todos os pontos com o FOV atual.</summary>

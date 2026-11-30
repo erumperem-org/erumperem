@@ -5596,7 +5596,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &4946581641529589062
 RectTransform:
   m_ObjectHideFlags: 0
@@ -8338,7 +8338,7 @@ MonoBehaviour:
   skillTimings: []
   enemyAttackClipMarginSeconds: 0.5
   enemyDeathClipMarginSeconds: 1
-  actionShotDeathHoldCapSeconds: 1.5
+  actionShotDeathHoldCapSeconds: 6
   damagePunchScale: {x: 0.18, y: 0.28, z: 0.18}
   damagePunchDuration: 0.32
   damagePunchVibrato: 8
@@ -8349,9 +8349,6 @@ MonoBehaviour:
   corruptionPulseDuration: 0.32
   corruptionPulseVibrato: 10
   corruptionPulseElasticity: 0.45
-  actorActionRockPunch: {x: 0, y: 0, z: 0.14}
-  actorActionRockVibrato: 12
-  actorActionRockElasticity: 0.32
 --- !u!114 &1677878620781844739
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -8445,7 +8442,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Progression.PlayerProgressionService
   _skillTreesResourceRelativePath: Data/skill_trees.json
-  _maxSkillPoints: 20
+  _maxSkillPoints: 12
   _initialSharedSkillLevel: 8
 --- !u!114 &1800000010
 MonoBehaviour:

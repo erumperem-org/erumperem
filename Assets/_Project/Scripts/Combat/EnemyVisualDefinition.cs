@@ -20,9 +20,8 @@ namespace Erumperem.Combat
         [Tooltip("Root de batalha: collider + CombatCapsuleTag (runtime) + EnemyAnimationController + modelo com Animator.")]
         public GameObject battlePrefab;
 
-        [Tooltip("Loadout de skills usado quando este arquétipo é instanciado num slot inimigo. " +
-                 "Se vazio, mantém o loadout default que o BattleFactory atribuiu. " +
-                 "Para variantes (ex.: CorruptedMiner Ametista), inclua a skill especial dessa variante.")]
+        [Tooltip("Legado: só usado quando characterStatId não existe no catálogo de inimigos do motor. " +
+                 "Para inimigos do catálogo, as skills vêm do motor.")]
         public string[] enemySkillIds = Array.Empty<string>();
 
         [Tooltip("Passivas em passives.json activadas ao instanciar este inimigo.")]

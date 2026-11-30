@@ -11,7 +11,7 @@ using UnityEngine;
 namespace Erumperem.Progression
 {
     /// <summary>
-    /// Persists skill-tree unlocks and a <see cref="SharedSkillLevel"/> cap (default max 20, starting at 8).
+    /// Persists skill-tree unlocks and a <see cref="SharedSkillLevel"/> cap (default max 12, starting at 8).
     /// Wulfric, Buck and Matsuda share the same level value (e.g. 4/12): each may spend up to that many
     /// points in their own tree; spending on one does not reduce the other's budget.
     /// </summary>
@@ -31,8 +31,8 @@ namespace Erumperem.Progression
         [SerializeField] private string _skillTreesResourceRelativePath = "Data/skill_trees.json";
 
         [Header("Shared skill level")]
-        [Tooltip("Maximum shared skill level (UI denominator, e.g. 20 in 8/20).")]
-        [SerializeField] private int _maxSkillPoints = 20;
+        [Tooltip("Maximum shared skill level (UI denominator, e.g. 12 in 8/12).")]
+        [SerializeField] private int _maxSkillPoints = 12;
 
         [Tooltip("Level every character starts with; shop level-ups are granted on top of it.")]
         [SerializeField] private int _initialSharedSkillLevel = 8;
@@ -384,9 +384,10 @@ namespace Erumperem.Progression
             }
         }
 
+        /// <summary>Grants shared skill levels on top of the current one; the fixed cap (MaxSkillPoints) still applies.</summary>
         public void GiveProgressionPoints(int pointsToGive)
         {
-            _maxSkillPoints += pointsToGive;
+            TrySetSharedSkillLevel(_sharedSkillLevel + pointsToGive);
         }
     }
 }

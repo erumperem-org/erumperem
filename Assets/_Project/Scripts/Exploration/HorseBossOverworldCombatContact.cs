@@ -8,6 +8,10 @@ using UnityEngine;
 public sealed class HorseBossOverworldCombatContact : MonoBehaviour
 {
     private const string CombatSceneName = "CombatScene";
+
+    [Tooltip("Boss deste contacto (engine id): mutated_steed, chimera ou ankoku_matsuda.")]
+    [SerializeField] private string bossArchetypeId = "mutated_steed";
+
     private const string ContactShapeLabel = "Contact";
     private const int CombatEnemyRosterSize = 4;
 
@@ -86,7 +90,7 @@ public sealed class HorseBossOverworldCombatContact : MonoBehaviour
 
         ExplorationLoadContext.EnsureRuntimeInstance();
         _combatTriggered = true;
-        CombatExplorationBridge.RegisterHorseBossOverworldEncounter(_instanceId, CombatEnemyRosterSize);
+        CombatExplorationBridge.RegisterHorseBossOverworldEncounter(_instanceId, CombatEnemyRosterSize, bossArchetypeId);
         SceneTransitionHandler.LoadScene(CombatSceneName);
     }
 

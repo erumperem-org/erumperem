@@ -63,7 +63,8 @@ namespace Erumperem.Combat.Runtime
             Func<string, Combatant> findCombatantById,
             float enemyDeathClipMarginSeconds,
             bool syncHpAsVerticalScale,
-            ISet<string> damageFeedbackBusyCombatantIds)
+            ISet<string> damageFeedbackBusyCombatantIds,
+            ISet<string> deathPresentationPendingCombatantIds = null)
         {
             foreach (var combatantIdAndUnitRoot in unitVisualRootsByCombatantId)
             {
@@ -82,6 +83,12 @@ namespace Erumperem.Combat.Runtime
 
                 if (combatant.Health.IsDead)
                 {
+                    if (deathPresentationPendingCombatantIds != null &&
+                        deathPresentationPendingCombatantIds.Contains(combatantId))
+                    {
+                        continue;
+                    }
+
                     if (TryGetAnimationController(combatantId, out var enemyAnimationController))
                     {
                         enemyAnimationController.EnsureDeathVisualSequenceStarted(enemyDeathClipMarginSeconds);

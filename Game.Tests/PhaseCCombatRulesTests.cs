@@ -373,6 +373,33 @@ public sealed class PhaseCCombatRulesTests
     }
 
     [Fact]
+    public void Hypnosis_WithoutPriorSkill_LeavesSkillsUsableThenLocksOnFirstUse()
+    {
+        var firstSkill = CreateFixedDamageSkill("phase_c_hypnosis_fresh_first", FixedSkillDamage);
+        var secondSkill = CreateFixedDamageSkill("phase_c_hypnosis_fresh_second", FixedSkillDamage);
+        var battle = BattleFactory.CreateSampleBattle(
+            [firstSkill, secondSkill],
+            allyCount: 1,
+            enemyCount: 1,
+            allySkillIds: [firstSkill.Id, secondSkill.Id]);
+        NeutralizeCombatantElements(battle);
+        var actor = battle.Allies[0];
+        actor.Tokens.Add(TokenType.Hypnosis, 2);
+        CombatHypnosisRules.CaptureLockFromLastResolvedSkill(actor);
+
+        var simulator = CreateAlwaysHittingSimulator();
+        Assert.True(simulator.IsSkillUsable(actor, firstSkill));
+        Assert.True(simulator.IsSkillUsable(actor, secondSkill));
+
+        simulator.ResolveChosenAction(
+            battle,
+            new ChosenAction { ActionType = ActionType.Skill, Actor = actor, Skill = secondSkill, Target = battle.Enemies[0] });
+
+        Assert.False(simulator.IsSkillUsable(actor, firstSkill));
+        Assert.True(simulator.IsSkillUsable(actor, secondSkill));
+    }
+
+    [Fact]
     public void Dizzy_RetargetsToAnotherValidEnemy()
     {
         var smack = CreateFixedDamageSkill("phase_c_dizzy_smack", FixedSkillDamage);

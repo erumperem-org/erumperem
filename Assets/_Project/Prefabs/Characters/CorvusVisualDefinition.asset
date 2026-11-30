@@ -10,12 +10,16 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: b44943d9163abe44f9b051236841ffdf, type: 3}
-  m_Name: DogVisualDefinition
+  m_Name: CorvusVisualDefinition
   m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Combat.EnemyVisualDefinition
-  tier: 0
-  elementType: 1
-  spawnWeight: 1
-  battlePrefab: {fileID: 9160522871279112426, guid: eee832b446564ce4fb76bc66358d9699, type: 3}
-  enemySkillIds: []
+  tier: 1
+  elementType: 0
+  spawnWeight: 7
+  battlePrefab: {fileID: 2574647625948101799, guid: 2ab1377e9898c784685301df3be42484, type: 3}
+  enemySkillIds:
+  - corvus_weak
+  - corvus_strong
+  - corvus_weak_special
+  - corvus_strong_special
   enemyPassiveIds: []
-  characterStatId: Dog
+  characterStatId: corvus

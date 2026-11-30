@@ -34,6 +34,7 @@ public sealed class DefaultInputActions : IInputActionCollection, IDisposable
     private readonly InputAction _combatCheatKillAllAlliesAction;
     private readonly InputAction _combatCheatInfiniteAllyHealthAction;
     private readonly InputAction _combatCheatDoubleAllyDamageAction;
+    private readonly InputAction _combatCheatInstakillHoveredAction;
 
     public DefaultInputActions()
     {
@@ -105,6 +106,9 @@ public sealed class DefaultInputActions : IInputActionCollection, IDisposable
 
         _combatCheatDoubleAllyDamageAction = _gameplayMap.AddAction("CombatCheatDoubleAllyDamage", InputActionType.Button);
         _combatCheatDoubleAllyDamageAction.AddBinding("<Keyboard>/f10");
+
+        _combatCheatInstakillHoveredAction = _gameplayMap.AddAction("CombatCheatInstakillHovered", InputActionType.Button);
+        _combatCheatInstakillHoveredAction.AddBinding("<Keyboard>/i");
 
         InputBindingsService.Register(_gameplayMap);
     }
@@ -189,5 +193,6 @@ public sealed class DefaultInputActions : IInputActionCollection, IDisposable
         public InputAction CombatCheatKillAllAllies => _wrapper._combatCheatKillAllAlliesAction;
         public InputAction CombatCheatInfiniteAllyHealth => _wrapper._combatCheatInfiniteAllyHealthAction;
         public InputAction CombatCheatDoubleAllyDamage => _wrapper._combatCheatDoubleAllyDamageAction;
+        public InputAction CombatCheatInstakillHovered => _wrapper._combatCheatInstakillHoveredAction;
     }
 }

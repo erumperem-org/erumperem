@@ -24,7 +24,8 @@ namespace Erumperem.Combat.Tokens
         private const string HoverHitboxChildName = "TokenHoverHitbox";
         private const string PanelPunchTweenId = "TokenDescPanelPunch";
         private const string PanelFadeTweenId = "TokenDescPanelFade";
-        private const float HoverHitboxExpandPixels = 28f;
+        // Margem pequena: hitboxes grandes se sobrepunham entre tokens vizinhos e abriam o tooltip longe do ícone.
+        private const float HoverHitboxExpandPixels = 4f;
 
         [Header("Bindings (auto-resolved by name if empty)")]
         [Tooltip("Painel raiz da tooltip; é activado/desactivado e recebe o punch.")]
@@ -275,11 +276,8 @@ namespace Erumperem.Combat.Tokens
                     continue;
                 }
 
-                graphic.raycastPadding = new Vector4(
-                    HoverHitboxExpandPixels,
-                    HoverHitboxExpandPixels,
-                    HoverHitboxExpandPixels,
-                    HoverHitboxExpandPixels);
+                // Padding positivo ENCOLHE a área de raycast no Unity; o hitbox dedicado já cobre a margem extra.
+                graphic.raycastPadding = Vector4.zero;
             }
         }
 

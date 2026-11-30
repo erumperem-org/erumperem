@@ -74,6 +74,13 @@ public static class CombatDamageCalculator
         return 1.0;
     }
 
+    /// <summary>Trap Chest: while a living combatant carries AllHitsCriticalWhileAlive every hit is critical.</summary>
+    private static bool AnyLivingCombatantForcesCrits(BattleState state) =>
+        state.GetAllCombatants().Any(combatant =>
+            !combatant.Health.IsDead &&
+            PassiveRuleApplier.EnumerateActivePassives(combatant, state)
+                .Any(passive => passive.EffectKind == PassiveEffectKind.AllHitsCriticalWhileAlive));
+
     public static double EffectiveCritChanceFraction(
         BattleState state,
         Combatant actor,
@@ -89,6 +96,11 @@ public static class CombatDamageCalculator
             return 1.0;
         }
 
+        if (state != null && AnyLivingCombatantForcesCrits(state))
+        {
+            return 1.0;
+        }
+
         var actorModifiers = PassiveDataDrivenEngine.GetPermanentStatModifiers(state, actor, target, skill);
         var baseChance = skill.BaseCritChance + actor.Stats.CritChance + actorModifiers.CritChanceAdditive;
 
@@ -96,6 +108,10 @@ public static class CombatDamageCalculator
         if (tierModifiers != null)
         {
             baseChance += tierModifiers.GlobalCritBonus;
+            if (state != null && BossRules.HasDoubledTierBonus(state, actor))
+            {
+                baseChance += tierModifiers.GlobalCritBonus;
+            }
         }
         else if (state != null)
         {
@@ -353,6 +369,10 @@ public static class CombatDamageCalculator
         if (tierModifiers != null)
         {
             hitChance += tierModifiers.GlobalAccuracyBonus;
+            if (state != null && BossRules.HasDoubledTierBonus(state, actor))
+            {
+                hitChance += tierModifiers.GlobalAccuracyBonus;
+            }
         }
         else if (state != null)
         {
@@ -392,6 +412,12 @@ public static class CombatDamageCalculator
         {
             var ownTokenStacks = actor.Tokens.GetStacks(skill.BonusDamagePerOwnToken.Value);
             bonusDamage += ownTokenStacks * Math.Max(1, skill.BonusDamagePerOwnTokenStacks);
+        }
+
+        if (skill.BonusDamagePerTargetToken.HasValue)
+        {
+            bonusDamage += target.Tokens.GetStacks(skill.BonusDamagePerTargetToken.Value) *
+                           Math.Max(1, skill.BonusDamagePerTargetTokenStacks);
         }
 
         if (skill.ComputeFromDebuffTypesOnTarget)

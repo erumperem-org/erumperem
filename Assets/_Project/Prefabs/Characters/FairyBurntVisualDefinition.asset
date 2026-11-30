@@ -14,8 +14,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Combat.EnemyVisualDefinition
   tier: 0
   elementType: 0
-  spawnWeight: 1
+  spawnWeight: 9
   battlePrefab: {fileID: 4638987764178196120, guid: 45afffc3e963f214b855d5cb6c284138, type: 3}
-  enemySkillIds: []
-  enemyPassiveIds: []
-  characterStatId: FairyBurnt
+  enemySkillIds:
+  - fairy_burnt_weak
+  - fairy_burnt_strong
+  - fairy_burnt_weak_special
+  - fairy_burnt_strong_special
+  enemyPassiveIds:
+  - fairy_passive_perma_strength
+  characterStatId: fairy_burnt

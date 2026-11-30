@@ -12,15 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b44943d9163abe44f9b051236841ffdf, type: 3}
   m_Name: CorrupterMiner_Emerald
   m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Combat.EnemyVisualDefinition
-  tier: 0
+  tier: 1
   elementType: 2
-  spawnWeight: 1
+  spawnWeight: 4
   battlePrefab: {fileID: 143697876456629578, guid: 11c887348be2bc74ab0139684a5c24cd, type: 3}
   enemySkillIds:
-  - corrupted_miner_punch
-  - corrupted_miner_throw_rock
-  - corrupted_miner_lightning_rod
-  - corrupted_miner_distorted_laser
-  - 'corrupted_miner_amethist_giro_turbina '
-  enemyPassiveIds: []
-  characterStatId: CorruptedMiner
+  - miner_emerald_weak
+  - miner_emerald_strong
+  - miner_emerald_weak_special
+  - miner_emerald_strong_special
+  enemyPassiveIds:
+  - miner_passive_defense
+  characterStatId: miner_emerald
