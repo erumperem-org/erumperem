@@ -20,21 +20,21 @@ public sealed class GameplaySettingsPanel : MonoBehaviour
     private const string DoubleDamageCheatLabel = "double damage";
     private const string OnToggleName = "OnToggle";
     private const string OffToggleName = "OffToggle";
-    private const float MinimumExplorationFieldOfView = 40f;
-    private const float MaximumExplorationFieldOfView = 80f;
-    private const float MinimumCombatFieldOfView = 65f;
-    private const float MaximumCombatFieldOfView = 80f;
 
     private readonly List<ToggleListener> _toggleListeners = new List<ToggleListener>();
     private readonly List<SliderListener> _sliderListeners = new List<SliderListener>();
 
     private void OnEnable()
     {
-        BindFieldOfView(ExplorationFieldOfViewLabel, MinimumExplorationFieldOfView,
-            MaximumExplorationFieldOfView, GameplaySettingsService.ExplorationFieldOfView,
+        BindFieldOfView(ExplorationFieldOfViewLabel,
+            GameplaySettingsService.MinimumExplorationFieldOfView,
+            GameplaySettingsService.MaximumExplorationFieldOfView,
+            GameplaySettingsService.ExplorationFieldOfView,
             GameplaySettingsService.SetExplorationFieldOfView);
-        BindFieldOfView(CombatFieldOfViewLabel, MinimumCombatFieldOfView,
-            MaximumCombatFieldOfView, GameplaySettingsService.CombatFieldOfView,
+        BindFieldOfView(CombatFieldOfViewLabel,
+            GameplaySettingsService.MinimumCombatFieldOfView,
+            GameplaySettingsService.MaximumCombatFieldOfView,
+            GameplaySettingsService.CombatFieldOfView,
             GameplaySettingsService.SetCombatFieldOfView);
 
         BindTogglePreference(HideHudLabel, GameplaySettingsService.HideHudEnabled,

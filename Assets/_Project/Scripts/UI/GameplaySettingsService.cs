@@ -28,10 +28,10 @@ public sealed class GameplaySettingsService : MonoBehaviour
     private const string TorchThreatCanvasName = "TorchThreatCanvas";
     private const float DefaultExplorationFieldOfView = 60f;
     private const float DefaultCombatFieldOfView = 50f;
-    private const float MinimumExplorationFieldOfView = 30f;
-    private const float MaximumExplorationFieldOfView = 65f;
-    private const float MinimumCombatFieldOfView = 65f;
-    private const float MaximumCombatFieldOfView = 80f;
+    public const float MinimumExplorationFieldOfView = 30f;
+    public const float MaximumExplorationFieldOfView = 65f;
+    public const float MinimumCombatFieldOfView = 65f;
+    public const float MaximumCombatFieldOfView = 80f;
     private const float RefreshIntervalSeconds = 0.25f;
 
     private static GameplaySettingsService _instance;
