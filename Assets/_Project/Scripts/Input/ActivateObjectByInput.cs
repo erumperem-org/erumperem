@@ -147,6 +147,9 @@ namespace Erumperem.Input
             [System.NonSerialized]
             private int _animationVersion;
 
+            [System.NonSerialized]
+            private bool _isClosing;
+
             public RectTransform ResolvedTweenTarget => _resolvedTweenTarget;
             public bool HasCachedAnimationDefaults => _animationDefaultsCached;
             public Vector2 BaseAnchoredPosition => _baseAnchoredPosition;
@@ -155,6 +158,7 @@ namespace Erumperem.Input
             public float BaseAlpha => _baseAlpha;
             public Sequence ActiveTween => _activeTween;
             public int AnimationVersion => _animationVersion;
+            public bool IsClosing => _isClosing;
 
             /// <summary>
             /// Captura a posição visível do painel para servir como estado final da abertura.
@@ -211,7 +215,18 @@ namespace Erumperem.Input
                 _animationVersion++;
                 _activeTween?.Kill(false);
                 _activeTween = null;
+                _isClosing = false;
                 return _animationVersion;
+            }
+
+            public void MarkClosing()
+            {
+                _isClosing = true;
+            }
+
+            public void ClearClosing()
+            {
+                _isClosing = false;
             }
 
             /// <summary>
@@ -233,6 +248,108 @@ namespace Erumperem.Input
         private float _closeAnimationDuration = 0.25f;
 
         private readonly List<InputAction> _inputActions = new();
+        private static readonly List<ActivateObjectByInput> Instances = new();
+
+        public static bool TryClosePanel(GameObject panel)
+        {
+            if (panel == null)
+            {
+                return false;
+            }
+
+            for (int i = Instances.Count - 1; i >= 0; i--)
+            {
+                var instance = Instances[i];
+                if (instance == null)
+                {
+                    Instances.RemoveAt(i);
+                    continue;
+                }
+
+                if (instance.TryClosePanelInternal(panel))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public static bool TryOpenPanel(GameObject panel)
+        {
+            if (panel == null)
+            {
+                return false;
+            }
+
+            for (int i = Instances.Count - 1; i >= 0; i--)
+            {
+                var instance = Instances[i];
+                if (instance == null)
+                {
+                    Instances.RemoveAt(i);
+                    continue;
+                }
+
+                if (instance.TryOpenPanelInternal(panel))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public static bool TryGetPanelTransitionDuration(GameObject panel, bool opening, out float duration)
+        {
+            duration = 0f;
+            if (panel == null)
+            {
+                return false;
+            }
+
+            for (int i = Instances.Count - 1; i >= 0; i--)
+            {
+                var instance = Instances[i];
+                if (instance == null)
+                {
+                    Instances.RemoveAt(i);
+                    continue;
+                }
+
+                if (instance.TryGetPanelTransitionDurationInternal(panel, opening, out duration))
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
+        public static bool IsPanelClosing(GameObject panel)
+        {
+            if (panel == null)
+            {
+                return false;
+            }
+
+            for (int i = Instances.Count - 1; i >= 0; i--)
+            {
+                var instance = Instances[i];
+                if (instance == null)
+                {
+                    Instances.RemoveAt(i);
+                    continue;
+                }
+
+                if (instance.TryGetPanelClosingInternal(panel, out bool isClosing))
+                {
+                    return isClosing;
+                }
+            }
+
+            return false;
+        }
 
         protected virtual void Awake()
         {
@@ -244,6 +361,10 @@ namespace Erumperem.Input
 
         protected virtual void OnEnable()
         {
+            if (!Instances.Contains(this))
+            {
+                Instances.Add(this);
+            }
             foreach (var binding in _panelBindings)
             {
                 if (binding == null)
@@ -277,6 +398,13 @@ namespace Erumperem.Input
             {
                 binding?.StartNewAnimation();
             }
+
+            Instances.Remove(this);
+        }
+
+        private void OnDestroy()
+        {
+            Instances.Remove(this);
         }
 
         private void HandlePanelActivation(PanelBinding targetBinding)
@@ -308,10 +436,12 @@ namespace Erumperem.Input
             // Fecha painéis extras configurados.
             foreach (var extraPanel in targetBinding.panelsToDisable)
             {
-                if (extraPanel != null)
+                if (extraPanel == null || extraPanel == targetBinding.panelObject)
                 {
-                    extraPanel.SetActive(false);
+                    continue;
                 }
+
+                ClosePanelObject(extraPanel);
             }
 
             // Toggle do painel atual.
@@ -323,6 +453,119 @@ namespace Erumperem.Input
             {
                 OpenPanel(targetBinding);
             }
+        }
+
+        private bool TryClosePanelInternal(GameObject panel)
+        {
+            foreach (var binding in _panelBindings)
+            {
+                if (binding == null || binding.panelObject != panel)
+                {
+                    continue;
+                }
+
+                if (!panel.activeSelf || binding.IsClosing)
+                {
+                    return true;
+                }
+
+                ClosePanel(binding);
+                return true;
+            }
+
+            return false;
+        }
+
+        private bool TryOpenPanelInternal(GameObject panel)
+        {
+            foreach (var binding in _panelBindings)
+            {
+                if (binding == null || binding.panelObject != panel)
+                {
+                    continue;
+                }
+
+                if (panel.activeSelf)
+                {
+                    return true;
+                }
+
+                // Opening through the binding keeps panel exclusivity and animation rules.
+                HandlePanelActivation(binding);
+                return true;
+            }
+
+            return false;
+        }
+
+        private bool TryGetPanelTransitionDurationInternal(GameObject panel, bool opening, out float duration)
+        {
+            foreach (var binding in _panelBindings)
+            {
+                if (binding == null || binding.panelObject != panel)
+                {
+                    continue;
+                }
+
+                duration = GetTransitionDuration(binding, opening);
+                return true;
+            }
+
+            duration = 0f;
+            return false;
+        }
+
+        private bool TryGetPanelClosingInternal(GameObject panel, out bool isClosing)
+        {
+            foreach (var binding in _panelBindings)
+            {
+                if (binding == null || binding.panelObject != panel)
+                {
+                    continue;
+                }
+
+                isClosing = binding.IsClosing;
+                return true;
+            }
+
+            isClosing = false;
+            return false;
+        }
+
+        private float GetTransitionDuration(PanelBinding binding, bool opening)
+        {
+            float duration = 0f;
+
+            if (UsesDotween(binding))
+            {
+                DotweenAnimationSettings settings = opening ? binding.openTween : binding.closeTween;
+                if (settings != null)
+                {
+                    duration = Mathf.Max(duration, Mathf.Max(0f, settings.duration));
+                }
+            }
+
+            if (UsesAnimator(binding))
+            {
+                duration = Mathf.Max(duration, Mathf.Max(0f, _closeAnimationDuration));
+            }
+
+            return duration;
+        }
+
+        private static void ClosePanelObject(GameObject panel)
+        {
+            if (panel == null || !panel.activeSelf)
+            {
+                return;
+            }
+
+            if (TryClosePanel(panel))
+            {
+                return;
+            }
+
+            panel.SetActive(false);
         }
 
         private void OpenPanel(PanelBinding binding)
@@ -350,45 +593,56 @@ namespace Erumperem.Input
 
         private async void ClosePanel(PanelBinding binding)
         {
-            if (binding == null || binding.panelObject == null || !binding.panelObject.activeSelf)
+            if (binding == null || binding.panelObject == null || !binding.panelObject.activeSelf || binding.IsClosing)
             {
                 return;
             }
 
             binding.CacheAnimationDefaults();
             int animationVersion = binding.StartNewAnimation();
+            binding.MarkClosing();
             float waitDuration = 0f;
 
-            if (UsesDotween(binding))
+            try
             {
-                bool tweenStarted = PlayDotweenAnimation(binding, binding.closeTween, false);
-                if (tweenStarted)
+                if (UsesDotween(binding))
                 {
-                    waitDuration = binding.closeTween.duration;
+                    bool tweenStarted = PlayDotweenAnimation(binding, binding.closeTween, false);
+                    if (tweenStarted)
+                    {
+                        waitDuration = binding.closeTween.duration;
+                    }
+                }
+
+                if (UsesAnimator(binding) && TriggerCloseAnimators(binding))
+                {
+                    waitDuration = Mathf.Max(waitDuration, _closeAnimationDuration);
+                }
+
+                if (waitDuration > 0f)
+                {
+                    // Tempo real: painéis (ex.: Pause) precisam fechar mesmo com Time.timeScale = 0.
+                    float closeDeadline = Time.realtimeSinceStartup + waitDuration;
+                    while (Time.realtimeSinceStartup < closeDeadline)
+                    {
+                        await Awaitable.NextFrameAsync();
+                    }
+                }
+
+                if (binding.AnimationVersion != animationVersion || binding.panelObject == null)
+                {
+                    return;
+                }
+
+                binding.panelObject.SetActive(false);
+            }
+            finally
+            {
+                if (binding.AnimationVersion == animationVersion)
+                {
+                    binding.ClearClosing();
                 }
             }
-
-            if (UsesAnimator(binding) && TriggerCloseAnimators(binding))
-            {
-                waitDuration = Mathf.Max(waitDuration, _closeAnimationDuration);
-            }
-
-            if (waitDuration > 0f)
-            {
-                // Tempo real: painéis (ex.: Pause) precisam fechar mesmo com Time.timeScale = 0.
-                float closeDeadline = Time.realtimeSinceStartup + waitDuration;
-                while (Time.realtimeSinceStartup < closeDeadline)
-                {
-                    await Awaitable.NextFrameAsync();
-                }
-            }
-
-            if (binding.AnimationVersion != animationVersion || binding.panelObject == null)
-            {
-                return;
-            }
-
-            binding.panelObject.SetActive(false);
         }
 
         private bool PlayDotweenAnimation(
@@ -585,27 +839,18 @@ namespace Erumperem.Input
         {
             bool hasAnimator = false;
 
-            if (binding.animator != null)
+            foreach (var animator in GetAnimators(binding))
             {
-                binding.animator.ResetTrigger(binding.closeTrigger);
-                binding.animator.updateMode = AnimatorUpdateMode.UnscaledTime;
-                binding.animator.SetTrigger(binding.openTrigger);
-                hasAnimator = true;
-            }
-
-            if (binding.additionalAnimators == null)
-            {
-                return hasAnimator;
-            }
-
-            foreach (var animator in binding.additionalAnimators)
-            {
-                if (animator == null)
+                if (!HasTrigger(animator, binding.openTrigger))
                 {
                     continue;
                 }
 
-                animator.ResetTrigger(binding.closeTrigger);
+                if (HasTrigger(animator, binding.closeTrigger))
+                {
+                    animator.ResetTrigger(binding.closeTrigger);
+                }
+
                 animator.updateMode = AnimatorUpdateMode.UnscaledTime;
                 animator.SetTrigger(binding.openTrigger);
                 hasAnimator = true;
@@ -618,33 +863,77 @@ namespace Erumperem.Input
         {
             bool hasAnimator = false;
 
-            if (binding.animator != null)
+            foreach (var animator in GetAnimators(binding))
             {
-                binding.animator.ResetTrigger(binding.openTrigger);
-                binding.animator.updateMode = AnimatorUpdateMode.UnscaledTime;
-                binding.animator.SetTrigger(binding.closeTrigger);
-                hasAnimator = true;
-            }
-
-            if (binding.additionalAnimators == null)
-            {
-                return hasAnimator;
-            }
-
-            foreach (var animator in binding.additionalAnimators)
-            {
-                if (animator == null)
+                if (!HasTrigger(animator, binding.closeTrigger))
                 {
                     continue;
                 }
 
-                animator.ResetTrigger(binding.openTrigger);
+                if (HasTrigger(animator, binding.openTrigger))
+                {
+                    animator.ResetTrigger(binding.openTrigger);
+                }
+
                 animator.updateMode = AnimatorUpdateMode.UnscaledTime;
                 animator.SetTrigger(binding.closeTrigger);
                 hasAnimator = true;
             }
 
             return hasAnimator;
+        }
+
+        private static IEnumerable<Animator> GetAnimators(PanelBinding binding)
+        {
+            var seen = new HashSet<Animator>();
+
+            if (binding.animator != null && seen.Add(binding.animator))
+            {
+                yield return binding.animator;
+            }
+
+            if (binding.additionalAnimators != null)
+            {
+                foreach (var animator in binding.additionalAnimators)
+                {
+                    if (animator != null && seen.Add(animator))
+                    {
+                        yield return animator;
+                    }
+                }
+            }
+
+            if (binding.panelObject == null)
+            {
+                yield break;
+            }
+
+            foreach (var animator in binding.panelObject.GetComponentsInChildren<Animator>(true))
+            {
+                if (animator != null && seen.Add(animator))
+                {
+                    yield return animator;
+                }
+            }
+        }
+
+        private static bool HasTrigger(Animator animator, string triggerName)
+        {
+            if (animator == null || string.IsNullOrEmpty(triggerName))
+            {
+                return false;
+            }
+
+            foreach (var parameter in animator.parameters)
+            {
+                if (parameter.type == AnimatorControllerParameterType.Trigger
+                    && parameter.name == triggerName)
+                {
+                    return true;
+                }
+            }
+
+            return false;
         }
 
         private static bool UsesDotween(PanelBinding binding)

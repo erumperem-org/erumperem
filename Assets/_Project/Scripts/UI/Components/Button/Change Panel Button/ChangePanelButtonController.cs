@@ -116,26 +116,37 @@ public class ChangePanelButtonController : UiButtonController<ChangePanelButtonM
                 return;
             }
 
-            if (ShouldUseCloseTransition())
-            {
-                panelTransition ??= ResolvePanelTransition();
-
-                if (panelTransition != null)
-                {
-                    await panelTransition.CloseAsync();
-                }
-                else
-                {
-                    Debug.LogWarning(
-                        $"{nameof(ChangePanelButtonController)} on '{name}' could not find a " +
-                        $"{nameof(PanelTransition)} in its parent hierarchy. The panel will close without animation.",
-                        this
-                    );
-                }
-            }
+            bool panelHandledByController = false;
 
             if (uiButtonModel.panelToHide != null)
-                uiManager.ClosePanel(uiButtonModel.panelToHide);
+            {
+                // Route through ActivateObjectByInput when the panel is bound there, so Close/Continue/Back
+                // use the same close animation and timing as the keyboard toggle (including Pause with timeScale 0).
+                panelHandledByController = Erumperem.Input.ActivateObjectByInput.TryClosePanel(uiButtonModel.panelToHide);
+
+                if (!panelHandledByController && ShouldUseCloseTransition())
+                {
+                    panelTransition ??= ResolvePanelTransition();
+
+                    if (panelTransition != null)
+                    {
+                        await panelTransition.CloseAsync();
+                    }
+                    else
+                    {
+                        Debug.LogWarning(
+                            $"{nameof(ChangePanelButtonController)} on '{name}' could not find a " +
+                            $"{nameof(PanelTransition)} in its parent hierarchy. The panel will close without animation.",
+                            this
+                        );
+                    }
+                }
+
+                if (!panelHandledByController)
+                {
+                    uiManager.ClosePanel(uiButtonModel.panelToHide);
+                }
+            }
 
             if (uiButtonModel.panelToOpen != null)
                 uiManager.OpenPanel(uiButtonModel.panelToOpen);

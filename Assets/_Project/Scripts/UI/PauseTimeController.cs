@@ -1,30 +1,35 @@
 using System;
+using System.Collections.Generic;
+using Erumperem.Input;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Congela o jogo enquanto o PausePanel estiver aberto, no overworld e no combate:
-/// Time.timeScale = 0 (animações, chasers, esperas do combate) e AudioListener.pause
-/// (SFX em andamento). A música usa BGM com ignoreListenerPause, então continua.
-/// O painel é localizado pelo nome, sem alterar cenas ou prefabs.
+/// Congela o jogo enquanto painéis de pausa estiverem abertos, no overworld e no combate:
+/// Time.timeScale = 0 e AudioListener.pause = true. As animações dos painéis usam tempo não escalado.
+/// A música usa BGM com ignoreListenerPause, então continua.
+/// Os painéis são localizados pelo nome, sem alterar cenas ou prefabs.
 /// Não toca em timeScale quando não congelou o jogo, para não atropelar outros
 /// congelamentos (SafePanel, transições).
 /// </summary>
 public sealed class PauseTimeController : MonoBehaviour
 {
     private const float PanelScanIntervalSeconds = 0.5f;
-    // Cenas sem PausePanel não devem varrer todos os Transforms para sempre.
+    // Cenas sem painéis de pausa não devem varrer todos os Transforms para sempre.
     private const int MaxPanelScansPerScene = 10;
+    private static readonly string[] PausePanelNames = { "PausePanel", "SettingsPanel", "TutorialPanel" };
 
     private static PauseTimeController _instance;
 
-    private Transform _pausePanel;
+    private readonly Transform[] _pausePanels = new Transform[PausePanelNames.Length];
+    private readonly Dictionary<Animator, AnimatorUpdateMode> _originalAnimatorUpdateModes = new();
     private bool _frozen;
+    private bool _shouldFreeze;
     private float _previousTimeScale = 1f;
     private float _nextPanelScanTime;
     private int _panelScansLeft = MaxPanelScansPerScene;
 
-    /// <summary>True enquanto o PausePanel congela o jogo. Ações de jogo devem ignorar input nesse estado.</summary>
+    /// <summary>True enquanto um painel de pausa congela o jogo. Ações de jogo devem ignorar input nesse estado.</summary>
     public static bool IsPaused => _instance != null && _instance._frozen;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -60,24 +65,37 @@ public sealed class PauseTimeController : MonoBehaviour
 
     private void Update()
     {
-        bool shouldFreeze = IsPausePanelOpen();
+        bool shouldFreeze = IsAnyPausePanelOpen();
 
-        if (shouldFreeze && !_frozen)
+        if (shouldFreeze != _shouldFreeze)
         {
-            Freeze();
+            _shouldFreeze = shouldFreeze;
+            if (shouldFreeze)
+            {
+                BeginFreeze();
+            }
+            else
+            {
+                BeginUnfreeze();
+            }
         }
-        else if (!shouldFreeze && _frozen)
+
+        // UI effect animators inside pause panels (sliders, buttons, etc.) must keep
+        // running while Time.timeScale == 0, including panels opened from Pause.
+        if (_shouldFreeze)
         {
-            Unfreeze();
+            SetPausePanelAnimatorsUnscaled();
         }
     }
 
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        // A cena nova começa viva: o painel antigo foi destruído junto com a cena anterior.
-        _pausePanel = null;
+        // A cena nova começa viva: os painéis antigos foram destruídos junto com a cena anterior.
+        RestorePausePanelAnimators();
+        Array.Clear(_pausePanels, 0, _pausePanels.Length);
         _nextPanelScanTime = 0f;
         _panelScansLeft = MaxPanelScansPerScene;
+        _shouldFreeze = false;
 
         if (_frozen)
         {
@@ -87,51 +105,140 @@ public sealed class PauseTimeController : MonoBehaviour
         }
     }
 
-    private void Freeze()
+    private void BeginFreeze()
     {
-        _previousTimeScale = Time.timeScale > 0f ? Time.timeScale : 1f;
-        Time.timeScale = 0f;
-        AudioListener.pause = true;
-        _frozen = true;
-    }
-
-    private void Unfreeze()
-    {
-        if (Time.timeScale <= 0f)
+        // Freeze gameplay immediately; UI panels animate with unscaled time.
+        if (!_frozen)
         {
-            Time.timeScale = _previousTimeScale;
+            _previousTimeScale = Time.timeScale > 0f ? Time.timeScale : 1f;
         }
 
+        _frozen = true;
+        Time.timeScale = 0f;
+        AudioListener.pause = true;
+    }
+
+    private void BeginUnfreeze()
+    {
+        // Restore gameplay only after all pause panels are fully closed.
+        RestorePausePanelAnimators();
+        float restoreTimeScale = _previousTimeScale > 0f ? _previousTimeScale : 1f;
+        Time.timeScale = restoreTimeScale;
         AudioListener.pause = false;
         _frozen = false;
     }
 
-    private bool IsPausePanelOpen()
+    private void SetPausePanelAnimatorsUnscaled()
     {
-        if (_pausePanel == null && _panelScansLeft > 0 && Time.unscaledTime >= _nextPanelScanTime)
+        foreach (Transform panel in _pausePanels)
+        {
+            if (panel == null)
+            {
+                continue;
+            }
+
+            foreach (Animator animator in panel.GetComponentsInChildren<Animator>(true))
+            {
+                if (animator == null)
+                {
+                    continue;
+                }
+
+                if (!_originalAnimatorUpdateModes.ContainsKey(animator))
+                {
+                    _originalAnimatorUpdateModes.Add(animator, animator.updateMode);
+                }
+
+                if (animator.updateMode != AnimatorUpdateMode.UnscaledTime)
+                {
+                    animator.updateMode = AnimatorUpdateMode.UnscaledTime;
+                }
+            }
+        }
+    }
+
+    private void RestorePausePanelAnimators()
+    {
+        foreach (var entry in _originalAnimatorUpdateModes)
+        {
+            if (entry.Key != null && entry.Key.updateMode != entry.Value)
+            {
+                entry.Key.updateMode = entry.Value;
+            }
+        }
+
+        _originalAnimatorUpdateModes.Clear();
+    }
+
+    private bool IsAnyPausePanelOpen()
+    {
+        if (_panelScansLeft > 0 && Time.unscaledTime >= _nextPanelScanTime && HasMissingPanelReference())
         {
             _panelScansLeft--;
             _nextPanelScanTime = Time.unscaledTime + PanelScanIntervalSeconds;
-            _pausePanel = FindPausePanel();
+            RefreshPausePanels();
         }
 
-        return _pausePanel != null && _pausePanel.gameObject.activeInHierarchy;
+        for (int i = 0; i < _pausePanels.Length; i++)
+        {
+            Transform panel = _pausePanels[i];
+            if (panel == null)
+            {
+                continue;
+            }
+
+            // Keep frozen while closing animation is still playing.
+            if (panel.gameObject.activeSelf || ActivateObjectByInput.IsPanelClosing(panel.gameObject))
+            {
+                return true;
+            }
+        }
+
+        return false;
     }
 
-    private static Transform FindPausePanel()
+    private bool HasMissingPanelReference()
+    {
+        for (int i = 0; i < _pausePanels.Length; i++)
+        {
+            if (_pausePanels[i] == null)
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private void RefreshPausePanels()
     {
         Transform[] transforms = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
 
         foreach (Transform candidate in transforms)
         {
-            if (candidate != null
-                && candidate.gameObject.scene.IsValid()
-                && candidate.gameObject.name.StartsWith("PausePanel", StringComparison.OrdinalIgnoreCase))
+            if (candidate == null || !candidate.gameObject.scene.IsValid())
             {
-                return candidate;
+                continue;
+            }
+
+            int panelIndex = GetPausePanelIndex(candidate.gameObject.name);
+            if (panelIndex >= 0 && _pausePanels[panelIndex] == null)
+            {
+                _pausePanels[panelIndex] = candidate;
+            }
+        }
+    }
+
+    private static int GetPausePanelIndex(string panelName)
+    {
+        for (int i = 0; i < PausePanelNames.Length; i++)
+        {
+            if (panelName.StartsWith(PausePanelNames[i], StringComparison.OrdinalIgnoreCase))
+            {
+                return i;
             }
         }
 
-        return null;
+        return -1;
     }
 }

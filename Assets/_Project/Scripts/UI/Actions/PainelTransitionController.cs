@@ -625,6 +625,7 @@ public class PanelTransition : MonoBehaviour
                 buttonExtraRect
                     .DOAnchorPos(buttonExtraStartPosition, buttonDuration)
                     .SetEase(Ease.OutCubic)
+                    .SetUpdate(true)
                     .AsyncWaitForCompletion()
             );
         }
@@ -642,6 +643,7 @@ public class PanelTransition : MonoBehaviour
                     buttonRect
                         .DOAnchorPos(sideButtonStartPositions[index], buttonDuration)
                         .SetEase(Ease.OutCubic)
+                        .SetUpdate(true)
                         .AsyncWaitForCompletion()
                 );
             }
@@ -653,6 +655,7 @@ public class PanelTransition : MonoBehaviour
                 btnBackRect
                     .DOAnchorPos(btnBackStartPosition, buttonDuration)
                     .SetEase(Ease.OutCubic)
+                    .SetUpdate(true)
                     .AsyncWaitForCompletion()
             );
         }
@@ -673,6 +676,7 @@ public class PanelTransition : MonoBehaviour
                 buttonExtraRect
                     .DOAnchorPos(GetButtonExtraHiddenPosition(), buttonDuration)
                     .SetEase(Ease.InCubic)
+                    .SetUpdate(true)
                     .AsyncWaitForCompletion()
             );
         }
@@ -690,6 +694,7 @@ public class PanelTransition : MonoBehaviour
                     buttonRect
                         .DOAnchorPos(GetButtonExtraHiddenPosition(index), buttonDuration)
                         .SetEase(Ease.InCubic)
+                        .SetUpdate(true)
                         .AsyncWaitForCompletion()
                 );
             }
@@ -701,6 +706,7 @@ public class PanelTransition : MonoBehaviour
                 btnBackRect
                     .DOAnchorPos(GetBtnBackHiddenPosition(), buttonDuration)
                     .SetEase(Ease.InCubic)
+                    .SetUpdate(true)
                     .AsyncWaitForCompletion()
             );
         }
@@ -715,11 +721,13 @@ public class PanelTransition : MonoBehaviour
     {
         Tween fadeTween = viewPanel
             .DOFade(VisibleAlpha, viewDuration)
-            .SetEase(Ease.OutQuad);
+            .SetEase(Ease.OutQuad)
+            .SetUpdate(true);
 
         Tween scaleTween = viewPanelRect
             .DOScale(Vector3.one, viewDuration)
-            .SetEase(Ease.OutBack);
+            .SetEase(Ease.OutBack)
+            .SetUpdate(true);
 
         await Task.WhenAll(
             fadeTween.AsyncWaitForCompletion(),
@@ -731,11 +739,13 @@ public class PanelTransition : MonoBehaviour
     {
         Tween fadeTween = viewPanel
             .DOFade(HiddenAlpha, viewDuration)
-            .SetEase(Ease.InQuad);
+            .SetEase(Ease.InQuad)
+            .SetUpdate(true);
 
         Tween scaleTween = viewPanelRect
             .DOScale(Vector3.one * InitialViewScale, viewDuration)
-            .SetEase(Ease.InQuad);
+            .SetEase(Ease.InQuad)
+            .SetUpdate(true);
 
         await Task.WhenAll(
             fadeTween.AsyncWaitForCompletion(),
@@ -794,6 +804,8 @@ public class PanelTransition : MonoBehaviour
             return false;
         }
 
+        // UI panels must animate while gameplay is frozen (Time.timeScale == 0).
+        paperAnimator.updateMode = AnimatorUpdateMode.UnscaledTime;
         paperAnimator.Play(stateHash, AnimatorLayer, 0f);
         return true;
     }

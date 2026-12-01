@@ -87,8 +87,32 @@ namespace Core.UI.Panels
 
         private void SetPanelActive(bool isActive)
         {
-            _target.SetActive(isActive);
-            PanelVisibilityController.NotifyVisibilityChanged(_target, isActive);
+            if (_target == null)
+            {
+                return;
+            }
+
+            if (isActive)
+            {
+                if (Erumperem.Input.ActivateObjectByInput.TryOpenPanel(_target))
+                {
+                    PanelVisibilityController.NotifyVisibilityChanged(_target, true);
+                    return;
+                }
+
+                _target.SetActive(true);
+                PanelVisibilityController.NotifyVisibilityChanged(_target, true);
+                return;
+            }
+
+            if (_target.activeSelf && Erumperem.Input.ActivateObjectByInput.TryClosePanel(_target))
+            {
+                PanelVisibilityController.NotifyVisibilityChanged(_target, false);
+                return;
+            }
+
+            _target.SetActive(false);
+            PanelVisibilityController.NotifyVisibilityChanged(_target, false);
         }
     }
 
