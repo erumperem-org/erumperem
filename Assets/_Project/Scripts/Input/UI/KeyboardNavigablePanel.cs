@@ -66,6 +66,13 @@ public sealed class KeyboardNavigablePanel : MonoBehaviour
                     continue;
                 }
 
+                // Um painel em fechamento já foi dispensado logicamente. Ele não
+                // deve continuar bloqueando o gameplay durante a animação de saída.
+                if (Erumperem.Input.ActivateObjectByInput.IsPanelClosing(panel.gameObject))
+                {
+                    continue;
+                }
+
                 if (bestPanel == null || panel.navigationPriority > bestPanel.navigationPriority || panel.navigationPriority == bestPanel.navigationPriority && panel._activationOrder > bestPanel._activationOrder)
                 {
                     bestPanel = panel;

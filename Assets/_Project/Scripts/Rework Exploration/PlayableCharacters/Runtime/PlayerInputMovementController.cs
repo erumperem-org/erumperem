@@ -172,7 +172,14 @@ public class PlayerInputMovementController : MonoBehaviour
             }
         }
 
-        return pausePanel != null && pausePanel.gameObject.activeInHierarchy;
+        if (pausePanel == null || !pausePanel.gameObject.activeInHierarchy)
+        {
+            return false;
+        }
+
+        // O painel ainda está ativo durante a animação de saída, mas já foi
+        // dispensado: o jogador pode voltar a agir imediatamente.
+        return !Erumperem.Input.ActivateObjectByInput.IsPanelClosing(pausePanel.gameObject);
     }
 
     private void StopMovementForUi()

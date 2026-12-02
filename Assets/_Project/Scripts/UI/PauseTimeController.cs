@@ -7,6 +7,7 @@ using UnityEngine.SceneManagement;
 /// <summary>
 /// Congela o jogo enquanto painéis de pausa estiverem abertos, no overworld e no combate:
 /// Time.timeScale = 0 e AudioListener.pause = true. As animações dos painéis usam tempo não escalado.
+/// O tempo volta assim que o último painel começa a fechar, sem esperar a animação de saída.
 /// A música usa BGM com ignoreListenerPause, então continua.
 /// Os painéis são localizados pelo nome, sem alterar cenas ou prefabs.
 /// Não toca em timeScale quando não congelou o jogo, para não atropelar outros
@@ -120,7 +121,8 @@ public sealed class PauseTimeController : MonoBehaviour
 
     private void BeginUnfreeze()
     {
-        // Restore gameplay only after all pause panels are fully closed.
+        // Gameplay volta assim que o último painel começa a fechar; a animação
+        // de saída continua em tempo não escalado.
         RestorePausePanelAnimators();
         float restoreTimeScale = _previousTimeScale > 0f ? _previousTimeScale : 1f;
         Time.timeScale = restoreTimeScale;
@@ -187,8 +189,15 @@ public sealed class PauseTimeController : MonoBehaviour
                 continue;
             }
 
-            // Keep frozen while closing animation is still playing.
-            if (panel.gameObject.activeSelf || ActivateObjectByInput.IsPanelClosing(panel.gameObject))
+            // Um painel em fechamento não mantém o jogo congelado: a animação de
+            // saída usa tempo não escalado, então o gameplay pode voltar (e o jogador
+            // já pode agir) sem esperar o fim da transição.
+            if (ActivateObjectByInput.IsPanelClosing(panel.gameObject))
+            {
+                continue;
+            }
+
+            if (panel.gameObject.activeSelf)
             {
                 return true;
             }

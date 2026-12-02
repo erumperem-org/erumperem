@@ -148,7 +148,7 @@ public sealed class CharacterSelectionCanvas : MonoBehaviour
             return;
         }
 
-        float duration = Mathf.Max(0f, _closeTween.duration);
+        float duration = Mathf.Max(0f, _closeTween.delay) + Mathf.Max(0f, _closeTween.duration);
         if (duration > 0f)
         {
             await Awaitable.WaitForSecondsAsync(duration);
@@ -230,7 +230,7 @@ public sealed class CharacterSelectionCanvas : MonoBehaviour
             hasAnimation = true;
         }
 
-        if (settings.animateAlpha && _canvasGroup != null)
+        if (IncludesAlpha(settings) && _canvasGroup != null)
         {
             float destination = opening ? _baseAlpha : settings.hiddenAlpha;
             sequence.Join(_canvasGroup.DOFade(destination, duration));
@@ -244,7 +244,13 @@ public sealed class CharacterSelectionCanvas : MonoBehaviour
         }
 
         sequence.SetEase(settings.ease);
-        sequence.SetUpdate(settings.useUnscaledTime);
+        sequence.SetUpdate(true);
+
+        if (settings.delay > 0f)
+        {
+            sequence.PrependInterval(settings.delay);
+        }
+
         return sequence;
     }
 
@@ -337,7 +343,7 @@ public sealed class CharacterSelectionCanvas : MonoBehaviour
             _resolvedTweenTarget.localEulerAngles = _baseLocalEulerAngles + GetRotationOffset(settings);
         }
 
-        if (settings.animateAlpha && _canvasGroup != null)
+        if (IncludesAlpha(settings) && _canvasGroup != null)
         {
             _canvasGroup.alpha = settings.hiddenAlpha;
         }
@@ -371,7 +377,7 @@ public sealed class CharacterSelectionCanvas : MonoBehaviour
             }
         }
 
-        if (settings != null && settings.animateAlpha && _canvasGroup != null)
+        if (settings != null && IncludesAlpha(settings) && _canvasGroup != null)
         {
             _canvasGroup.alpha = opening ? _baseAlpha : settings.hiddenAlpha;
         }
@@ -424,6 +430,13 @@ public sealed class CharacterSelectionCanvas : MonoBehaviour
             || style == ActivateObjectByInput.DotweenAnimationStyle.SlideAndRotate
             || style == ActivateObjectByInput.DotweenAnimationStyle.ScaleAndRotate
             || style == ActivateObjectByInput.DotweenAnimationStyle.SlideScaleAndRotate;
+    }
+
+    private static bool IncludesAlpha(ActivateObjectByInput.DotweenAnimationSettings settings)
+    {
+        return settings != null
+            && (settings.animateAlpha
+                || settings.style == ActivateObjectByInput.DotweenAnimationStyle.Fade);
     }
 
     private void OnClickSetMain()

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
 namespace Erumperem.Input
 {
@@ -23,7 +24,8 @@ namespace Erumperem.Input
             SlideAndScale,
             SlideAndRotate,
             ScaleAndRotate,
-            SlideScaleAndRotate
+            SlideScaleAndRotate,
+            Fade
         }
 
         public enum PanelSlideDirection
@@ -49,10 +51,11 @@ namespace Erumperem.Input
             [Min(0f)]
             public float duration = 0.25f;
 
-            public Ease ease = Ease.OutCubic;
+            [Tooltip("Atraso em segundos antes de iniciar esta animação. Use para encadear grupos.")]
+            [Min(0f)]
+            public float delay;
 
-            [Tooltip("Executa a animação mesmo quando o Time.timeScale estiver em zero.")]
-            public bool useUnscaledTime;
+            public Ease ease = Ease.OutCubic;
 
             [Header("Slide")]
             [Tooltip("Direção do movimento durante esta transição. Na abertura, o painel vem do lado oposto e termina nesta direção; no fechamento, ele sai nesta direção.")]
@@ -77,6 +80,51 @@ namespace Erumperem.Input
 
             [Range(0f, 1f)]
             public float hiddenAlpha;
+
+            public DotweenAnimationSettings Clone()
+            {
+                return new DotweenAnimationSettings
+                {
+                    style = style,
+                    duration = duration,
+                    delay = delay,
+                    ease = ease,
+                    slideDirection = slideDirection,
+                    slideDistance = slideDistance,
+                    scaleMultiplier = scaleMultiplier,
+                    rotationDegrees = rotationDegrees,
+                    rotationDirection = rotationDirection,
+                    animateAlpha = animateAlpha,
+                    hiddenAlpha = hiddenAlpha
+                };
+            }
+        }
+
+        [System.Serializable]
+        public sealed class DotweenAnimationGroup
+        {
+            [Tooltip("Nome apenas para organização no inspetor.")]
+            public string name = "Grupo";
+
+            [Tooltip("Desmarque para desativar este grupo sem remover a configuração.")]
+            public bool enabled = true;
+
+            [Tooltip("Objeto animado por este grupo. Se vazio, usa o alvo padrão do painel.")]
+            public RectTransform target;
+
+            [Tooltip("Quando habilitado, anima cada filho direto do alvo em sequência, em vez de animar o alvo inteiro.")]
+            public bool staggerChildren;
+
+            [Tooltip("Intervalo entre a animação de cada filho.")]
+            [Min(0f)]
+            public float staggerDelay = 0.05f;
+
+            [Tooltip("Quando habilitado, a saída reutiliza a entrada com a direção do slide invertida.")]
+            public bool mirrorCloseFromOpen;
+
+            public DotweenAnimationSettings openTween = new();
+
+            public DotweenAnimationSettings closeTween = new();
         }
 
         [System.Serializable]
@@ -104,20 +152,27 @@ namespace Erumperem.Input
             public string closeTrigger = "Close";
 
             [Header("DOTween target")]
-            [Tooltip("RectTransform que será animado. Se vazio, usa o RectTransform do próprio painel.")]
+            [Tooltip("RectTransform usado como alvo padrão. Se vazio, usa o RectTransform do próprio painel.")]
             public RectTransform tweenTarget;
 
-            [Tooltip("CanvasGroup opcional usado somente quando animateAlpha estiver habilitado.")]
+            [Tooltip("CanvasGroup padrão usado pelas animações de alpha. Se vazio, tenta encontrar no painel.")]
             public CanvasGroup canvasGroup;
 
-            [Tooltip("Configuração aplicada ao abrir. Para deslizar para a direita, escolha Right aqui.")]
+            [Tooltip("Quando desmarcado (padrão), a animação usa tempo não escalado e continua funcionando com o jogo pausado (Time.timeScale = 0).")]
+            public bool useScaledTime;
+
+            [Tooltip("Configuração aplicada ao abrir quando nenhum grupo estiver configurado.")]
             public DotweenAnimationSettings openTween = new();
 
-            [Tooltip("Configuração aplicada ao fechar. Para deslizar para a esquerda, escolha Left aqui.")]
+            [Tooltip("Configuração aplicada ao fechar quando nenhum grupo estiver configurado.")]
             public DotweenAnimationSettings closeTween = new()
             {
                 slideDirection = PanelSlideDirection.Left
             };
+
+            [Header("DOTween groups")]
+            [Tooltip("Quando houver pelo menos um grupo, ele substitui a configuração única acima. Use grupos para compor animações diferentes, como fundo com fade e conteúdo com slide/escala.")]
+            public List<DotweenAnimationGroup> animationGroups = new();
 
             [Header("Extra")]
             [Tooltip("Painéis que serão fechados quando este abrir")]
@@ -142,7 +197,19 @@ namespace Erumperem.Input
             private float _baseAlpha = 1f;
 
             [System.NonSerialized]
-            private Sequence _activeTween;
+            private AnimatedTargetState _legacyTargetState;
+
+            [System.NonSerialized]
+            private Dictionary<RectTransform, AnimatedTargetState> _targetStates = new();
+
+            [System.NonSerialized]
+            private List<Sequence> _activeTweens = new();
+
+            [System.NonSerialized]
+            private List<LayoutGroup> _suspendedLayoutGroups = new();
+
+            [System.NonSerialized]
+            private int _pendingLayoutRestoreCount;
 
             [System.NonSerialized]
             private int _animationVersion;
@@ -156,9 +223,11 @@ namespace Erumperem.Input
             public Vector3 BaseLocalScale => _baseLocalScale;
             public Vector3 BaseLocalEulerAngles => _baseLocalEulerAngles;
             public float BaseAlpha => _baseAlpha;
-            public Sequence ActiveTween => _activeTween;
             public int AnimationVersion => _animationVersion;
             public bool IsClosing => _isClosing;
+
+            public bool HasAnimationGroups =>
+                animationGroups != null && animationGroups.Count > 0;
 
             /// <summary>
             /// Captura a posição visível do painel para servir como estado final da abertura.
@@ -170,6 +239,7 @@ namespace Erumperem.Input
                 {
                     slideDirection = PanelSlideDirection.Left
                 };
+                animationGroups ??= new List<DotweenAnimationGroup>();
 
                 if (panelObject == null)
                 {
@@ -204,17 +274,19 @@ namespace Erumperem.Input
                     _baseAlpha = canvasGroup.alpha;
                 }
 
+                _legacyTargetState = CreateTargetState(_resolvedTweenTarget, canvasGroup);
                 _animationDefaultsCached = true;
             }
 
             /// <summary>
-            /// Cancela a animação atual e cria um identificador para a nova transição.
+            /// Cancela as animações atuais e cria um identificador para a nova transição.
             /// </summary>
             public int StartNewAnimation()
             {
                 _animationVersion++;
-                _activeTween?.Kill(false);
-                _activeTween = null;
+                KillActiveTweens();
+                _pendingLayoutRestoreCount = 0;
+                RestoreSuspendedLayoutGroups();
                 _isClosing = false;
                 return _animationVersion;
             }
@@ -232,9 +304,244 @@ namespace Erumperem.Input
             /// <summary>
             /// Guarda a sequência DOTween ativa para que uma nova transição possa cancelá-la.
             /// </summary>
-            public void SetActiveTween(Sequence tween)
+            public void AddActiveTween(Sequence tween)
             {
-                _activeTween = tween;
+                if (tween == null)
+                {
+                    return;
+                }
+
+                _activeTweens ??= new List<Sequence>();
+                _activeTweens.Add(tween);
+            }
+
+            public void KillActiveTweens()
+            {
+                if (_activeTweens == null)
+                {
+                    return;
+                }
+
+                for (int i = 0; i < _activeTweens.Count; i++)
+                {
+                    _activeTweens[i]?.Kill(false);
+                }
+
+                _activeTweens.Clear();
+            }
+
+            internal bool HasSuspendedLayoutGroups =>
+                _suspendedLayoutGroups != null && _suspendedLayoutGroups.Count > 0;
+
+            /// <summary>
+            /// Desativa temporariamente o LayoutGroup que posiciona o alvo. Sem isso,
+            /// o layout pode reescrever a posição durante o tween e os filhos terminam
+            /// fora do lugar. O grupo é reativado e reconstruído ao final da animação.
+            /// </summary>
+            internal void SuspendLayoutGroupForTarget(RectTransform target)
+            {
+                if (target == null || target.parent == null)
+                {
+                    return;
+                }
+
+                LayoutGroup layoutGroup = target.parent.GetComponent<LayoutGroup>();
+                if (layoutGroup == null || !layoutGroup.isActiveAndEnabled)
+                {
+                    return;
+                }
+
+                _suspendedLayoutGroups ??= new List<LayoutGroup>();
+                if (!_suspendedLayoutGroups.Contains(layoutGroup))
+                {
+                    _suspendedLayoutGroups.Add(layoutGroup);
+                }
+
+                layoutGroup.enabled = false;
+            }
+
+            internal void BeginLayoutRestore(int sequenceCount)
+            {
+                _pendingLayoutRestoreCount = Mathf.Max(1, sequenceCount);
+            }
+
+            internal void CompleteLayoutRestoreStep()
+            {
+                if (_pendingLayoutRestoreCount > 0)
+                {
+                    _pendingLayoutRestoreCount--;
+                }
+
+                if (_pendingLayoutRestoreCount <= 0)
+                {
+                    RestoreSuspendedLayoutGroups();
+                }
+            }
+
+            internal void RestoreSuspendedLayoutGroups()
+            {
+                if (_suspendedLayoutGroups == null || _suspendedLayoutGroups.Count == 0)
+                {
+                    return;
+                }
+
+                for (int i = 0; i < _suspendedLayoutGroups.Count; i++)
+                {
+                    LayoutGroup layoutGroup = _suspendedLayoutGroups[i];
+                    if (layoutGroup != null)
+                    {
+                        layoutGroup.enabled = true;
+                    }
+                }
+
+                _suspendedLayoutGroups.Clear();
+                ForceLayoutRebuild(panelObject);
+            }
+
+            internal AnimatedTargetState GetLegacyTargetState()
+            {
+                if (_resolvedTweenTarget == null)
+                {
+                    return null;
+                }
+
+                if (_legacyTargetState == null || _legacyTargetState.target != _resolvedTweenTarget)
+                {
+                    _legacyTargetState = CreateTargetState(_resolvedTweenTarget, canvasGroup);
+                }
+
+                return _legacyTargetState;
+            }
+
+            /// <summary>
+            /// Atualiza apenas a posição base de um alvo controlado por LayoutGroup.
+            /// O layout recalcula essa posição a cada abertura; escala, rotação e alpha
+            /// continuam vindo do cache para não capturar estados escondidos.
+            /// </summary>
+            internal void RefreshLayoutAnchoredPosition(RectTransform target)
+            {
+                if (target == null)
+                {
+                    return;
+                }
+
+                if (target == _resolvedTweenTarget)
+                {
+                    if (_legacyTargetState != null && _legacyTargetState.target == target)
+                    {
+                        _legacyTargetState.baseAnchoredPosition = target.anchoredPosition;
+                    }
+
+                    return;
+                }
+
+                if (_targetStates != null
+                    && _targetStates.TryGetValue(target, out AnimatedTargetState state)
+                    && state != null
+                    && state.target == target)
+                {
+                    state.baseAnchoredPosition = target.anchoredPosition;
+                }
+            }
+
+            internal AnimatedTargetState GetOrCacheTargetState(RectTransform target)
+            {
+                if (target == null)
+                {
+                    return null;
+                }
+
+                if (target == _resolvedTweenTarget)
+                {
+                    return GetLegacyTargetState();
+                }
+
+                _targetStates ??= new Dictionary<RectTransform, AnimatedTargetState>();
+
+                if (_targetStates.TryGetValue(target, out AnimatedTargetState state)
+                    && state != null
+                    && state.target == target)
+                {
+                    return state;
+                }
+
+                state = CreateTargetState(target, null);
+                _targetStates[target] = state;
+                return state;
+            }
+
+            private AnimatedTargetState CreateTargetState(
+                RectTransform target,
+                CanvasGroup preferredCanvasGroup)
+            {
+                if (target == null)
+                {
+                    return null;
+                }
+
+                CanvasGroup resolvedCanvasGroup = preferredCanvasGroup != null
+                    ? preferredCanvasGroup
+                    : target.GetComponent<CanvasGroup>();
+
+                if (resolvedCanvasGroup == null
+                    && target == _resolvedTweenTarget
+                    && canvasGroup != null)
+                {
+                    resolvedCanvasGroup = canvasGroup;
+                }
+
+                return new AnimatedTargetState
+                {
+                    target = target,
+                    canvasGroup = resolvedCanvasGroup,
+                    baseAnchoredPosition = target.anchoredPosition,
+                    baseLocalScale = target.localScale,
+                    baseLocalEulerAngles = target.localEulerAngles,
+                    baseAlpha = resolvedCanvasGroup != null ? resolvedCanvasGroup.alpha : 1f
+                };
+            }
+        }
+
+        internal sealed class AnimatedTargetState
+        {
+            public RectTransform target;
+            public CanvasGroup canvasGroup;
+            public Vector2 baseAnchoredPosition;
+            public Vector3 baseLocalScale;
+            public Vector3 baseLocalEulerAngles;
+            public float baseAlpha = 1f;
+
+            public CanvasGroup EnsureCanvasGroup()
+            {
+                if (canvasGroup == null && target != null)
+                {
+                    canvasGroup = target.GetComponent<CanvasGroup>();
+
+                    if (canvasGroup == null)
+                    {
+                        canvasGroup = target.gameObject.AddComponent<CanvasGroup>();
+                        canvasGroup.alpha = 1f;
+                    }
+                }
+
+                return canvasGroup;
+            }
+        }
+
+        private readonly struct PlannedTween
+        {
+            public readonly AnimatedTargetState State;
+            public readonly DotweenAnimationSettings Settings;
+            public readonly float Delay;
+
+            public PlannedTween(
+                AnimatedTargetState state,
+                DotweenAnimationSettings settings,
+                float delay)
+            {
+                State = state;
+                Settings = settings;
+                Delay = delay;
             }
         }
 
@@ -538,11 +845,7 @@ namespace Erumperem.Input
 
             if (UsesDotween(binding))
             {
-                DotweenAnimationSettings settings = opening ? binding.openTween : binding.closeTween;
-                if (settings != null)
-                {
-                    duration = Mathf.Max(duration, Mathf.Max(0f, settings.duration));
-                }
+                duration = Mathf.Max(duration, GetDotweenTransitionDuration(binding, opening));
             }
 
             if (UsesAnimator(binding))
@@ -578,11 +881,11 @@ namespace Erumperem.Input
             binding.CacheAnimationDefaults();
             binding.StartNewAnimation();
             binding.panelObject.SetActive(true);
+            ForceLayoutRebuild(binding.panelObject);
 
-            bool usesDotween = UsesDotween(binding);
-            if (usesDotween)
+            if (UsesDotween(binding))
             {
-                PlayDotweenAnimation(binding, binding.openTween, true);
+                PlayDotweenAnimation(binding, true);
             }
 
             if (UsesAnimator(binding))
@@ -607,10 +910,10 @@ namespace Erumperem.Input
             {
                 if (UsesDotween(binding))
                 {
-                    bool tweenStarted = PlayDotweenAnimation(binding, binding.closeTween, false);
-                    if (tweenStarted)
+                    float tweenDuration = PlayDotweenAnimation(binding, false);
+                    if (tweenDuration > 0f)
                     {
-                        waitDuration = binding.closeTween.duration;
+                        waitDuration = Mathf.Max(waitDuration, tweenDuration);
                     }
                 }
 
@@ -645,104 +948,426 @@ namespace Erumperem.Input
             }
         }
 
-        private bool PlayDotweenAnimation(
-            PanelBinding binding,
-            DotweenAnimationSettings settings,
-            bool opening)
+        private static void ForceLayoutRebuild(GameObject rootObject)
         {
-            if (binding.ResolvedTweenTarget == null || settings == null)
+            if (rootObject == null)
             {
-                return false;
+                return;
             }
 
-            if (!binding.HasCachedAnimationDefaults)
+            // Rebuild dos grupos internos, de baixo para cima, e depois da raiz.
+            // LayoutRebuilder na raiz nem sempre recalcula grupos aninhados antes
+            // de capturarmos as posições usadas pela animação.
+            LayoutGroup[] layoutGroups = rootObject.GetComponentsInChildren<LayoutGroup>(true);
+            for (int i = layoutGroups.Length - 1; i >= 0; i--)
             {
-                binding.CacheAnimationDefaults();
+                LayoutGroup layoutGroup = layoutGroups[i];
+                if (layoutGroup != null
+                    && layoutGroup.isActiveAndEnabled
+                    && layoutGroup.transform is RectTransform layoutRect)
+                {
+                    LayoutRebuilder.ForceRebuildLayoutImmediate(layoutRect);
+                }
             }
 
-            RectTransform target = binding.ResolvedTweenTarget;
-            Sequence sequence = DOTween.Sequence();
-            float duration = Mathf.Max(0f, settings.duration);
-            bool hasAnimation = false;
-
-            if (opening)
+            if (rootObject.transform is RectTransform rootRect)
             {
-                ApplyOpeningState(binding, settings);
+                LayoutRebuilder.ForceRebuildLayoutImmediate(rootRect);
             }
+        }
+
+        private float PlayDotweenAnimation(PanelBinding binding, bool opening)
+        {
+            if (binding == null || binding.ResolvedTweenTarget == null)
+            {
+                return 0f;
+            }
+
+            binding.CacheAnimationDefaults();
+
+            // Recalcula o layout antes de capturar/restaurar posições. Sem isso,
+            // filhos controlados por LayoutGroup podem ser animados a partir da
+            // posição serializada do prefab, que difere da posição calculada em runtime.
+            ForceLayoutRebuild(binding.panelObject);
+
+            var plannedTweens = new List<PlannedTween>();
+
+            if (binding.HasAnimationGroups)
+            {
+                foreach (var group in binding.animationGroups)
+                {
+                    if (group == null || !group.enabled)
+                    {
+                        continue;
+                    }
+
+                    DotweenAnimationSettings settings = opening
+                        ? group.openTween
+                        : ResolveCloseSettings(group);
+
+                    if (settings == null || !HasAnyMovement(settings))
+                    {
+                        continue;
+                    }
+
+                    CollectPlannedTweens(binding, group, settings, plannedTweens);
+                }
+            }
+            else
+            {
+                DotweenAnimationSettings settings = opening
+                    ? binding.openTween
+                    : binding.closeTween;
+
+                if (settings == null)
+                {
+                    return 0f;
+                }
+
+                if (!HasAnyMovement(settings))
+                {
+                    if (opening)
+                    {
+                        ApplyRestingState(binding.GetLegacyTargetState());
+                    }
+
+                    return 0f;
+                }
+
+                RefreshLayoutAnchoredPositionIfNeeded(binding, binding.ResolvedTweenTarget);
+
+                AnimatedTargetState state = binding.GetLegacyTargetState();
+                if (state != null)
+                {
+                    plannedTweens.Add(new PlannedTween(
+                        state,
+                        settings,
+                        Mathf.Max(0f, settings.delay)));
+                }
+            }
+
+            if (plannedTweens.Count == 0)
+            {
+                return 0f;
+            }
+
+            // Estado base já foi capturado para todos os alvos. Suspende o layout
+            // antes de mover os filhos, para ele não reescrever a posição no meio
+            // do tween e deixar os botões fora do lugar.
+            foreach (var planned in plannedTweens)
+            {
+                if (planned.State != null
+                    && planned.Settings.duration > 0f
+                    && IncludesSlide(planned.Settings.style))
+                {
+                    binding.SuspendLayoutGroupForTarget(planned.State.target);
+                }
+            }
+
+            // Agora podemos posicionar os objetos no estado inicial da abertura.
+            foreach (var planned in plannedTweens)
+            {
+                if (planned.Settings.duration <= 0f)
+                {
+                    ApplyFinalState(planned.State, planned.Settings, opening);
+                }
+                else if (opening)
+                {
+                    ApplyOpeningState(planned.State, planned.Settings);
+                }
+            }
+
+            var sequences = new Dictionary<bool, Sequence>();
+            bool started = false;
+            float maxDuration = 0f;
+
+            foreach (var planned in plannedTweens)
+            {
+                if (planned.State == null || planned.State.target == null)
+                {
+                    continue;
+                }
+
+                float duration = Mathf.Max(0f, planned.Settings.duration);
+                if (duration <= 0f)
+                {
+                    continue;
+                }
+
+                bool useUnscaledTime = !binding.useScaledTime;
+                if (!sequences.TryGetValue(useUnscaledTime, out Sequence sequence))
+                {
+                    sequence = DOTween.Sequence();
+                    sequence.SetUpdate(useUnscaledTime);
+                    sequences.Add(useUnscaledTime, sequence);
+                }
+
+                float delay = Mathf.Max(0f, planned.Delay);
+                AddTweens(sequence, planned.State, planned.Settings, opening, duration, delay);
+                maxDuration = Mathf.Max(maxDuration, delay + duration);
+                started = true;
+            }
+
+            if (!started)
+            {
+                foreach (var sequence in sequences.Values)
+                {
+                    sequence.Kill(false);
+                }
+
+                binding.RestoreSuspendedLayoutGroups();
+                return 0f;
+            }
+
+            if (binding.HasSuspendedLayoutGroups)
+            {
+                binding.BeginLayoutRestore(sequences.Count);
+            }
+
+            foreach (var sequence in sequences.Values)
+            {
+                if (binding.HasSuspendedLayoutGroups)
+                {
+                    // Reativa o layout e reconstrói no fim da última sequência.
+                    sequence.OnComplete(() => binding.CompleteLayoutRestoreStep());
+                }
+                else if (opening)
+                {
+                    // Garante que os alvos terminem exatamente nas posições do layout
+                    // (útil para filhos controlados por LayoutGroup).
+                    sequence.OnComplete(() => ForceLayoutRebuild(binding.panelObject));
+                }
+
+                binding.AddActiveTween(sequence);
+            }
+
+            return maxDuration;
+        }
+
+        private static void CollectPlannedTweens(
+            PanelBinding binding,
+            DotweenAnimationGroup group,
+            DotweenAnimationSettings settings,
+            List<PlannedTween> plannedTweens)
+        {
+            RectTransform groupTarget = group.target != null
+                ? group.target
+                : binding.ResolvedTweenTarget;
+
+            if (groupTarget == null)
+            {
+                return;
+            }
+
+            if (group.staggerChildren)
+            {
+                int childIndex = 0;
+                for (int i = 0; i < groupTarget.childCount; i++)
+                {
+                    if (groupTarget.GetChild(i) is not RectTransform child)
+                    {
+                        continue;
+                    }
+
+                    RefreshLayoutAnchoredPositionIfNeeded(binding, child);
+
+                    AnimatedTargetState childState = binding.GetOrCacheTargetState(child);
+                    if (childState == null)
+                    {
+                        continue;
+                    }
+
+                    float delay = Mathf.Max(0f, settings.delay)
+                        + Mathf.Max(0f, group.staggerDelay) * childIndex;
+
+                    plannedTweens.Add(new PlannedTween(childState, settings, delay));
+                    childIndex++;
+                }
+
+                if (childIndex > 0)
+                {
+                    return;
+                }
+            }
+
+            RefreshLayoutAnchoredPositionIfNeeded(binding, groupTarget);
+
+            AnimatedTargetState state = binding.GetOrCacheTargetState(groupTarget);
+            if (state != null)
+            {
+                plannedTweens.Add(new PlannedTween(
+                    state,
+                    settings,
+                    Mathf.Max(0f, settings.delay)));
+            }
+        }
+
+        private static void RefreshLayoutAnchoredPositionIfNeeded(
+            PanelBinding binding,
+            RectTransform target)
+        {
+            if (binding == null || target == null || target.parent == null)
+            {
+                return;
+            }
+
+            // Só o LayoutGroup do pai controla a posição do filho. Se estiver
+            // ativo, a posição atual já é a posição calculada/atual do layout.
+            LayoutGroup parentLayoutGroup = target.parent.GetComponent<LayoutGroup>();
+            if (parentLayoutGroup == null || !parentLayoutGroup.isActiveAndEnabled)
+            {
+                return;
+            }
+
+            binding.RefreshLayoutAnchoredPosition(target);
+        }
+
+        private static void AddTweens(
+            Sequence sequence,
+            AnimatedTargetState state,
+            DotweenAnimationSettings settings,
+            bool opening,
+            float duration,
+            float delay)
+        {
+            RectTransform target = state.target;
 
             if (IncludesSlide(settings.style))
             {
                 Vector2 destination = opening
-                    ? binding.BaseAnchoredPosition
-                    : binding.BaseAnchoredPosition + GetSlideDisplacement(settings);
+                    ? state.baseAnchoredPosition
+                    : state.baseAnchoredPosition + GetSlideDisplacement(settings);
 
-                sequence.Join(target.DOAnchorPos(destination, duration));
-                hasAnimation = true;
+                sequence.Insert(
+                    delay,
+                    target.DOAnchorPos(destination, duration).SetEase(settings.ease));
             }
 
             if (IncludesScale(settings.style))
             {
                 Vector3 destination = opening
-                    ? binding.BaseLocalScale
-                    : Vector3.Scale(binding.BaseLocalScale, settings.scaleMultiplier);
+                    ? state.baseLocalScale
+                    : Vector3.Scale(state.baseLocalScale, settings.scaleMultiplier);
 
-                sequence.Join(target.DOScale(destination, duration));
-                hasAnimation = true;
+                sequence.Insert(
+                    delay,
+                    target.DOScale(destination, duration).SetEase(settings.ease));
             }
 
             if (IncludesRotation(settings.style))
             {
                 Vector3 destination = opening
-                    ? binding.BaseLocalEulerAngles
-                    : binding.BaseLocalEulerAngles + GetRotationOffset(settings);
+                    ? state.baseLocalEulerAngles
+                    : state.baseLocalEulerAngles + GetRotationOffset(settings);
 
-                sequence.Join(target.DOLocalRotate(destination, duration));
-                hasAnimation = true;
+                sequence.Insert(
+                    delay,
+                    target.DOLocalRotate(destination, duration).SetEase(settings.ease));
             }
 
-            if (settings.animateAlpha && binding.canvasGroup != null)
+            if (IncludesAlpha(settings))
             {
-                float destination = opening ? binding.BaseAlpha : settings.hiddenAlpha;
-                sequence.Join(binding.canvasGroup.DOFade(destination, duration));
-                hasAnimation = true;
+                CanvasGroup resolvedCanvasGroup = state.EnsureCanvasGroup();
+                if (resolvedCanvasGroup != null)
+                {
+                    float destination = opening ? state.baseAlpha : settings.hiddenAlpha;
+                    sequence.Insert(
+                        delay,
+                        resolvedCanvasGroup.DOFade(destination, duration).SetEase(settings.ease));
+                }
             }
-
-            if (!hasAnimation || duration <= 0f)
-            {
-                ApplyFinalState(binding, settings, opening);
-                sequence.Kill(false);
-                return false;
-            }
-
-            sequence.SetEase(settings.ease);
-            // Animações de painel sempre em tempo real: o Pause congela Time.timeScale.
-            sequence.SetUpdate(true);
-            binding.SetActiveTween(sequence);
-            return true;
         }
 
-        private static void ApplyOpeningState(PanelBinding binding, DotweenAnimationSettings settings)
+        private static void ApplyOpeningState(
+            AnimatedTargetState state,
+            DotweenAnimationSettings settings)
         {
-            RectTransform target = binding.ResolvedTweenTarget;
+            RectTransform target = state?.target;
+            if (target == null)
+            {
+                return;
+            }
 
             if (IncludesSlide(settings.style))
             {
-                target.anchoredPosition = binding.BaseAnchoredPosition - GetSlideDisplacement(settings);
+                target.anchoredPosition = state.baseAnchoredPosition - GetSlideDisplacement(settings);
             }
 
             if (IncludesScale(settings.style))
             {
-                target.localScale = Vector3.Scale(binding.BaseLocalScale, settings.scaleMultiplier);
+                target.localScale = Vector3.Scale(state.baseLocalScale, settings.scaleMultiplier);
             }
 
             if (IncludesRotation(settings.style))
             {
-                target.localEulerAngles = binding.BaseLocalEulerAngles + GetRotationOffset(settings);
+                target.localEulerAngles = state.baseLocalEulerAngles + GetRotationOffset(settings);
             }
 
-            if (settings.animateAlpha && binding.canvasGroup != null)
+            if (IncludesAlpha(settings))
             {
-                binding.canvasGroup.alpha = settings.hiddenAlpha;
+                CanvasGroup resolvedCanvasGroup = state.EnsureCanvasGroup();
+                if (resolvedCanvasGroup != null)
+                {
+                    resolvedCanvasGroup.alpha = settings.hiddenAlpha;
+                }
+            }
+        }
+
+        private static void ApplyFinalState(
+            AnimatedTargetState state,
+            DotweenAnimationSettings settings,
+            bool opening)
+        {
+            RectTransform target = state?.target;
+            if (target != null)
+            {
+                if (IncludesSlide(settings.style))
+                {
+                    target.anchoredPosition = opening
+                        ? state.baseAnchoredPosition
+                        : state.baseAnchoredPosition + GetSlideDisplacement(settings);
+                }
+
+                if (IncludesScale(settings.style))
+                {
+                    target.localScale = opening
+                        ? state.baseLocalScale
+                        : Vector3.Scale(state.baseLocalScale, settings.scaleMultiplier);
+                }
+
+                if (IncludesRotation(settings.style))
+                {
+                    target.localEulerAngles = opening
+                        ? state.baseLocalEulerAngles
+                        : state.baseLocalEulerAngles + GetRotationOffset(settings);
+                }
+            }
+
+            if (IncludesAlpha(settings))
+            {
+                CanvasGroup resolvedCanvasGroup = state?.EnsureCanvasGroup();
+                if (resolvedCanvasGroup != null)
+                {
+                    resolvedCanvasGroup.alpha = opening ? state.baseAlpha : settings.hiddenAlpha;
+                }
+            }
+        }
+
+        private static void ApplyRestingState(AnimatedTargetState state)
+        {
+            RectTransform target = state?.target;
+            if (target == null)
+            {
+                return;
+            }
+
+            target.anchoredPosition = state.baseAnchoredPosition;
+            target.localScale = state.baseLocalScale;
+            target.localEulerAngles = state.baseLocalEulerAngles;
+
+            if (state.canvasGroup != null)
+            {
+                state.canvasGroup.alpha = state.baseAlpha;
             }
         }
 
@@ -758,42 +1383,6 @@ namespace Erumperem.Input
             };
         }
 
-        private static void ApplyFinalState(
-            PanelBinding binding,
-            DotweenAnimationSettings settings,
-            bool opening)
-        {
-            RectTransform target = binding.ResolvedTweenTarget;
-            if (target != null)
-            {
-                if (IncludesSlide(settings.style))
-                {
-                    target.anchoredPosition = opening
-                        ? binding.BaseAnchoredPosition
-                        : binding.BaseAnchoredPosition + GetSlideDisplacement(settings);
-                }
-
-                if (IncludesScale(settings.style))
-                {
-                    target.localScale = opening
-                        ? binding.BaseLocalScale
-                        : Vector3.Scale(binding.BaseLocalScale, settings.scaleMultiplier);
-                }
-
-                if (IncludesRotation(settings.style))
-                {
-                    target.localEulerAngles = opening
-                        ? binding.BaseLocalEulerAngles
-                        : binding.BaseLocalEulerAngles + GetRotationOffset(settings);
-                }
-            }
-
-            if (settings.animateAlpha && binding.canvasGroup != null)
-            {
-                binding.canvasGroup.alpha = opening ? binding.BaseAlpha : settings.hiddenAlpha;
-            }
-        }
-
         private static Vector3 GetRotationOffset(DotweenAnimationSettings settings)
         {
             float degrees = Mathf.Abs(settings.rotationDegrees);
@@ -803,6 +1392,125 @@ namespace Erumperem.Input
             }
 
             return new Vector3(0f, 0f, degrees);
+        }
+
+        private static PanelSlideDirection GetOppositeSlideDirection(PanelSlideDirection direction)
+        {
+            return direction switch
+            {
+                PanelSlideDirection.Left => PanelSlideDirection.Right,
+                PanelSlideDirection.Right => PanelSlideDirection.Left,
+                PanelSlideDirection.Up => PanelSlideDirection.Down,
+                PanelSlideDirection.Down => PanelSlideDirection.Up,
+                _ => direction
+            };
+        }
+
+        private static DotweenAnimationSettings ResolveCloseSettings(DotweenAnimationGroup group)
+        {
+            if (group == null)
+            {
+                return null;
+            }
+
+            if (!group.mirrorCloseFromOpen)
+            {
+                return group.closeTween;
+            }
+
+            if (group.openTween == null)
+            {
+                return group.closeTween;
+            }
+
+            DotweenAnimationSettings mirror = group.openTween.Clone();
+            mirror.slideDirection = GetOppositeSlideDirection(mirror.slideDirection);
+            return mirror;
+        }
+
+        private static float GetDotweenTransitionDuration(PanelBinding binding, bool opening)
+        {
+            if (binding == null)
+            {
+                return 0f;
+            }
+
+            if (binding.HasAnimationGroups)
+            {
+                float maxDuration = 0f;
+
+                foreach (var group in binding.animationGroups)
+                {
+                    if (group == null || !group.enabled)
+                    {
+                        continue;
+                    }
+
+                    DotweenAnimationSettings settings = opening
+                        ? group.openTween
+                        : ResolveCloseSettings(group);
+
+                    if (settings == null || !HasAnyMovement(settings))
+                    {
+                        continue;
+                    }
+
+                    int targetCount = GetGroupTargetCount(binding, group);
+                    float staggerOffset = group.staggerChildren
+                        ? Mathf.Max(0f, group.staggerDelay) * Mathf.Max(0, targetCount - 1)
+                        : 0f;
+
+                    float groupDuration = Mathf.Max(0f, settings.delay)
+                        + Mathf.Max(0f, settings.duration)
+                        + staggerOffset;
+
+                    maxDuration = Mathf.Max(maxDuration, groupDuration);
+                }
+
+                return maxDuration;
+            }
+
+            DotweenAnimationSettings legacySettings = opening
+                ? binding.openTween
+                : binding.closeTween;
+
+            if (legacySettings == null || !HasAnyMovement(legacySettings))
+            {
+                return 0f;
+            }
+
+            return Mathf.Max(0f, legacySettings.delay)
+                + Mathf.Max(0f, legacySettings.duration);
+        }
+
+        private static int GetGroupTargetCount(
+            PanelBinding binding,
+            DotweenAnimationGroup group)
+        {
+            RectTransform target = group.target != null
+                ? group.target
+                : binding.ResolvedTweenTarget;
+
+            if (target == null)
+            {
+                return 0;
+            }
+
+            if (!group.staggerChildren)
+            {
+                return 1;
+            }
+
+            int count = 0;
+            for (int i = 0; i < target.childCount; i++)
+            {
+                if (target.GetChild(i) is RectTransform)
+                {
+                    count++;
+                }
+            }
+
+            return count > 0 ? count : 1;
         }
 
         private static bool IncludesSlide(DotweenAnimationStyle style)
@@ -827,6 +1535,21 @@ namespace Erumperem.Input
                 || style == DotweenAnimationStyle.SlideAndRotate
                 || style == DotweenAnimationStyle.ScaleAndRotate
                 || style == DotweenAnimationStyle.SlideScaleAndRotate;
+        }
+
+        private static bool IncludesAlpha(DotweenAnimationSettings settings)
+        {
+            return settings != null
+                && (settings.animateAlpha || settings.style == DotweenAnimationStyle.Fade);
+        }
+
+        private static bool HasAnyMovement(DotweenAnimationSettings settings)
+        {
+            return settings != null
+                && (IncludesSlide(settings.style)
+                    || IncludesScale(settings.style)
+                    || IncludesRotation(settings.style)
+                    || IncludesAlpha(settings));
         }
 
         private static bool UsesAnimator(PanelBinding binding)
