@@ -55,7 +55,7 @@ namespace Erumperem.Editor.Panels
             serializedObject.Update();
 
             EditorGUILayout.HelpBox(
-                "Cada item liga uma tecla a um painel. No modo DOTween, use grupos para compor animações: " +
+                "Cada item associa uma tecla opcional a um painel. Desative a escuta de tecla para registrar o painel apenas para botões e rotas estáticas. No modo DOTween, use grupos para compor animações: " +
                 "por exemplo, um grupo para o fundo com fade e outro para o conteúdo com slide/escala.",
                 MessageType.Info);
 
@@ -116,6 +116,18 @@ namespace Erumperem.Editor.Panels
             if (key != null)
             {
                 key.intValue = (int)Key.E;
+            }
+
+            SerializedProperty listenForInput = binding.FindPropertyRelative("listenForInput");
+            if (listenForInput != null)
+            {
+                listenForInput.boolValue = true;
+            }
+
+            SerializedProperty closeOtherPanels = binding.FindPropertyRelative("closeOtherPanelsOnOpen");
+            if (closeOtherPanels != null)
+            {
+                closeOtherPanels.boolValue = true;
             }
 
             serializedObject.ApplyModifiedProperties();
@@ -199,8 +211,16 @@ namespace Erumperem.Editor.Panels
                 new GUIContent("Tecla de ativação"));
 
             EditorGUILayout.PropertyField(
+                binding.FindPropertyRelative("listenForInput"),
+                new GUIContent("Ouvir tecla de ativação"));
+
+            EditorGUILayout.PropertyField(
                 binding.FindPropertyRelative("panelObject"),
                 new GUIContent("Painel"));
+
+            EditorGUILayout.PropertyField(
+                binding.FindPropertyRelative("closeOtherPanelsOnOpen"),
+                new GUIContent("Fechar outros painéis ao abrir"));
 
             EditorGUILayout.Space(4f);
             DrawFoldoutSection(binding, "animator", "Animator", () =>

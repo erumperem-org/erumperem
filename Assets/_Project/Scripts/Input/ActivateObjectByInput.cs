@@ -133,8 +133,14 @@ namespace Erumperem.Input
             [Header("Input")]
             public Key activationKey = Key.E;
 
+            [Tooltip("Desative para registrar o painel somente nas rotas estáticas, sem criar uma ação de teclado.")]
+            public bool listenForInput = true;
+
             [Header("Panel")]
             public GameObject panelObject;
+
+            [Tooltip("Quando habilitado, abrir este painel fecha todos os outros painéis vinculados. Painéis extras explícitos continuam sendo fechados quando desabilitado.")]
+            public bool closeOtherPanelsOnOpen = true;
 
             [Tooltip("Animator principal do painel. Mantido para compatibilidade com as configurações existentes.")]
             public Animator animator;
@@ -217,6 +223,15 @@ namespace Erumperem.Input
             [System.NonSerialized]
             private bool _isClosing;
 
+            [System.NonSerialized]
+            private bool _trackedPanelStateInitialized;
+
+            [System.NonSerialized]
+            private bool _trackedPanelActive;
+
+            [System.NonSerialized]
+            private bool _openedThroughController;
+
             public RectTransform ResolvedTweenTarget => _resolvedTweenTarget;
             public bool HasCachedAnimationDefaults => _animationDefaultsCached;
             public Vector2 BaseAnchoredPosition => _baseAnchoredPosition;
@@ -225,9 +240,70 @@ namespace Erumperem.Input
             public float BaseAlpha => _baseAlpha;
             public int AnimationVersion => _animationVersion;
             public bool IsClosing => _isClosing;
+            public bool WasOpenedThroughController => _openedThroughController;
+            public bool TrackedPanelActive => _trackedPanelActive;
 
             public bool HasAnimationGroups =>
                 animationGroups != null && animationGroups.Count > 0;
+
+            /// <summary>
+            /// Initializes the active-state snapshot once without treating an initially active panel as controller-opened.
+            /// </summary>
+            public void InitializeTrackedState()
+            {
+                if (_trackedPanelStateInitialized)
+                {
+                    return;
+                }
+
+                _trackedPanelActive = panelObject != null && panelObject.activeSelf;
+                _openedThroughController = false;
+                _trackedPanelStateInitialized = true;
+            }
+
+            /// <summary>
+            /// Marks the panel as opened through this controller.
+            /// </summary>
+            public void MarkOpenedThroughController()
+            {
+                InitializeTrackedState();
+                _trackedPanelActive = true;
+                _openedThroughController = true;
+            }
+
+            /// <summary>
+            /// Marks the panel as closed through this controller, including while its close animation is running.
+            /// </summary>
+            public void MarkClosedThroughController()
+            {
+                InitializeTrackedState();
+                _trackedPanelActive = false;
+                _openedThroughController = false;
+            }
+
+            private bool RequestsAlphaAnimation()
+            {
+                if (IncludesAlpha(openTween) || IncludesAlpha(closeTween))
+                {
+                    return true;
+                }
+
+                if (animationGroups == null)
+                {
+                    return false;
+                }
+
+                foreach (DotweenAnimationGroup group in animationGroups)
+                {
+                    if (group != null && group.enabled
+                        && (IncludesAlpha(group.openTween) || IncludesAlpha(group.closeTween)))
+                    {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
 
             /// <summary>
             /// Captura a posição visível do painel para servir como estado final da abertura.
@@ -244,6 +320,20 @@ namespace Erumperem.Input
                 if (panelObject == null)
                 {
                     return;
+                }
+
+                if (UsesDotween(this) && RequestsAlphaAnimation())
+                {
+                    CanvasGroup rootCanvasGroup = panelObject.GetComponent<CanvasGroup>();
+                    if (rootCanvasGroup == null)
+                    {
+                        rootCanvasGroup = panelObject.AddComponent<CanvasGroup>();
+                    }
+
+                    if (canvasGroup == null)
+                    {
+                        canvasGroup = rootCanvasGroup;
+                    }
                 }
 
                 RectTransform resolvedTweenTarget = tweenTarget != null
@@ -554,9 +644,29 @@ namespace Erumperem.Input
         [SerializeField]
         private float _closeAnimationDuration = 0.25f;
 
+        private const float AutomaticPanelOpenDuration = 0.45f;
+        private const float AutomaticPanelCloseDuration = 0.3f;
+        private const float AutomaticPanelSlideDistance = 400f;
+
+        private static readonly HashSet<string> AutomaticallyAnimatedPanelNames = new()
+        {
+            "ScavengerPanel",
+            "NpcPanel",
+            "MarketPanel",
+            "SafePanel",
+            "NewInventoryPanel",
+            "ItemUsePanel",
+            "CharactersPanel",
+            "SkillTreeNonInteractPanel",
+            "SkillTreeNonInteractPanel Variant"
+        };
+
         private readonly List<InputAction> _inputActions = new();
         private static readonly List<ActivateObjectByInput> Instances = new();
 
+        /// <summary>
+        /// Attempts to close a registered panel using its configured animation route.
+        /// </summary>
         public static bool TryClosePanel(GameObject panel)
         {
             if (panel == null)
@@ -582,6 +692,9 @@ namespace Erumperem.Input
             return false;
         }
 
+        /// <summary>
+        /// Attempts to open a registered panel using its configured animation route.
+        /// </summary>
         public static bool TryOpenPanel(GameObject panel)
         {
             if (panel == null)
@@ -658,11 +771,189 @@ namespace Erumperem.Input
             return false;
         }
 
+        private void ConfigureAutomaticallyAnimatedPanels()
+        {
+            if (_panelBindings == null || _panelBindings.Count == 0)
+            {
+                return;
+            }
+
+            var scene = gameObject.scene;
+            if (!scene.IsValid() || !scene.isLoaded
+                || (scene.name != "Overworld" && scene.name != "CombatScene"))
+            {
+                return;
+            }
+
+            var discoveredPanels = new HashSet<GameObject>();
+            foreach (GameObject sceneRoot in scene.GetRootGameObjects())
+            {
+                foreach (Transform candidate in sceneRoot.GetComponentsInChildren<Transform>(true))
+                {
+                    if (AutomaticallyAnimatedPanelNames.Contains(candidate.name))
+                    {
+                        discoveredPanels.Add(candidate.gameObject);
+                    }
+                }
+            }
+
+            int addedCount = 0;
+            foreach (GameObject panel in discoveredPanels)
+            {
+                PanelBinding existingBinding = FindBinding(panel);
+                if (existingBinding != null)
+                {
+                    ConfigureExistingAutomaticPanel(existingBinding);
+                    continue;
+                }
+
+                PanelBinding binding = CreateAutomaticPanelBinding(panel);
+                _panelBindings.Add(binding);
+                addedCount++;
+            }
+
+            if (addedCount > 0)
+            {
+                Debug.Log($"{nameof(ActivateObjectByInput)} registered {addedCount} additional animated panel(s) in scene '{scene.name}'.", this);
+            }
+        }
+
+        private PanelBinding FindBinding(GameObject panel)
+        {
+            foreach (PanelBinding binding in _panelBindings)
+            {
+                if (binding != null && binding.panelObject == panel)
+                {
+                    return binding;
+                }
+            }
+
+            return null;
+        }
+
+        private static void ConfigureExistingAutomaticPanel(PanelBinding binding)
+        {
+            if (binding == null || binding.panelObject == null)
+            {
+                return;
+            }
+
+            if (binding.panelObject.name == "NewInventoryPanel")
+            {
+                ConfigureRootAnimation(binding, DotweenAnimationStyle.Scale);
+                return;
+            }
+
+            if (binding.panelObject.name == "CharactersPanel"
+                && binding.animationMode == PanelAnimationMode.Animator
+                && !HasAnimator(binding))
+            {
+                ConfigureRootAnimation(binding, DotweenAnimationStyle.Fade);
+            }
+        }
+
+        private static bool HasAnimator(PanelBinding binding)
+        {
+            if (binding.animator != null)
+            {
+                return true;
+            }
+
+            if (binding.additionalAnimators != null)
+            {
+                foreach (Animator additionalAnimator in binding.additionalAnimators)
+                {
+                    if (additionalAnimator != null)
+                    {
+                        return true;
+                    }
+                }
+            }
+
+            return binding.panelObject.GetComponentInChildren<Animator>(true) != null;
+        }
+
+        private static PanelBinding CreateAutomaticPanelBinding(GameObject panel)
+        {
+            DotweenAnimationStyle animationStyle = GetAutomaticAnimationStyle(panel.name);
+            bool isNestedOverlay = panel.name == "ItemUsePanel";
+
+            return new PanelBinding
+            {
+                activationKey = Key.None,
+                listenForInput = false,
+                panelObject = panel,
+                closeOtherPanelsOnOpen = !isNestedOverlay,
+                animationMode = PanelAnimationMode.DOTween,
+                tweenTarget = panel.GetComponent<RectTransform>(),
+                canvasGroup = panel.GetComponent<CanvasGroup>(),
+                useScaledTime = false,
+                openTween = CreateAutomaticTweenSettings(panel.name, animationStyle, true),
+                closeTween = CreateAutomaticTweenSettings(panel.name, animationStyle, false),
+                animationGroups = new List<DotweenAnimationGroup>(),
+                panelsToDisable = new List<GameObject>()
+            };
+        }
+
+        private static DotweenAnimationStyle GetAutomaticAnimationStyle(string panelName)
+        {
+            if (panelName == "SafePanel" || panelName == "NewInventoryPanel")
+            {
+                return DotweenAnimationStyle.Scale;
+            }
+
+            if (panelName == "ItemUsePanel" || panelName == "CharactersPanel")
+            {
+                return DotweenAnimationStyle.Fade;
+            }
+
+            return DotweenAnimationStyle.SlideAndScale;
+        }
+
+        private static void ConfigureRootAnimation(
+            PanelBinding binding,
+            DotweenAnimationStyle animationStyle)
+        {
+            binding.animationMode = PanelAnimationMode.DOTween;
+            binding.tweenTarget = binding.panelObject.GetComponent<RectTransform>();
+            binding.canvasGroup = binding.panelObject.GetComponent<CanvasGroup>();
+            binding.useScaledTime = false;
+            binding.animationGroups = new List<DotweenAnimationGroup>();
+            binding.openTween = CreateAutomaticTweenSettings(binding.panelObject.name, animationStyle, true);
+            binding.closeTween = CreateAutomaticTweenSettings(binding.panelObject.name, animationStyle, false);
+        }
+
+        private static DotweenAnimationSettings CreateAutomaticTweenSettings(
+            string panelName,
+            DotweenAnimationStyle animationStyle,
+            bool opening)
+        {
+            float scale = panelName == "SafePanel" || panelName == "NewInventoryPanel" ? 0.78f : 0.88f;
+            return new DotweenAnimationSettings
+            {
+                style = animationStyle,
+                duration = opening ? AutomaticPanelOpenDuration : AutomaticPanelCloseDuration,
+                ease = opening ? Ease.OutCubic : Ease.InCubic,
+                slideDirection = opening ? PanelSlideDirection.Right : PanelSlideDirection.Left,
+                slideDistance = AutomaticPanelSlideDistance,
+                scaleMultiplier = new Vector3(scale, scale, 1f),
+                animateAlpha = true,
+                hiddenAlpha = 0f
+            };
+        }
+
         protected virtual void Awake()
         {
+            ConfigureAutomaticallyAnimatedPanels();
             foreach (var binding in _panelBindings)
             {
-                binding?.CacheAnimationDefaults();
+                if (binding == null)
+                {
+                    continue;
+                }
+
+                binding.InitializeTrackedState();
+                binding.CacheAnimationDefaults();
             }
         }
 
@@ -675,6 +966,12 @@ namespace Erumperem.Input
             foreach (var binding in _panelBindings)
             {
                 if (binding == null)
+                {
+                    continue;
+                }
+
+                binding.InitializeTrackedState();
+                if (!binding.listenForInput)
                 {
                     continue;
                 }
@@ -723,24 +1020,44 @@ namespace Erumperem.Input
             }
 
             bool isAlreadyActive = targetBinding.panelObject.activeSelf;
+            ClosePanelsBeforeOpening(targetBinding);
 
-            // Fecha todos os outros painéis.
-            foreach (var binding in _panelBindings)
+            if (isAlreadyActive)
             {
-                if (binding == null || binding.panelObject == null)
-                {
-                    continue;
-                }
+                ClosePanel(targetBinding);
+            }
+            else
+            {
+                OpenPanel(targetBinding);
+            }
+        }
 
-                if (binding.panelObject == targetBinding.panelObject)
-                {
-                    continue;
-                }
-
-                ClosePanel(binding);
+        private void ClosePanelsBeforeOpening(PanelBinding targetBinding)
+        {
+            if (targetBinding == null)
+            {
+                return;
             }
 
-            // Fecha painéis extras configurados.
+            if (targetBinding.closeOtherPanelsOnOpen)
+            {
+                foreach (var binding in _panelBindings)
+                {
+                    if (binding == null || binding.panelObject == null
+                        || binding.panelObject == targetBinding.panelObject)
+                    {
+                        continue;
+                    }
+
+                    ClosePanel(binding);
+                }
+            }
+
+            if (targetBinding.panelsToDisable == null)
+            {
+                return;
+            }
+
             foreach (var extraPanel in targetBinding.panelsToDisable)
             {
                 if (extraPanel == null || extraPanel == targetBinding.panelObject)
@@ -749,16 +1066,6 @@ namespace Erumperem.Input
                 }
 
                 ClosePanelObject(extraPanel);
-            }
-
-            // Toggle do painel atual.
-            if (isAlreadyActive)
-            {
-                ClosePanel(targetBinding);
-            }
-            else
-            {
-                OpenPanel(targetBinding);
             }
         }
 
@@ -771,7 +1078,24 @@ namespace Erumperem.Input
                     continue;
                 }
 
-                if (!panel.activeSelf || binding.IsClosing)
+                binding.InitializeTrackedState();
+                if (!panel.activeSelf)
+                {
+                    if (binding.IsClosing)
+                    {
+                        return true;
+                    }
+
+                    if (!binding.WasOpenedThroughController || !binding.TrackedPanelActive)
+                    {
+                        return true;
+                    }
+
+                    // A managed panel may have been deactivated directly before this route ran.
+                    panel.SetActive(true);
+                }
+
+                if (binding.IsClosing)
                 {
                     return true;
                 }
@@ -792,13 +1116,14 @@ namespace Erumperem.Input
                     continue;
                 }
 
-                if (panel.activeSelf)
+                binding.InitializeTrackedState();
+                if (panel.activeSelf && binding.WasOpenedThroughController && !binding.IsClosing)
                 {
                     return true;
                 }
 
-                // Opening through the binding keeps panel exclusivity and animation rules.
-                HandlePanelActivation(binding);
+                ClosePanelsBeforeOpening(binding);
+                OpenPanel(binding);
                 return true;
             }
 
@@ -881,6 +1206,7 @@ namespace Erumperem.Input
             binding.CacheAnimationDefaults();
             binding.StartNewAnimation();
             binding.panelObject.SetActive(true);
+            binding.MarkOpenedThroughController();
             ForceLayoutRebuild(binding.panelObject);
 
             if (UsesDotween(binding))
@@ -903,6 +1229,7 @@ namespace Erumperem.Input
 
             binding.CacheAnimationDefaults();
             int animationVersion = binding.StartNewAnimation();
+            binding.MarkClosedThroughController();
             binding.MarkClosing();
             float waitDuration = 0f;
 

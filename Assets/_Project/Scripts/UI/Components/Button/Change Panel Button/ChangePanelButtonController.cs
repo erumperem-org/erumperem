@@ -14,6 +14,9 @@ public class ChangePanelButtonController : UiButtonController<ChangePanelButtonM
 
     [SerializeField] private bool useCloseTransition = true;
 
+    [Tooltip("Optional scene object name used when the target panel is not assigned directly.")]
+    [SerializeField] private string panelToOpenName;
+
     private bool isChangingPanel;
     private Button unityButton;
 
@@ -61,6 +64,27 @@ public class ChangePanelButtonController : UiButtonController<ChangePanelButtonM
 
         return panelToHide.GetComponentInChildren<PanelTransition>(true) ??
                GetComponentInParent<PanelTransition>(true);
+    }
+
+    private GameObject ResolvePanelToOpen()
+    {
+        if (string.IsNullOrWhiteSpace(panelToOpenName))
+            return null;
+
+        var activeScene = gameObject.scene;
+        if (!activeScene.IsValid())
+            return null;
+
+        foreach (GameObject sceneRoot in activeScene.GetRootGameObjects())
+        {
+            foreach (Transform candidate in sceneRoot.GetComponentsInChildren<Transform>(true))
+            {
+                if (candidate.name == panelToOpenName)
+                    return candidate.gameObject;
+            }
+        }
+
+        return null;
     }
 
     private bool IsBackButton()
@@ -148,8 +172,12 @@ public class ChangePanelButtonController : UiButtonController<ChangePanelButtonM
                 }
             }
 
-            if (uiButtonModel.panelToOpen != null)
-                uiManager.OpenPanel(uiButtonModel.panelToOpen);
+            GameObject panelToOpen = uiButtonModel.panelToOpen != null
+                ? uiButtonModel.panelToOpen
+                : ResolvePanelToOpen();
+
+            if (panelToOpen != null)
+                uiManager.OpenPanel(panelToOpen);
         }
         catch (Exception exception)
         {
