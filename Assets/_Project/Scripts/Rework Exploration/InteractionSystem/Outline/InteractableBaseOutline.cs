@@ -29,6 +29,10 @@ public sealed class InteractableBaseOutline : MonoBehaviour
              "independente de qual evento o ativou.")]
     [SerializeField] private bool _requireCanInteract = true;
 
+    [Tooltip("Se marcado, o outline só aparece enquanto este interactable for o CurrentTarget " +
+             "de algum InteractionSensor, independente de qual evento o ativou.")]
+    [SerializeField] private bool _requireSensorTarget = true;
+
     [Header("Visual")]
     [Tooltip("Material com o shader Custom/Interaction Outline. Vazio = shader padrão.")]
     [SerializeField] private Material _outlineMaterial;
@@ -205,7 +209,24 @@ public sealed class InteractableBaseOutline : MonoBehaviour
         if (_requireCanInteract && !_interactable.CanInteract)
             return false;
 
+        if (_requireSensorTarget && !IsCurrentSensorTarget())
+            return false;
+
         return true;
+    }
+
+    /// <summary>True se algum InteractionSensor ativo tem este interactable como CurrentTarget.</summary>
+    private bool IsCurrentSensorTarget()
+    {
+        IReadOnlyList<InteractionSensor> sensors = InteractionSensor.ActiveSensors;
+        for (int i = 0; i < sensors.Count; i++)
+        {
+            InteractionSensor sensor = sensors[i];
+            if (sensor != null && ReferenceEquals(sensor.CurrentTarget, _interactable))
+                return true;
+        }
+
+        return false;
     }
 
     private void ResolveReferences()

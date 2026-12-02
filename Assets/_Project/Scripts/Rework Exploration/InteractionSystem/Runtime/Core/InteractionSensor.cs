@@ -48,11 +48,16 @@ namespace InteractionSystem
         [SerializeField] private Color gizmoColor = new Color(0.2f, 0.8f, 1f, 0.35f);
         [SerializeField] private Color gizmoTargetColor = new Color(0.2f, 1f, 0.3f, 0.6f);
 
+        private static readonly List<InteractionSensor> s_activeSensors = new List<InteractionSensor>();
+
         private IInstigatorProvider _instigatorProvider;
         private SphereCollider _triggerCollider;
         private Rigidbody _rigidbody;
         private readonly HashSet<IInteractable> _candidates = new HashSet<IInteractable>();
         private float _nextReevaluateTime;
+
+        /// <summary>Sensores atualmente habilitados na cena (somente leitura).</summary>
+        public static IReadOnlyList<InteractionSensor> ActiveSensors => s_activeSensors;
 
         public IInteractable CurrentTarget { get; private set; }
 
@@ -82,6 +87,9 @@ namespace InteractionSystem
 
         private void OnEnable()
         {
+            if (!s_activeSensors.Contains(this))
+                s_activeSensors.Add(this);
+
             if (interactActionReference == null || interactActionReference.action == null)
             {
                 Debug.LogError($"{nameof(InteractionSensor)}: interactActionReference não atribuído.", this);
@@ -106,6 +114,8 @@ namespace InteractionSystem
 
             _candidates.Clear();
             SetTarget(null);
+
+            s_activeSensors.Remove(this);
         }
 
         private void HandleInteractPerformed(InputAction.CallbackContext context) => TryInteract();
