@@ -44,6 +44,57 @@ public sealed class EffectSpec
 
     /// <summary>Divisor for <see cref="ScaleFromToken"/> (e.g. +1 Defense per 2 ControlledInstability → divisor 2).</summary>
     public int ScaleStacksSourceDivisor { get; init; } = 1;
+
+    /// <summary>Pool sampled by <see cref="EffectType.ApplyRandomToken"/>.</summary>
+    public RandomTokenPool? TokenPool { get; init; }
+
+    /// <summary>When true, the random token goes to one random living same-side combatant (self included) instead of the hit target.</summary>
+    public bool PickRandomLivingAlly { get; init; }
+
+    /// <summary>
+    /// Non-default scopes (Self/AllAllies/...) normally apply once per skill (first landed hit).
+    /// When true the effect applies on every landed hit instead (Suila, multi-hit specials).
+    /// </summary>
+    public bool PerHit { get; init; }
+
+    /// <summary>SummonEnemy: archetype ids; one is drawn uniformly.</summary>
+    public IReadOnlyList<string> SummonEnemyIds { get; init; } = [];
+
+    /// <summary>SummonEnemy: when a living ally already has the archetype of the first id, this id is summoned instead (Chimera: Trap Chest, else Extranger).</summary>
+    public string? SummonReplacementWhenAlive { get; init; }
+}
+
+/// <summary>Boss skill use conditions (Unique and Power skills). All set fields must hold.</summary>
+public sealed class SkillUseCondition
+{
+    /// <summary>Only as the first action of the turn.</summary>
+    public bool FirstActionOnly { get; init; }
+
+    /// <summary>Only while living same-side allies whose archetype id starts with <see cref="AllyArchetypePrefix"/> number fewer than this (0 = unused).</summary>
+    public int LivingAlliesBelow { get; init; }
+
+    public string? AllyArchetypePrefix { get; init; }
+
+    /// <summary>Only with at least this many living allies besides the actor (0 = unused).</summary>
+    public int MinLivingOtherAllies { get; init; }
+
+    /// <summary>Only with the corruption bar at or above this percent (0 = unused).</summary>
+    public double MinCorruption { get; init; }
+
+    /// <summary>Only while the actor current HP is below this flat value (0 = unused).</summary>
+    public int SelfHpBelowFlat { get; init; }
+
+    /// <summary>Only if a same-side ally died since the last use of this skill.</summary>
+    public bool RequiresAllyDiedSinceLastUse { get; init; }
+}
+
+/// <summary>Stats a boss gains per Corruption Tier, fixed at battle start.</summary>
+public sealed class EnemyTierGain
+{
+    public int MaxHp { get; init; }
+    public double DefenseChance { get; init; }
+    public double CritChance { get; init; }
+    public double Accuracy { get; init; }
 }
 
 public sealed class SkillDefinition
@@ -97,6 +148,11 @@ public sealed class SkillDefinition
 
     public int BonusDamagePerOwnTokenStacks { get; init; } = 1;
 
+    /// <summary>Flat bonus damage per stack of this token on the primary target (Trap Chest + Bleeding). Not consumed.</summary>
+    public TokenType? BonusDamagePerTargetToken { get; init; }
+
+    public int BonusDamagePerTargetTokenStacks { get; init; } = 1;
+
     /// <summary>When true, Strangle-style: damage/crit/accuracy scale with distinct debuff types on the target.</summary>
     public bool ComputeFromDebuffTypesOnTarget { get; init; }
 
@@ -108,6 +164,24 @@ public sealed class SkillDefinition
 
     /// <summary>Allow SelfAndAlly / OneAlly pools to include dead allies (Resurrection Hymn MVP).</summary>
     public bool CanTargetDeadAllies { get; init; }
+
+    /// <summary>Enemy AI role (weights 40/20/20/20). <see cref="SkillRole.None"/> for skills outside the enemy roster.</summary>
+    public SkillRole Role { get; init; } = SkillRole.None;
+
+    /// <summary>Boss use condition (null = always usable).</summary>
+    public SkillUseCondition? Use { get; init; }
+
+    /// <summary>After this skill the actor loses every remaining action of the turn (Relincho).</summary>
+    public bool ConsumesAllActions { get; init; }
+
+    /// <summary>When usable, the boss AI always picks this skill first (Grupo de caca, Sifao).</summary>
+    public bool ForcedWhenUsable { get; init; }
+
+    /// <summary>One of the boss base actions every turn is this skill (Caos controlado).</summary>
+    public bool MandatoryEachTurn { get; init; }
+
+    /// <summary>Actor heals this fraction of the damage this skill dealt (Devorar = 1.0).</summary>
+    public double HealDamageDealtFraction { get; init; }
 }
 
 public sealed class EnemyDefinition
@@ -124,6 +198,19 @@ public sealed class EnemyDefinition
 
     /// <summary>Passive ids from passives.json always shown in the enemy almanac (Horse Boss summon, etc.).</summary>
     public IReadOnlyList<string> PassiveIds { get; init; } = [];
+
+    /// <summary>Actions per turn (1 = regular enemy; bosses 2-3).</summary>
+    public int ActionsPerTurn { get; init; } = 1;
+
+    public EnemyTierGain? TierGain { get; init; }
+
+    /// <summary>Fixed escort archetype ids placed in the other enemy slots.</summary>
+    public IReadOnlyList<string> EscortIds { get; init; } = [];
+
+    /// <summary>Escort members drawn without repetition from this pool (Mutated Steed fairies).</summary>
+    public IReadOnlyList<string> EscortDistinctPool { get; init; } = [];
+
+    public int EscortDistinctCount { get; init; }
 }
 
 public sealed class SkillTreeNodeDefinition

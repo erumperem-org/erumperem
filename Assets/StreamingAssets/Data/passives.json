@@ -1,11 +1,5 @@
 [
   {
-    "id": "horse_boss_summon_fairy_on_hp_tier",
-    "effectKind": "SummonEnemyAtTurnStartWhenHpBelowTiered",
-    "skillId": "CorruptedFairy",
-    "intValue": 1
-  },
-  {
     "id": "wulfric_leader_passive1",
     "requiredPartyRole": "Leader",
     "corruptionMinTier": 0,
@@ -2191,6 +2185,292 @@
         "token": "Vulnerability",
         "stacks": 1,
         "statChangeTarget": "Opposite"
+      }
+    ]
+  },
+  {
+    "id": "miner_passive_defense",
+    "conditions": [
+      {
+        "activation": "UponDamageTaken",
+        "minDamage": 1,
+        "maxDamage": 5,
+        "requiresSkillHit": true
+      }
+    ],
+    "effects": [
+      {
+        "operation": "TokenManipulation",
+        "token": "Defense",
+        "stacks": 2,
+        "statChangeTarget": "Self"
+      }
+    ]
+  },
+  {
+    "id": "extranger_passive_corrosion",
+    "conditions": [
+      {
+        "activation": "Permanent"
+      }
+    ],
+    "effects": [
+      {
+        "operation": "ExtraStatsFromResource",
+        "characterStat": "DamageCaused",
+        "resource": "OppositeTokenStacks",
+        "token": "Corrosion",
+        "magnitude": 0.1
+      }
+    ]
+  },
+  {
+    "id": "trap_chest_passive_all_crit",
+    "effectKind": "AllHitsCriticalWhileAlive"
+  },
+  {
+    "id": "fairy_passive_perma_strength",
+    "conditions": [
+      {
+        "activation": "OnTurnEnd"
+      }
+    ],
+    "effects": [
+      {
+        "operation": "TokenManipulation",
+        "token": "PermaStrength",
+        "stacks": 1,
+        "statChangeTarget": "Self"
+      }
+    ]
+  },
+  {
+    "id": "beacon_passive_perma_strength",
+    "conditions": [
+      {
+        "activation": "UponDamageTaken",
+        "requiresSkillHit": true
+      }
+    ],
+    "effects": [
+      {
+        "operation": "TokenManipulation",
+        "token": "PermaStrength",
+        "stacks": 1,
+        "statChangeTarget": "Self"
+      }
+    ]
+  },
+  {
+    "id": "suila_passive_stack_multiplier",
+    "effectKind": "TokenStacksAppliedMultiplier",
+    "additive": 1.5
+  },
+  {
+    "id": "forged_robot_passive_regeneration",
+    "conditions": [
+      {
+        "activation": "UponDamageTaken",
+        "requiredStatus": "Burn",
+        "requiresSkillHit": true
+      }
+    ],
+    "effects": [
+      {
+        "operation": "TokenManipulation",
+        "token": "Regeneration",
+        "stacks": 2,
+        "statChangeTarget": "Self"
+      }
+    ]
+  },
+  {
+    "id": "mutated_steed_passive1",
+    "conditions": [
+      {
+        "activation": "UponAllyReceivingStatus",
+        "statusMatch": "AnyBuff"
+      }
+    ],
+    "effects": [
+      {
+        "operation": "TokenManipulation",
+        "token": "Strength",
+        "stacks": 1,
+        "statChangeTarget": "Self",
+        "tokenManipulationMode": "Apply"
+      }
+    ]
+  },
+  {
+    "id": "mutated_steed_passive2",
+    "conditions": [
+      {
+        "activation": "UponHittingTargetWithStatus",
+        "requiredStatus": "Bleeding"
+      }
+    ],
+    "effects": [
+      {
+        "operation": "Heal",
+        "magnitude": 2,
+        "statChangeTarget": "Self"
+      }
+    ]
+  },
+  {
+    "id": "mutated_steed_passive3",
+    "conditions": [
+      {
+        "activation": "WhileOppositeHasStatus",
+        "statusMatch": "AnyDebuff"
+      }
+    ],
+    "effects": [
+      {
+        "operation": "CharacterStatChange",
+        "characterStat": "DamageCaused",
+        "magnitude": 0.25
+      },
+      {
+        "operation": "CharacterStatChange",
+        "characterStat": "Accuracy",
+        "magnitude": 0.1
+      }
+    ]
+  },
+  {
+    "id": "mutated_steed_passive4",
+    "conditions": [
+      {
+        "activation": "UponHittingTargetWithStatus",
+        "requiredStatus": "Burn"
+      }
+    ],
+    "effects": [
+      {
+        "operation": "TokenManipulation",
+        "token": "Vulnerability",
+        "stacks": 1,
+        "statChangeTarget": "Opposite",
+        "tokenManipulationMode": "Apply"
+      }
+    ]
+  },
+  {
+    "id": "chimera_passive1",
+    "conditions": [
+      {
+        "activation": "UponDamageTaken"
+      }
+    ],
+    "effects": [
+      {
+        "operation": "TokenManipulation",
+        "token": "ControlledInstability",
+        "stacks": 1,
+        "statChangeTarget": "Self",
+        "tokenManipulationMode": "Apply"
+      }
+    ]
+  },
+  {
+    "id": "chimera_passive2",
+    "conditions": [
+      {
+        "activation": "UponReceivingStatus",
+        "statusMatch": "AnyDebuff"
+      }
+    ],
+    "effects": [
+      {
+        "operation": "TokenManipulation",
+        "token": "ControlledInstability",
+        "stacks": 1,
+        "statChangeTarget": "Self",
+        "tokenManipulationMode": "Apply"
+      }
+    ]
+  },
+  {
+    "id": "chimera_passive3",
+    "conditions": [
+      {
+        "activation": "UponOpponentReceivingStatus",
+        "statusMatch": "AnyBuff"
+      }
+    ],
+    "effects": [
+      {
+        "operation": "TokenManipulation",
+        "token": "ControlledInstability",
+        "stacks": 1,
+        "statChangeTarget": "Self",
+        "tokenManipulationMode": "Apply"
+      }
+    ]
+  },
+  {
+    "id": "chimera_passive4",
+    "conditions": [
+      {
+        "activation": "UponUsingSkill"
+      }
+    ],
+    "effects": [
+      {
+        "operation": "TokenManipulation",
+        "token": "ControlledInstability",
+        "stacks": 1,
+        "statChangeTarget": "Self",
+        "tokenManipulationMode": "Remove"
+      }
+    ]
+  },
+  {
+    "id": "ankoku_matsuda_passive1",
+    "effectKind": "DoubleTierBonusForAllies"
+  },
+  {
+    "id": "ankoku_matsuda_passive2",
+    "conditions": [
+      {
+        "activation": "UponDealingDamage"
+      }
+    ],
+    "effects": [
+      {
+        "operation": "TokenManipulation",
+        "tokenPool": "FullBuff",
+        "stacks": 1,
+        "statChangeTarget": "SelfAndAlly",
+        "tokenManipulationMode": "Apply"
+      },
+      {
+        "operation": "TokenManipulation",
+        "tokenPool": "FullDebuff",
+        "stacks": 1,
+        "statChangeTarget": "AllOpposites",
+        "tokenManipulationMode": "Apply"
+      }
+    ]
+  },
+  {
+    "id": "ankoku_matsuda_passive3",
+    "effectKind": "ReviveBySacrifice"
+  },
+  {
+    "id": "ankoku_matsuda_passive4",
+    "conditions": [
+      {
+        "activation": "UponDamageTaken",
+        "requiresSkillHit": true
+      }
+    ],
+    "effects": [
+      {
+        "operation": "AdjustCorruption",
+        "magnitude": 2
       }
     ]
   }

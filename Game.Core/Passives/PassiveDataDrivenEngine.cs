@@ -913,6 +913,24 @@ public static class PassiveDataDrivenEngine
                 continue;
             }
 
+            if (condition.Activation == PassiveActivationKind.UponDamageTaken)
+            {
+                if (condition.RequiresSkillHit && skill == null)
+                {
+                    continue;
+                }
+
+                if (condition.MinDamage > 0 && damageAmount < condition.MinDamage)
+                {
+                    continue;
+                }
+
+                if (condition.MaxDamage > 0 && damageAmount > condition.MaxDamage)
+                {
+                    continue;
+                }
+            }
+
             if (!ConditionMatches(
                     condition,
                     owner,
@@ -1022,6 +1040,8 @@ public static class PassiveDataDrivenEngine
                 return MatchesTurnStartStatThreshold(owner, condition);
             case PassiveActivationKind.UponApplyingStatus:
             case PassiveActivationKind.UponReceivingStatus:
+            case PassiveActivationKind.UponAllyReceivingStatus:
+            case PassiveActivationKind.UponOpponentReceivingStatus:
                 return tokenDelta > 0 &&
                        MatchesRequiredStatus(owner, condition, tokenType, tokenDelta, requireEventToken: true);
             case PassiveActivationKind.UponHittingTargetWithStatus:
@@ -1318,6 +1338,16 @@ public static class PassiveDataDrivenEngine
             case PassiveEffectOperationKind.SummonEnemy:
                 TrySummonEnemy(state, effect, state.PassiveTriggerRandom);
                 break;
+            case PassiveEffectOperationKind.AdjustCorruption:
+                if (Math.Abs(effect.Magnitude) > 1e-12)
+                {
+                    state.CorruptionValue = Math.Max(
+                        Game.Core.Config.CorruptionRules.MinCorruptionValue,
+                        state.CorruptionValue + effect.Magnitude);
+                    state.PendingCorruptionDeltas.Add(effect.Magnitude);
+                }
+
+                break;
         }
     }
 
@@ -1423,7 +1453,12 @@ public static class PassiveDataDrivenEngine
         PassiveEffectDefinition effect)
     {
         TokenType tokenToManipulate;
-        if (effect.Token is null)
+        if (effect.TokenPool is not null && effect.TokenManipulationMode == PassiveTokenManipulationMode.Apply)
+        {
+            var pool = TokenPoolRules.Resolve(effect.TokenPool.Value);
+            tokenToManipulate = pool[state.PassiveTriggerRandom.Next(0, pool.Count)];
+        }
+        else if (effect.Token is null)
         {
             if (context.TokenType is null)
             {

@@ -50,7 +50,7 @@ namespace Erumperem.Combat
     /// Botão de um slot do carrossel de skills. Só desenha o estado recebido em <see cref="Render"/> mais o hover do mouse;
     /// não decide nada sobre seleção. Cliques são repassados para quem montou a barra.
     /// Selecionada: maior, com borda dourada pulsando. Cursor: maior (a moldura do HUD marca o centro).
-    /// Hover: cresce, clareia e ganha borda branca. Indisponível: apagada.
+    /// Hover: só clareia o ícone. Selecionada: borda amarela fina. Indisponível: apagada.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class SkillButtonPanelView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
@@ -59,17 +59,14 @@ namespace Erumperem.Combat
         private const string DescriptionTextName = "SkillDescriptionText";
         private const string StateBorderObjectName = "SlotStateBorder";
 
-        private const float SelectedScale = 1.2f;
+        private const float SelectedScale = 1.12f;
         private const float FocusedScale = 1.12f;
-        private const float HoveredScale = 1.07f;
-        private const float HoverScaleBonus = 0.05f;
         private const float ScaleTweenDuration = 0.1f;
-        private const float SelectedPulseDuration = 0.45f;
-        private const float BorderThickness = 2f;
-        private const float BorderGap = 2f;
+        private const float BorderThickness = 1.5f;
+        private const float BorderGap = 0f;
 
-        private static readonly Color SelectedBorderColor = new(1f, 0.8f, 0.25f, 1f);
-        private static readonly Color HoveredBorderColor = new(1f, 1f, 1f, 0.9f);
+        private const float IdleIconBrightness = 0.8f;
+
         private static readonly Color UnusableIconTint = new(0.45f, 0.45f, 0.45f, 0.55f);
 
         public event Action<SkillButtonPanelView> Clicked;
@@ -232,56 +229,38 @@ namespace Erumperem.Combat
                 {
                     iconColor *= UnusableIconTint;
                 }
-                else if (showHover)
+                else if (!showHover)
                 {
-                    iconColor = Color.Lerp(iconColor, Color.white, 0.25f);
+                    // Ícones são brancos: o hover aparece como o ícone voltando ao brilho total.
+                    iconColor = new Color(iconColor.r * IdleIconBrightness, iconColor.g * IdleIconBrightness, iconColor.b * IdleIconBrightness, iconColor.a);
                 }
 
                 _iconImage.color = iconColor;
             }
 
-            ApplyBorder(isUsable, showHover);
-            ApplyScale(ResolveTargetScale(isUsable, showHover));
+            ApplyBorder();
+            ApplyScale(ResolveTargetScale());
         }
 
-        private float ResolveTargetScale(bool isUsable, bool showHover)
+        // Hover não muda escala: mudar a área sob o ponteiro fazia o hover piscar nas bordas.
+        private float ResolveTargetScale()
         {
-            var hoverBonus = showHover && isUsable ? HoverScaleBonus : 0f;
             if (_state.IsSelected)
             {
-                return SelectedScale + hoverBonus;
+                return SelectedScale;
             }
 
-            if (_state.IsFocused)
-            {
-                return FocusedScale + hoverBonus;
-            }
-
-            return showHover && isUsable ? HoveredScale : 1f;
+            return _state.IsFocused ? FocusedScale : 1f;
         }
 
-        private void ApplyBorder(bool isUsable, bool showHover)
+        // A moldura fixa do HUD (FrontGround) já marca a skill central; uma segunda borda aqui duplicava o outline.
+        private void ApplyBorder()
         {
-            if (_borderGroup == null)
-            {
-                return;
-            }
-
-            if (_state.IsSelected)
-            {
-                SetBorderColor(SelectedBorderColor);
-                StartSelectedPulse();
-                return;
-            }
-
             StopSelectedPulse();
-            var showHoverBorder = showHover && isUsable;
-            if (showHoverBorder)
+            if (_borderGroup != null)
             {
-                SetBorderColor(HoveredBorderColor);
+                _borderGroup.alpha = 0f;
             }
-
-            _borderGroup.alpha = showHoverBorder ? 1f : 0f;
         }
 
         private void SetBorderColor(Color color)
@@ -290,21 +269,6 @@ namespace Erumperem.Combat
             {
                 _borderEdges[edgeIndex].color = color;
             }
-        }
-
-        private void StartSelectedPulse()
-        {
-            if (_pulseTween != null && _pulseTween.IsActive())
-            {
-                return;
-            }
-
-            _borderGroup.alpha = 1f;
-            _pulseTween = _borderGroup
-                .DOFade(0.35f, SelectedPulseDuration)
-                .SetEase(Ease.InOutSine)
-                .SetLoops(-1, LoopType.Yoyo)
-                .SetLink(gameObject);
         }
 
         private void StopSelectedPulse()

@@ -136,6 +136,11 @@ public class AudioManager : MonoBehaviour
         if (instance == null)
         {
             instance = this;
+            // A música segue tocando com o pause (AudioListener.pause só afeta SFX).
+            if (bgmSource != null)
+            {
+                bgmSource.ignoreListenerPause = true;
+            }
             EnsureMixerRouting();
             EnsureExplorationAmbientEmitter();
             DontDestroyOnLoad(gameObject);

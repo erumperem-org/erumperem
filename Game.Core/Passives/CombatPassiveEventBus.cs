@@ -363,6 +363,29 @@ public sealed class CombatPassiveEventBus
                 sourceActor,
                 PassiveActivationKind.UponApplyingStatus,
                 applierContext);
+
+            foreach (var observer in state.GetAllCombatants().ToList())
+            {
+                if (observer.Health.IsDead || ReferenceEquals(observer, recipient))
+                {
+                    continue;
+                }
+
+                PassiveDataDrivenEngine.HandleActivation(
+                    state,
+                    observer,
+                    observer.Position.Side == recipient.Position.Side
+                        ? PassiveActivationKind.UponAllyReceivingStatus
+                        : PassiveActivationKind.UponOpponentReceivingStatus,
+                    new CombatPassiveEventContext
+                    {
+                        Self = observer,
+                        Other = recipient,
+                        Skill = skill,
+                        TokenType = tokenType,
+                        TokenDelta = delta,
+                    });
+            }
         }
     }
 

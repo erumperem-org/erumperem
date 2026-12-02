@@ -212,7 +212,7 @@ public class PlayerInputMovementController : MonoBehaviour
             isStaminaExhausted = true;
         }
 
-        bool isSprinting = isSprintKeyHeld && !isStaminaExhausted && hasMovementInput;
+        bool isSprinting = isSprintKeyHeld && !isStaminaExhausted && hasMovementInput && !TorchManager.Instance.IsTorchLit;
 
         movement.SetSprinting(isSprinting);
 

@@ -40,9 +40,10 @@ public static class CombatHypnosisRules
         }
 
         var lockedSkillId = combatant.PassiveRuntime.HypnosisLockedSkillId;
+        // Hypnotized before using any skill: nothing to repeat yet, so the first skill used becomes the lock.
         if (string.IsNullOrEmpty(lockedSkillId))
         {
-            return false;
+            return true;
         }
 
         return string.Equals(lockedSkillId, skill.Id, StringComparison.Ordinal);

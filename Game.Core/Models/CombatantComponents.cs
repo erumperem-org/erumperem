@@ -42,6 +42,9 @@ public sealed class ResistanceComponent
 {
     public required double BurnRes { get; init; }
     public required double BlightRes { get; init; }
+
+    /// <summary>Resistance to Bleed application. Own stat (previously borrowed BlightRes).</summary>
+    public double BleedRes { get; init; }
     public required double MoveRes { get; init; }
     public required double StunRes { get; init; }
     public required double DeathblowRes { get; init; }
@@ -176,6 +179,9 @@ public sealed class ProgressionComponent
 public sealed class AIComponent
 {
     public required string DecisionPolicyId { get; init; }
+
+    /// <summary>Actions per turn (bosses: 2-3). Extra actions are granted as BonusAction tokens at turn start.</summary>
+    public int ActionsPerTurn { get; init; } = 1;
 }
 
 public sealed class ElementAffinityComponent

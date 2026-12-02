@@ -53,6 +53,13 @@ public sealed class GameplaySettingsPanel : MonoBehaviour
             GameplaySettingsService.SetDoubleAllyDamageEnabled);
     }
 
+    /// <summary>Chamado pelo botão Reset Save do prefab; mesmo comportamento do cheat F5.</summary>
+    public void ResetSave()
+    {
+        ExplorationDataManagement.ResetExplorationSave();
+        ExplorationDataManagement.ResetInventorySave();
+    }
+
     private void OnDisable()
     {
         foreach (ToggleListener listener in _toggleListeners)
