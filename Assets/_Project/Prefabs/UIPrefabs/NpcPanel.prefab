@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 6442850636949276097}
   - component: {fileID: 5955144693017315429}
   - component: {fileID: 8678879519275171058}
+  - component: {fileID: 4471182390022331001}
   m_Layer: 5
   m_Name: NpcPanel
   m_TagString: Untagged
@@ -2192,3 +2193,138 @@ MonoBehaviour:
   panelTransition: {fileID: 0}
   useCloseTransition: 1
   panelToOpenName: 
+--- !u!114 &4471182390022331001
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 896157897785254426}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f784322653d4b7e1401a8266458de4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Input.PanelAnimationConfig
+  closeOtherPanelsOnOpen: 1
+  panelsToDisable: []
+  tweenTarget: {fileID: 0}
+  canvasGroup: {fileID: 0}
+  useScaledTime: 0
+  openTween:
+    style: 8
+    duration: 0.3
+    delay: 0
+    ease: 9
+    slideDirection: 1
+    slideDistance: 500
+    scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+    rotationDegrees: 15
+    rotationDirection: 0
+    animateAlpha: 0
+    hiddenAlpha: 0
+  closeTween:
+    style: 8
+    duration: 0.25
+    delay: 0
+    ease: 9
+    slideDirection: 1
+    slideDistance: 500
+    scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+    rotationDegrees: 15
+    rotationDirection: 0
+    animateAlpha: 0
+    hiddenAlpha: 0
+  animationGroups:
+  - name: Fundo (fade)
+    enabled: 1
+    target: {fileID: 0}
+    staggerChildren: 0
+    staggerDelay: 0.05
+    excludedChildren: []
+    mirrorCloseFromOpen: 0
+    openTween:
+      style: 8
+      duration: 0.3
+      delay: 0
+      ease: 9
+      slideDirection: 1
+      slideDistance: 500
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 0
+      hiddenAlpha: 0
+    closeTween:
+      style: 8
+      duration: 0.25
+      delay: 0
+      ease: 9
+      slideDirection: 1
+      slideDistance: 500
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 0
+      hiddenAlpha: 0
+  - name: Botoes (slide em sequencia)
+    enabled: 1
+    target: {fileID: 7151002949432477865}
+    staggerChildren: 1
+    staggerDelay: 0.07
+    excludedChildren: []
+    mirrorCloseFromOpen: 0
+    openTween:
+      style: 1
+      duration: 0.4
+      delay: 0.05
+      ease: 9
+      slideDirection: 0
+      slideDistance: 150
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 1
+      hiddenAlpha: 0
+    closeTween:
+      style: 0
+      duration: 0.25
+      delay: 0
+      ease: 9
+      slideDirection: 1
+      slideDistance: 500
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 0
+      hiddenAlpha: 0
+  - name: NpcSubtitles (slide)
+    enabled: 1
+    target: {fileID: 6991829075763685212}
+    staggerChildren: 0
+    staggerDelay: 0.05
+    excludedChildren: []
+    mirrorCloseFromOpen: 0
+    openTween:
+      style: 1
+      duration: 0.4
+      delay: 0.05
+      ease: 9
+      slideDirection: 1
+      slideDistance: 150
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 1
+      hiddenAlpha: 0
+    closeTween:
+      style: 0
+      duration: 0.25
+      delay: 0
+      ease: 9
+      slideDirection: 1
+      slideDistance: 500
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 0
+      hiddenAlpha: 0

@@ -84,7 +84,9 @@ public sealed class CharacterSelectionCanvas : MonoBehaviour
             _btnClose.onClick.AddListener(Close);
         }
 
-        if (_panel != null)
+        // Quando o painel é o próprio objeto, este Awake só roda na primeira abertura:
+        // desativar aqui fecharia o painel logo depois de abrir.
+        if (_panel != null && _panel != gameObject)
         {
             _panel.SetActive(false);
         }
@@ -121,9 +123,23 @@ public sealed class CharacterSelectionCanvas : MonoBehaviour
             return;
         }
 
-        CacheAnimationDefaults();
         _current = character;
         Refresh();
+        Show();
+    }
+
+    /// <summary>
+    /// Ativa o painel tocando a animação de entrada, sem depender de um <see cref="PlayableCharacter"/>.
+    /// Usado pelo <see cref="CharacterSelectionPanel"/>, que preenche a UI por conta própria.
+    /// </summary>
+    public void Show()
+    {
+        if (_panel == null)
+        {
+            return;
+        }
+
+        CacheAnimationDefaults();
         _panel.SetActive(true);
         PlayOpenAnimation();
     }
@@ -149,9 +165,11 @@ public sealed class CharacterSelectionCanvas : MonoBehaviour
         }
 
         float duration = Mathf.Max(0f, _closeTween.delay) + Mathf.Max(0f, _closeTween.duration);
-        if (duration > 0f)
+        // Tempo real, igual ao tween (SetUpdate(true)): fecha mesmo com Time.timeScale = 0.
+        float closeDeadline = Time.realtimeSinceStartup + duration;
+        while (Time.realtimeSinceStartup < closeDeadline)
         {
-            await Awaitable.WaitForSecondsAsync(duration);
+            await Awaitable.NextFrameAsync();
         }
 
         if (animationVersion == _animationVersion && _panel != null)

@@ -2359,6 +2359,7 @@ GameObject:
   - component: {fileID: 1406034789692505334}
   - component: {fileID: 8630113998674518028}
   - component: {fileID: 1512712818515342318}
+  - component: {fileID: 7310442086558870043}
   m_Layer: 5
   m_Name: MarketPanel
   m_TagString: Untagged
@@ -6430,3 +6431,170 @@ MonoBehaviour:
   isDisabled: 0
   panelTransition: {fileID: 0}
   useCloseTransition: 1
+--- !u!114 &7310442086558870043
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4522728222986049687}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f784322653d4b7e1401a8266458de4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Input.PanelAnimationConfig
+  closeOtherPanelsOnOpen: 1
+  panelsToDisable: []
+  tweenTarget: {fileID: 0}
+  canvasGroup: {fileID: 0}
+  useScaledTime: 0
+  openTween:
+    style: 8
+    duration: 0.3
+    delay: 0
+    ease: 9
+    slideDirection: 1
+    slideDistance: 500
+    scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+    rotationDegrees: 15
+    rotationDirection: 0
+    animateAlpha: 0
+    hiddenAlpha: 0
+  closeTween:
+    style: 8
+    duration: 0.25
+    delay: 0
+    ease: 9
+    slideDirection: 1
+    slideDistance: 500
+    scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+    rotationDegrees: 15
+    rotationDirection: 0
+    animateAlpha: 0
+    hiddenAlpha: 0
+  animationGroups:
+  - name: Fundo (fade)
+    enabled: 1
+    target: {fileID: 0}
+    staggerChildren: 0
+    staggerDelay: 0.05
+    excludedChildren: []
+    mirrorCloseFromOpen: 0
+    openTween:
+      style: 8
+      duration: 0.3
+      delay: 0
+      ease: 9
+      slideDirection: 1
+      slideDistance: 500
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 0
+      hiddenAlpha: 0
+    closeTween:
+      style: 8
+      duration: 0.25
+      delay: 0
+      ease: 9
+      slideDirection: 1
+      slideDistance: 500
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 0
+      hiddenAlpha: 0
+  - name: PlayerCurrencyInfo (slide)
+    enabled: 1
+    target: {fileID: 9108483160173437205}
+    staggerChildren: 0
+    staggerDelay: 0.05
+    excludedChildren: []
+    mirrorCloseFromOpen: 0
+    openTween:
+      style: 1
+      duration: 0.4
+      delay: 0.2
+      ease: 9
+      slideDirection: 0
+      slideDistance: 150
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 1
+      hiddenAlpha: 0
+    closeTween:
+      style: 0
+      duration: 0.25
+      delay: 0
+      ease: 9
+      slideDirection: 1
+      slideDistance: 500
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 0
+      hiddenAlpha: 0
+  - name: Market (slide em sequencia)
+    enabled: 1
+    target: {fileID: 1236676601616118839}
+    staggerChildren: 1
+    staggerDelay: 0.08
+    excludedChildren:
+    - {fileID: 5918966776226034992}
+    mirrorCloseFromOpen: 0
+    openTween:
+      style: 1
+      duration: 0.4
+      delay: 0.2
+      ease: 9
+      slideDirection: 2
+      slideDistance: 100
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 1
+      hiddenAlpha: 0
+    closeTween:
+      style: 0
+      duration: 0.25
+      delay: 0
+      ease: 9
+      slideDirection: 1
+      slideDistance: 500
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 0
+      hiddenAlpha: 0
+  - name: Scrollbar (igual skill tree)
+    enabled: 1
+    target: {fileID: 5918966776226034992}
+    staggerChildren: 0
+    staggerDelay: 0.15
+    excludedChildren: []
+    mirrorCloseFromOpen: 0
+    openTween:
+      style: 2
+      duration: 0.25
+      delay: 0.6
+      ease: 14
+      slideDirection: 2
+      slideDistance: 200
+      scaleMultiplier: {x: 1, y: 0.1, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 1
+      hiddenAlpha: 0
+    closeTween:
+      style: 8
+      duration: 0
+      delay: 0
+      ease: 1
+      slideDirection: 3
+      slideDistance: 500
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 1
+      hiddenAlpha: 0

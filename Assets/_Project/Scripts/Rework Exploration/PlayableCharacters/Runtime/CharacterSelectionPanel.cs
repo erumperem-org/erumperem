@@ -20,7 +20,13 @@ public class CharacterSelectionPanel : MonoBehaviour
     public void Open(PlayableCharacters character)
     {
         selectedCharacter = character;
-        if (!ActivateObjectByInput.TryOpenPanel(gameObject))
+
+        // O slide de entrada/saída é configurado no CharacterSelectionCanvas do mesmo objeto.
+        if (TryGetComponent(out CharacterSelectionCanvas canvas))
+        {
+            canvas.Show();
+        }
+        else if (!ActivateObjectByInput.TryOpenPanel(gameObject))
         {
             gameObject.SetActive(true);
         }
@@ -60,7 +66,11 @@ public class CharacterSelectionPanel : MonoBehaviour
 
     private void ClosePanel()
     {
-        if (!ActivateObjectByInput.TryClosePanel(gameObject))
+        if (TryGetComponent(out CharacterSelectionCanvas canvas))
+        {
+            canvas.Close();
+        }
+        else if (!ActivateObjectByInput.TryClosePanel(gameObject))
         {
             gameObject.SetActive(false);
         }
