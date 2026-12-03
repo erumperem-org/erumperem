@@ -108,6 +108,7 @@ GameObject:
   - component: {fileID: 664730018046868668}
   - component: {fileID: 3807173049103031437}
   - component: {fileID: 5717365038456329534}
+  - component: {fileID: 1496225734534024285}
   m_Layer: 0
   m_Name: ChangeTargetButton
   m_TagString: Untagged
@@ -1478,6 +1479,7 @@ GameObject:
   - component: {fileID: 3793165760293138683}
   - component: {fileID: 7577419249325057759}
   - component: {fileID: 409135688569857271}
+  - component: {fileID: 5880955703690970968}
   m_Layer: 0
   m_Name: ConfirmButton
   m_TagString: Untagged
@@ -2268,6 +2270,7 @@ GameObject:
   - component: {fileID: 3121327636146284994}
   - component: {fileID: 6036945756103453805}
   - component: {fileID: 3822101972476149449}
+  - component: {fileID: 7778657552076446738}
   m_Layer: 0
   m_Name: CancelButton
   m_TagString: Untagged
@@ -2950,3 +2953,48 @@ MonoBehaviour:
   m_BlockingMask:
     serializedVersion: 2
     m_Bits: 4294967295
+--- !u!114 &1496225734534024285
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 699266505971005694}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe77452b858b7964a8d0913d3e8dc450, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIElementSound
+  hoverSound: Hover
+  clickSound: Press
+  dragTickInterval: 0.1
+--- !u!114 &5880955703690970968
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5599626651481114686}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe77452b858b7964a8d0913d3e8dc450, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIElementSound
+  hoverSound: Hover
+  clickSound: Press
+  dragTickInterval: 0.1
+--- !u!114 &7778657552076446738
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6796616265655803757}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe77452b858b7964a8d0913d3e8dc450, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIElementSound
+  hoverSound: Hover
+  clickSound: Press
+  dragTickInterval: 0.1

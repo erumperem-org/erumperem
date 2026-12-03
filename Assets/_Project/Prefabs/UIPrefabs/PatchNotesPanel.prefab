@@ -1903,6 +1903,7 @@ GameObject:
   - component: {fileID: 3799420764942044866}
   - component: {fileID: 652829655501826784}
   - component: {fileID: 2293003787549523479}
+  - component: {fileID: 6608081640843721502}
   m_Layer: 5
   m_Name: PatchNotesPanel
   m_TagString: Untagged
@@ -3973,3 +3974,17 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!114 &6608081640843721502
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5952824452889115378}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0270a85c63657a247946dfe0f43ced52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Systems.Audio.UIMenuAudio
+  onOpenSound: MapOpen
+  onCloseSound: MapClose
