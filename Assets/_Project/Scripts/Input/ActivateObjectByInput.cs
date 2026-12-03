@@ -119,6 +119,9 @@ namespace Erumperem.Input
             [Min(0f)]
             public float staggerDelay = 0.05f;
 
+            [Tooltip("Filhos diretos do alvo que não entram na sequência (ex.: um filho que tem um grupo próprio).")]
+            public List<RectTransform> excludedChildren = new();
+
             [Tooltip("Quando habilitado, a saída reutiliza a entrada com a direção do slide invertida.")]
             public bool mirrorCloseFromOpen;
 
@@ -555,9 +558,33 @@ namespace Erumperem.Input
                     return state;
                 }
 
+                PruneDestroyedTargetStates();
                 state = CreateTargetState(target, null);
                 _targetStates[target] = state;
                 return state;
+            }
+
+            // Filhos recriados em runtime (ex.: slots do inventário) deixam entradas órfãs no cache.
+            private void PruneDestroyedTargetStates()
+            {
+                if (_targetStates.Count < 64)
+                {
+                    return;
+                }
+
+                var destroyedTargets = new List<RectTransform>();
+                foreach (RectTransform cachedTarget in _targetStates.Keys)
+                {
+                    if (cachedTarget == null)
+                    {
+                        destroyedTargets.Add(cachedTarget);
+                    }
+                }
+
+                foreach (RectTransform destroyedTarget in destroyedTargets)
+                {
+                    _targetStates.Remove(destroyedTarget);
+                }
             }
 
             private AnimatedTargetState CreateTargetState(
@@ -657,6 +684,7 @@ namespace Erumperem.Input
             "NewInventoryPanel",
             "ItemUsePanel",
             "CharactersPanel",
+            // CharacterSelectionPanel fica de fora: o próprio CharacterSelectionCanvas anima o painel.
             "SkillTreeNonInteractPanel",
             "SkillTreeNonInteractPanel Variant"
         };
@@ -771,6 +799,8 @@ namespace Erumperem.Input
             return false;
         }
 
+        private bool _automaticPanelsConfigured;
+
         private void ConfigureAutomaticallyAnimatedPanels()
         {
             if (_panelBindings == null || _panelBindings.Count == 0)
@@ -779,8 +809,15 @@ namespace Erumperem.Input
             }
 
             var scene = gameObject.scene;
-            if (!scene.IsValid() || !scene.isLoaded
-                || (scene.name != "Overworld" && scene.name != "CombatScene"))
+            if (!scene.IsValid() || !scene.isLoaded || _automaticPanelsConfigured)
+            {
+                return;
+            }
+
+            _automaticPanelsConfigured = true;
+            RegisterConfiguredPanels(scene);
+
+            if (scene.name != "Overworld" && scene.name != "CombatScene")
             {
                 return;
             }
@@ -800,6 +837,12 @@ namespace Erumperem.Input
             int addedCount = 0;
             foreach (GameObject panel in discoveredPanels)
             {
+                if (panel.TryGetComponent(out PanelAnimationConfig _))
+                {
+                    // Painéis com PanelAnimationConfig já foram registrados acima.
+                    continue;
+                }
+
                 PanelBinding existingBinding = FindBinding(panel);
                 if (existingBinding != null)
                 {
@@ -809,12 +852,324 @@ namespace Erumperem.Input
 
                 PanelBinding binding = CreateAutomaticPanelBinding(panel);
                 _panelBindings.Add(binding);
+                AutomaticBindings.Add(binding);
                 addedCount++;
             }
+
+            foreach (GameObject panel in discoveredPanels)
+            {
+                AttachActivationWatcher(panel);
+            }
+
+            MirrorPanelAnimation(scene, SkillTreeSourcePanelName, SkillTreeMirroredPanelName);
 
             if (addedCount > 0)
             {
                 Debug.Log($"{nameof(ActivateObjectByInput)} registered {addedCount} additional animated panel(s) in scene '{scene.name}'.", this);
+            }
+        }
+
+        // Bindings criados em runtime (lista de nomes ou PanelAnimationConfig). Bindings serializados
+        // no Inspector não entram aqui e têm prioridade sobre um PanelAnimationConfig.
+        private static readonly HashSet<PanelBinding> AutomaticBindings = new();
+
+        /// <summary>
+        /// Registra todo painel da cena que tenha um <see cref="PanelAnimationConfig"/>, inclusive inativos.
+        /// </summary>
+        private void RegisterConfiguredPanels(UnityEngine.SceneManagement.Scene scene)
+        {
+            foreach (GameObject sceneRoot in scene.GetRootGameObjects())
+            {
+                foreach (PanelAnimationConfig config in sceneRoot.GetComponentsInChildren<PanelAnimationConfig>(true))
+                {
+                    GameObject panel = config.gameObject;
+                    PanelBinding binding = FindBindingInAnyInstance(panel);
+
+                    if (binding != null && !AutomaticBindings.Contains(binding))
+                    {
+                        Debug.LogWarning(
+                            $"'{panel.name}' tem {nameof(PanelAnimationConfig)}, mas também está configurado em um {nameof(ActivateObjectByInput)}. A configuração do {nameof(ActivateObjectByInput)} tem prioridade.",
+                            config);
+                        continue;
+                    }
+
+                    if (binding == null)
+                    {
+                        binding = new PanelBinding
+                        {
+                            activationKey = Key.None,
+                            listenForInput = false,
+                            panelObject = panel
+                        };
+                        _panelBindings.Add(binding);
+                        AutomaticBindings.Add(binding);
+                    }
+
+                    ApplyConfig(binding, config);
+                    AttachActivationWatcher(panel);
+                }
+            }
+        }
+
+        private static PanelBinding FindBindingInAnyInstance(GameObject panel)
+        {
+            foreach (ActivateObjectByInput instance in Instances)
+            {
+                PanelBinding binding = instance != null ? instance.FindBinding(panel) : null;
+                if (binding != null)
+                {
+                    return binding;
+                }
+            }
+
+            return null;
+        }
+
+        private static void ApplyConfig(PanelBinding binding, PanelAnimationConfig config)
+        {
+            binding.closeOtherPanelsOnOpen = config.closeOtherPanelsOnOpen;
+            binding.panelsToDisable = config.panelsToDisable ?? new List<GameObject>();
+            binding.animationMode = PanelAnimationMode.DOTween;
+            binding.animator = null;
+            binding.additionalAnimators = new List<Animator>();
+            binding.tweenTarget = config.tweenTarget;
+            binding.canvasGroup = config.canvasGroup;
+            binding.useScaledTime = config.useScaledTime;
+
+            // Mesmas instâncias do componente: ajustes no Inspector durante o Play valem na próxima abertura.
+            config.openTween ??= new DotweenAnimationSettings();
+            config.closeTween ??= new DotweenAnimationSettings();
+            config.animationGroups ??= new List<DotweenAnimationGroup>();
+            binding.openTween = config.openTween;
+            binding.closeTween = config.closeTween;
+            binding.animationGroups = config.animationGroups;
+        }
+
+        // SkillTreePanel (opened by the Scavenger) is the same prefab as SkillTreeNonInteractPanel (opened with T),
+        // so it reuses the T panel's Inspector animation with targets remapped onto its own hierarchy.
+        private const string SkillTreeSourcePanelName = "SkillTreeNonInteractPanel";
+        private const string SkillTreeMirroredPanelName = "SkillTreePanel";
+
+        private void MirrorPanelAnimation(UnityEngine.SceneManagement.Scene scene, string sourceName, string targetName)
+        {
+            PanelBinding source = null;
+            foreach (PanelBinding binding in _panelBindings)
+            {
+                if (binding != null && binding.panelObject != null && binding.panelObject.name == sourceName)
+                {
+                    source = binding;
+                    break;
+                }
+            }
+
+            if (source == null)
+            {
+                return;
+            }
+
+            GameObject targetPanel = null;
+            foreach (GameObject sceneRoot in scene.GetRootGameObjects())
+            {
+                foreach (Transform candidate in sceneRoot.GetComponentsInChildren<Transform>(true))
+                {
+                    if (candidate.name == targetName)
+                    {
+                        targetPanel = candidate.gameObject;
+                        break;
+                    }
+                }
+
+                if (targetPanel != null)
+                {
+                    break;
+                }
+            }
+
+            if (targetPanel == null)
+            {
+                return;
+            }
+
+            Transform sourceRoot = source.panelObject.transform;
+            Transform targetRoot = targetPanel.transform;
+
+            PanelBinding mirrored = FindBinding(targetPanel);
+            if (mirrored == null)
+            {
+                mirrored = new PanelBinding
+                {
+                    activationKey = Key.None,
+                    listenForInput = false,
+                    panelObject = targetPanel
+                };
+                _panelBindings.Add(mirrored);
+            }
+
+            mirrored.closeOtherPanelsOnOpen = source.closeOtherPanelsOnOpen;
+            mirrored.animationMode = source.animationMode;
+            mirrored.animator = RemapComponent(source.animator, sourceRoot, targetRoot);
+            mirrored.additionalAnimators = new List<Animator>();
+            if (source.additionalAnimators != null)
+            {
+                foreach (Animator additionalAnimator in source.additionalAnimators)
+                {
+                    mirrored.additionalAnimators.Add(RemapComponent(additionalAnimator, sourceRoot, targetRoot));
+                }
+            }
+
+            mirrored.openTrigger = source.openTrigger;
+            mirrored.closeTrigger = source.closeTrigger;
+            mirrored.tweenTarget = RemapComponent(source.tweenTarget, sourceRoot, targetRoot);
+            mirrored.canvasGroup = RemapComponent(source.canvasGroup, sourceRoot, targetRoot);
+            mirrored.useScaledTime = source.useScaledTime;
+            mirrored.openTween = source.openTween?.Clone() ?? new DotweenAnimationSettings();
+            mirrored.closeTween = source.closeTween?.Clone() ?? new DotweenAnimationSettings();
+            mirrored.animationGroups = new List<DotweenAnimationGroup>();
+            if (source.animationGroups != null)
+            {
+                foreach (DotweenAnimationGroup group in source.animationGroups)
+                {
+                    if (group == null)
+                    {
+                        continue;
+                    }
+
+                    mirrored.animationGroups.Add(new DotweenAnimationGroup
+                    {
+                        name = group.name,
+                        enabled = group.enabled,
+                        target = RemapComponent(group.target, sourceRoot, targetRoot),
+                        staggerChildren = group.staggerChildren,
+                        staggerDelay = group.staggerDelay,
+                        excludedChildren = RemapComponents(group.excludedChildren, sourceRoot, targetRoot),
+                        mirrorCloseFromOpen = group.mirrorCloseFromOpen,
+                        openTween = group.openTween?.Clone() ?? new DotweenAnimationSettings(),
+                        closeTween = group.closeTween?.Clone() ?? new DotweenAnimationSettings()
+                    });
+                }
+            }
+
+            mirrored.panelsToDisable = new List<GameObject>();
+            if (source.panelsToDisable != null)
+            {
+                foreach (GameObject panelToDisable in source.panelsToDisable)
+                {
+                    if (panelToDisable != targetPanel)
+                    {
+                        mirrored.panelsToDisable.Add(panelToDisable);
+                    }
+                }
+            }
+
+            AttachActivationWatcher(targetPanel);
+        }
+
+        /// <summary>
+        /// Finds the component at the same hierarchy position (sibling indices) under another instance of the same prefab.
+        /// Components outside the source hierarchy are returned unchanged.
+        /// </summary>
+        private static T RemapComponent<T>(T component, Transform sourceRoot, Transform targetRoot)
+            where T : Component
+        {
+            if (component == null)
+            {
+                return null;
+            }
+
+            var siblingPath = new List<int>();
+            Transform current = component.transform;
+            while (current != null && current != sourceRoot)
+            {
+                siblingPath.Add(current.GetSiblingIndex());
+                current = current.parent;
+            }
+
+            if (current == null)
+            {
+                return component;
+            }
+
+            Transform mapped = targetRoot;
+            for (int i = siblingPath.Count - 1; i >= 0; i--)
+            {
+                int index = siblingPath[i];
+                if (index >= mapped.childCount)
+                {
+                    return null;
+                }
+
+                mapped = mapped.GetChild(index);
+            }
+
+            return mapped.GetComponent<T>();
+        }
+
+        private static List<RectTransform> RemapComponents(
+            List<RectTransform> components,
+            Transform sourceRoot,
+            Transform targetRoot)
+        {
+            var remapped = new List<RectTransform>();
+            if (components == null)
+            {
+                return remapped;
+            }
+
+            foreach (RectTransform component in components)
+            {
+                remapped.Add(RemapComponent(component, sourceRoot, targetRoot));
+            }
+
+            return remapped;
+        }
+
+        private static void AttachActivationWatcher(GameObject panel)
+        {
+            if (!panel.TryGetComponent(out PanelActivationWatcher watcher))
+            {
+                watcher = panel.AddComponent<PanelActivationWatcher>();
+            }
+
+            watcher.Arm();
+        }
+
+        private static bool _isOpeningThroughController;
+
+        /// <summary>
+        /// Plays the open animation for a registered panel activated directly with SetActive(true).
+        /// </summary>
+        internal static void NotifyPanelEnabledExternally(GameObject panel)
+        {
+            if (_isOpeningThroughController || panel == null)
+            {
+                return;
+            }
+
+            TryOpenPanel(panel);
+        }
+
+        /// <summary>
+        /// Resets tracking for a registered panel deactivated directly with SetActive(false).
+        /// </summary>
+        internal static void NotifyPanelDisabledExternally(GameObject panel)
+        {
+            if (panel == null)
+            {
+                return;
+            }
+
+            foreach (ActivateObjectByInput instance in Instances)
+            {
+                PanelBinding binding = instance != null ? instance.FindBinding(panel) : null;
+                if (binding != null)
+                {
+                    if (!binding.IsClosing)
+                    {
+                        binding.MarkClosedThroughController();
+                    }
+
+                    return;
+                }
             }
         }
 
@@ -835,12 +1190,6 @@ namespace Erumperem.Input
         {
             if (binding == null || binding.panelObject == null)
             {
-                return;
-            }
-
-            if (binding.panelObject.name == "NewInventoryPanel")
-            {
-                ConfigureRootAnimation(binding, DotweenAnimationStyle.Scale);
                 return;
             }
 
@@ -944,7 +1293,19 @@ namespace Erumperem.Input
 
         protected virtual void Awake()
         {
+            InitializeBindings();
+        }
+
+        // Scene objects run Awake while their scene is still loading (scene.isLoaded == false),
+        // so automatic panel discovery has to wait until Start.
+        protected virtual void Start()
+        {
             ConfigureAutomaticallyAnimatedPanels();
+            InitializeBindings();
+        }
+
+        private void InitializeBindings()
+        {
             foreach (var binding in _panelBindings)
             {
                 if (binding == null)
@@ -1205,7 +1566,16 @@ namespace Erumperem.Input
 
             binding.CacheAnimationDefaults();
             binding.StartNewAnimation();
-            binding.panelObject.SetActive(true);
+            _isOpeningThroughController = true;
+            try
+            {
+                binding.panelObject.SetActive(true);
+            }
+            finally
+            {
+                _isOpeningThroughController = false;
+            }
+
             binding.MarkOpenedThroughController();
             ForceLayoutRebuild(binding.panelObject);
 
@@ -1491,7 +1861,7 @@ namespace Erumperem.Input
                 int childIndex = 0;
                 for (int i = 0; i < groupTarget.childCount; i++)
                 {
-                    if (groupTarget.GetChild(i) is not RectTransform child)
+                    if (!IsStaggeredChild(group, groupTarget.GetChild(i), out RectTransform child))
                     {
                         continue;
                     }
@@ -1831,13 +2201,27 @@ namespace Erumperem.Input
             int count = 0;
             for (int i = 0; i < target.childCount; i++)
             {
-                if (target.GetChild(i) is RectTransform)
+                if (IsStaggeredChild(group, target.GetChild(i), out _))
                 {
                     count++;
                 }
             }
 
             return count > 0 ? count : 1;
+        }
+
+        private static bool IsStaggeredChild(
+            DotweenAnimationGroup group,
+            Transform child,
+            out RectTransform rectChild)
+        {
+            rectChild = child as RectTransform;
+            if (rectChild == null)
+            {
+                return false;
+            }
+
+            return group.excludedChildren == null || !group.excludedChildren.Contains(rectChild);
         }
 
         private static bool IncludesSlide(DotweenAnimationStyle style)

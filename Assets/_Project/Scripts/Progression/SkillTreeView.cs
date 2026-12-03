@@ -133,7 +133,30 @@ namespace Erumperem.Progression
         [Header("Tints (applied to each button image)")]
         [SerializeField] private Color _lockedTint = new(0.55f, 0.55f, 0.6f, 1f);
         [SerializeField] private Color _availableTint = Color.white;
+        [Tooltip("Cor de skill comprada quando o nó não pertence a tree1/2/3 (ex.: inatas).")]
         [SerializeField] private Color _unlockedTint = new(0.4f, 0.85f, 0.45f, 1f);
+
+        [Header("Hover")]
+        [Tooltip("Cor misturada ao tint do nó enquanto o mouse está em cima.")]
+        [SerializeField] private Color _nodeHoverColor = new(1f, 0.9f, 0.35f, 1f);
+        [Tooltip("Quanto da cor de hover é aplicada (0 = nada, 1 = cor pura).")]
+        [Range(0f, 1f)]
+        [SerializeField] private float _nodeHoverBlend = 0.3f;
+
+        internal Color GetNodeHoverTint(Color baseTint)
+        {
+            Color hoverTint = Color.Lerp(baseTint, _nodeHoverColor, _nodeHoverBlend);
+            hoverTint.a = baseTint.a;
+            return hoverTint;
+        }
+
+        [Header("Purchased tint per tree (global — all characters)")]
+        [Tooltip("Skill comprada na árvore da esquerda (nodeId contém _tree1_).")]
+        [SerializeField] private Color _unlockedTintTree1 = new(0.4f, 0.85f, 0.45f, 1f);
+        [Tooltip("Skill comprada na árvore do meio (nodeId contém _tree2_).")]
+        [SerializeField] private Color _unlockedTintTree2 = new(0.4f, 0.85f, 0.45f, 1f);
+        [Tooltip("Skill comprada na árvore da direita (nodeId contém _tree3_).")]
+        [SerializeField] private Color _unlockedTintTree3 = new(0.4f, 0.85f, 0.45f, 1f);
 
         [Header("UI (optional)")]
         [SerializeField] private TMP_Text _pointsLabel;
@@ -585,13 +608,23 @@ namespace Erumperem.Progression
                 }
 
                 var state = ComputeVisualState(asset, service, unlocked, sharedSkillLevel, characterPointsSpent);
-                presenter.ApplyVisualState(state, GetTintFor(state));
+                presenter.ApplyVisualState(state, GetTintFor(state, asset));
             }
         }
 
-        private Color GetTintFor(SkillTreeNodeVisualState state) => state switch
+        private Color GetUnlockedTintFor(SkillTreeNodeAsset asset)
         {
-            SkillTreeNodeVisualState.Unlocked => _unlockedTint,
+            var id = asset != null ? asset.NodeId : null;
+            if (string.IsNullOrEmpty(id)) return _unlockedTint;
+            if (id.Contains("_tree1_")) return _unlockedTintTree1;
+            if (id.Contains("_tree2_")) return _unlockedTintTree2;
+            if (id.Contains("_tree3_")) return _unlockedTintTree3;
+            return _unlockedTint;
+        }
+
+        private Color GetTintFor(SkillTreeNodeVisualState state, SkillTreeNodeAsset asset) => state switch
+        {
+            SkillTreeNodeVisualState.Unlocked => GetUnlockedTintFor(asset),
             SkillTreeNodeVisualState.AvailableToUnlock => _availableTint,
             _ => _lockedTint,
         };

@@ -35,7 +35,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 175.10474, y: -81}
+  m_AnchoredPosition: {x: 175.10498, y: -81}
   m_SizeDelta: {x: -350.2095, y: -211}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &6073714648785732320
@@ -102,7 +102,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: -45.35901}
+  m_AnchoredPosition: {x: 0, y: -45.35913}
   m_SizeDelta: {x: 0, y: 198.72}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &2450264367972057571
@@ -141,13 +141,15 @@ GameObject:
   - component: {fileID: 1487608322108064673}
   - component: {fileID: 2079497140162875762}
   - component: {fileID: 5595231711926037943}
+  - component: {fileID: 883602042840331230}
+  - component: {fileID: 1635231556367224359}
   m_Layer: 5
   m_Name: SafePanel
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &3750208365315451277
 RectTransform:
   m_ObjectHideFlags: 0
@@ -255,6 +257,246 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SafePanelController
   safePanel: {fileID: 2051914070261520212}
+--- !u!114 &883602042840331230
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2051914070261520212}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f784322653d4b7e1401a8266458de4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Input.PanelAnimationConfig
+  closeOtherPanelsOnOpen: 1
+  panelsToDisable: []
+  tweenTarget: {fileID: 3750208365315451277}
+  canvasGroup: {fileID: 1635231556367224359}
+  useScaledTime: 0
+  openTween:
+    style: 8
+    duration: 0.25
+    delay: 0
+    ease: 9
+    slideDirection: 1
+    slideDistance: 500
+    scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+    rotationDegrees: 15
+    rotationDirection: 0
+    animateAlpha: 0
+    hiddenAlpha: 0
+  closeTween:
+    style: 8
+    duration: 0.25
+    delay: 0
+    ease: 9
+    slideDirection: 1
+    slideDistance: 500
+    scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+    rotationDegrees: 15
+    rotationDirection: 0
+    animateAlpha: 0
+    hiddenAlpha: 0
+  animationGroups:
+  - name: Painel
+    enabled: 1
+    target: {fileID: 3750208365315451277}
+    staggerChildren: 0
+    staggerDelay: 0
+    excludedChildren: []
+    mirrorCloseFromOpen: 0
+    openTween:
+      style: 8
+      duration: 0.5
+      delay: 0
+      ease: 9
+      slideDirection: 1
+      slideDistance: 500
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 0
+      hiddenAlpha: 0
+    closeTween:
+      style: 8
+      duration: 0.15
+      delay: 0
+      ease: 9
+      slideDirection: 1
+      slideDistance: 500
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 0
+      hiddenAlpha: 0
+  - name: Title
+    enabled: 1
+    target: {fileID: 469136016903493171}
+    staggerChildren: 0
+    staggerDelay: 0
+    excludedChildren: []
+    mirrorCloseFromOpen: 0
+    openTween:
+      style: 1
+      duration: 2
+      delay: 0.1
+      ease: 9
+      slideDirection: 3
+      slideDistance: 300
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 1
+      hiddenAlpha: 1
+    closeTween:
+      style: 8
+      duration: 0.15
+      delay: 0
+      ease: 9
+      slideDirection: 1
+      slideDistance: 500
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 0
+      hiddenAlpha: 0
+  - name: "Bot\xE3oBack"
+    enabled: 1
+    target: {fileID: 2735111139873338760}
+    staggerChildren: 0
+    staggerDelay: 0
+    excludedChildren: []
+    mirrorCloseFromOpen: 0
+    openTween:
+      style: 1
+      duration: 2
+      delay: 0.1
+      ease: 9
+      slideDirection: 2
+      slideDistance: 100
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 1
+      hiddenAlpha: 1
+    closeTween:
+      style: 8
+      duration: 0.15
+      delay: 0
+      ease: 9
+      slideDirection: 1
+      slideDistance: 500
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 0
+      hiddenAlpha: 0
+  - name: Bau
+    enabled: 1
+    target: {fileID: 3846530135010713897}
+    staggerChildren: 1
+    staggerDelay: 0.01
+    excludedChildren: []
+    mirrorCloseFromOpen: 0
+    openTween:
+      style: 2
+      duration: 1
+      delay: 0.3
+      ease: 9
+      slideDirection: 2
+      slideDistance: 100
+      scaleMultiplier: {x: 0.2, y: 0.2, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 1
+      hiddenAlpha: 0
+    closeTween:
+      style: 8
+      duration: 0.15
+      delay: 0
+      ease: 9
+      slideDirection: 1
+      slideDistance: 500
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 0
+      hiddenAlpha: 0
+  - name: Inventario
+    enabled: 1
+    target: {fileID: 1587369711736216245}
+    staggerChildren: 1
+    staggerDelay: 0.01
+    excludedChildren: []
+    mirrorCloseFromOpen: 0
+    openTween:
+      style: 2
+      duration: 1
+      delay: 0.3
+      ease: 9
+      slideDirection: 2
+      slideDistance: 100
+      scaleMultiplier: {x: 0.2, y: 0.2, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 1
+      hiddenAlpha: 0
+    closeTween:
+      style: 8
+      duration: 0.15
+      delay: 0
+      ease: 9
+      slideDirection: 1
+      slideDistance: 500
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 0
+      hiddenAlpha: 0
+  - name: Barra
+    enabled: 1
+    target: {fileID: 3436875521495514173}
+    staggerChildren: 0
+    staggerDelay: 0.01
+    excludedChildren: []
+    mirrorCloseFromOpen: 0
+    openTween:
+      style: 2
+      duration: 1
+      delay: 0.3
+      ease: 9
+      slideDirection: 2
+      slideDistance: 100
+      scaleMultiplier: {x: 0.2, y: 1, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 1
+      hiddenAlpha: 0
+    closeTween:
+      style: 8
+      duration: 0.15
+      delay: 0
+      ease: 9
+      slideDirection: 1
+      slideDistance: 500
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 0
+      hiddenAlpha: 0
+--- !u!225 &1635231556367224359
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2051914070261520212}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1 &2663591751084872239
 GameObject:
   m_ObjectHideFlags: 0
@@ -512,7 +754,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::ChangePanelButtonController
   uiButtonModel:
     panelToOpen: {fileID: 0}
-    panelToHide: {fileID: 8843314404105456134}
+    panelToHide: {fileID: 2051914070261520212}
   uiButtonView:
     _defaultEnterEffects: []
     _defaultExitEffects: []
@@ -527,6 +769,7 @@ MonoBehaviour:
   isDisabled: 0
   panelTransition: {fileID: 0}
   useCloseTransition: 0
+  panelToOpenName: 
 --- !u!225 &5126767385827329491
 CanvasGroup:
   m_ObjectHideFlags: 0
@@ -707,9 +950,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 3643472702560953778}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 298.54526, y: -10}
   m_SizeDelta: {x: 572.3, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &8828555617583820962
@@ -1068,9 +1311,9 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 3643472702560953778}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0}
-  m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 1121.0453, y: -10}
   m_SizeDelta: {x: 872.7, y: 0}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &6355101177851318527
@@ -1656,11 +1899,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6365135376761557947, guid: b9e39ff3c7d465f4fb47389b489a9a17, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6365135376761557947, guid: b9e39ff3c7d465f4fb47389b489a9a17, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 6365135376761557947, guid: b9e39ff3c7d465f4fb47389b489a9a17, type: 3}
       propertyPath: m_SizeDelta.x
@@ -1672,19 +1915,19 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 6365135376761557947, guid: b9e39ff3c7d465f4fb47389b489a9a17, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 0
+      value: 277.87244
       objectReference: {fileID: 0}
     - target: {fileID: 6365135376761557947, guid: b9e39ff3c7d465f4fb47389b489a9a17, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0
+      value: -59.26135
       objectReference: {fileID: 0}
     - target: {fileID: 7379551341893347491, guid: b9e39ff3c7d465f4fb47389b489a9a17, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7379551341893347491, guid: b9e39ff3c7d465f4fb47389b489a9a17, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7379551341893347491, guid: b9e39ff3c7d465f4fb47389b489a9a17, type: 3}
       propertyPath: m_SizeDelta.x
@@ -1696,11 +1939,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7379551341893347491, guid: b9e39ff3c7d465f4fb47389b489a9a17, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 0
+      value: 277.87244
       objectReference: {fileID: 0}
     - target: {fileID: 7379551341893347491, guid: b9e39ff3c7d465f4fb47389b489a9a17, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0
+      value: -296.30673
       objectReference: {fileID: 0}
     - target: {fileID: 7668698865732888900, guid: b9e39ff3c7d465f4fb47389b489a9a17, type: 3}
       propertyPath: m_SizeDelta.x
@@ -1756,11 +1999,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9144891627440929036, guid: b9e39ff3c7d465f4fb47389b489a9a17, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 9144891627440929036, guid: b9e39ff3c7d465f4fb47389b489a9a17, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 9144891627440929036, guid: b9e39ff3c7d465f4fb47389b489a9a17, type: 3}
       propertyPath: m_SizeDelta.x
@@ -1772,11 +2015,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 9144891627440929036, guid: b9e39ff3c7d465f4fb47389b489a9a17, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 0
+      value: 277.87244
       objectReference: {fileID: 0}
     - target: {fileID: 9144891627440929036, guid: b9e39ff3c7d465f4fb47389b489a9a17, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0
+      value: -177.78404
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -1787,7 +2030,13 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8562600159117806854, guid: b9e39ff3c7d465f4fb47389b489a9a17, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5399375867559361206}
-    m_AddedComponents: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 8011826185428548115, guid: b9e39ff3c7d465f4fb47389b489a9a17, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 6875307989248612416}
+    - targetCorrespondingSourceObject: {fileID: 8011826185428548115, guid: b9e39ff3c7d465f4fb47389b489a9a17, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7938102625179616147}
   m_SourcePrefab: {fileID: 100100000, guid: b9e39ff3c7d465f4fb47389b489a9a17, type: 3}
 --- !u!224 &4347231959055218879 stripped
 RectTransform:
@@ -1804,6 +2053,122 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 8011826185428548115, guid: b9e39ff3c7d465f4fb47389b489a9a17, type: 3}
   m_PrefabInstance: {fileID: 1555565888846508053}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &6875307989248612416
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8843314404105456134}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f784322653d4b7e1401a8266458de4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Input.PanelAnimationConfig
+  closeOtherPanelsOnOpen: 1
+  panelsToDisable: []
+  tweenTarget: {fileID: 4347231959055218879}
+  canvasGroup: {fileID: 7938102625179616147}
+  useScaledTime: 0
+  openTween:
+    style: 8
+    duration: 0.25
+    delay: 0
+    ease: 9
+    slideDirection: 1
+    slideDistance: 500
+    scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+    rotationDegrees: 15
+    rotationDirection: 0
+    animateAlpha: 0
+    hiddenAlpha: 0
+  closeTween:
+    style: 8
+    duration: 0.25
+    delay: 0
+    ease: 9
+    slideDirection: 1
+    slideDistance: 500
+    scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+    rotationDegrees: 15
+    rotationDirection: 0
+    animateAlpha: 0
+    hiddenAlpha: 0
+  animationGroups:
+  - name: Painel
+    enabled: 1
+    target: {fileID: 4347231959055218879}
+    staggerChildren: 1
+    staggerDelay: 0
+    excludedChildren: []
+    mirrorCloseFromOpen: 1
+    openTween:
+      style: 8
+      duration: 0.25
+      delay: 0
+      ease: 9
+      slideDirection: 1
+      slideDistance: 500
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 0
+      hiddenAlpha: 0
+    closeTween:
+      style: 8
+      duration: 0.25
+      delay: 0
+      ease: 9
+      slideDirection: 1
+      slideDistance: 500
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 0
+      hiddenAlpha: 0
+  - name: "Bot\xF5es"
+    enabled: 1
+    target: {fileID: 7152294092901367059}
+    staggerChildren: 1
+    staggerDelay: 0
+    excludedChildren: []
+    mirrorCloseFromOpen: 1
+    openTween:
+      style: 1
+      duration: 0.25
+      delay: 0
+      ease: 9
+      slideDirection: 2
+      slideDistance: 50
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 0
+      hiddenAlpha: 0
+    closeTween:
+      style: 8
+      duration: 0.25
+      delay: 0
+      ease: 9
+      slideDirection: 1
+      slideDistance: 500
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 0
+      hiddenAlpha: 0
+--- !u!225 &7938102625179616147
+CanvasGroup:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8843314404105456134}
+  m_Enabled: 1
+  m_Alpha: 1
+  m_Interactable: 1
+  m_BlocksRaycasts: 1
+  m_IgnoreParentGroups: 0
 --- !u!1001 &2333712247363905533
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1878,7 +2243,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7677913139675635019, guid: 4b6f3d0ace1867b4eae2a3c5f5a59c9d, type: 3}
       propertyPath: m_AnchorMax.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7677913139675635019, guid: 4b6f3d0ace1867b4eae2a3c5f5a59c9d, type: 3}
       propertyPath: m_AnchorMin.x
@@ -1886,7 +2251,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7677913139675635019, guid: 4b6f3d0ace1867b4eae2a3c5f5a59c9d, type: 3}
       propertyPath: m_AnchorMin.y
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 7677913139675635019, guid: 4b6f3d0ace1867b4eae2a3c5f5a59c9d, type: 3}
       propertyPath: m_SizeDelta.x
@@ -1938,11 +2303,11 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7677913139675635019, guid: 4b6f3d0ace1867b4eae2a3c5f5a59c9d, type: 3}
       propertyPath: m_AnchoredPosition.x
-      value: 0
+      value: 277.87244
       objectReference: {fileID: 0}
     - target: {fileID: 7677913139675635019, guid: 4b6f3d0ace1867b4eae2a3c5f5a59c9d, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0
+      value: -414.82944
       objectReference: {fileID: 0}
     - target: {fileID: 7677913139675635019, guid: 4b6f3d0ace1867b4eae2a3c5f5a59c9d, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x

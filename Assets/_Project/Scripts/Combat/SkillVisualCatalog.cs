@@ -73,6 +73,13 @@ namespace Erumperem.Combat
 
         public Color iconColor = Color.white;
 
+        [Header("VFX")]
+        [Tooltip("Se true, os VFX padrão da entidade (CombatSkillVfxSpawner) NÃO tocam para esta skill.")]
+        public bool replaceDefaultVfx;
+
+        [Tooltip("VFX tocados quando esta skill é usada (somam aos padrão da entidade, a menos que replaceDefaultVfx).")]
+        public List<CombatSkillVfxEntry> vfx = new();
+
         public string SkillId => skillId ?? string.Empty;
     }
 }
