@@ -1,3 +1,4 @@
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -18,8 +19,10 @@ namespace Erumperem.Progression
     [RequireComponent(typeof(Button))]
     public sealed class SkillTreeNodePresenter : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
-        /// <summary>Hover clareia o botão (multiplicador > 1 sobre o tint); o ColorTint do Button não escurece.</summary>
-        private const float HoverBrightness = 1.25f;
+        /// <summary>Hover clareia levemente o tint e dá um punch simples de escala.</summary>
+        private const float HoverBrightness = 1.15f;
+        private const float HoverPunchScale = 0.08f;
+        private const float HoverPunchDuration = 0.2f;
 
         [SerializeField] private SkillTreeNodeAsset _nodeAsset;
 
@@ -33,6 +36,8 @@ namespace Erumperem.Progression
         private Image _resolvedTintTargetImage;
         private SkillTreeView _owner;
         private Color _appliedTint = Color.white;
+        private Vector3 _baseScale = Vector3.one;
+        private Tween _hoverPunch;
 
         public SkillTreeNodeAsset NodeAsset => _nodeAsset;
 
@@ -41,7 +46,27 @@ namespace Erumperem.Progression
             _button = GetComponent<Button>();
             // Sem transição de cor do Button: o hover passa a ser o tint clareado de ApplyHoverTint.
             _button.transition = Selectable.Transition.None;
+            _baseScale = transform.localScale;
             ResolveTintTargetIfMissing();
+        }
+
+        private void OnDisable()
+        {
+            _hoverPunch?.Kill();
+            _hoverPunch = null;
+            transform.localScale = _baseScale;
+            ApplyHoverTint(false);
+        }
+
+        private void PlayHoverPunch()
+        {
+            _hoverPunch?.Kill();
+            transform.localScale = _baseScale;
+            _hoverPunch = transform
+                .DOPunchScale(_baseScale * HoverPunchScale, HoverPunchDuration, 6, 0.5f)
+                .SetUpdate(true)
+                .SetLink(gameObject)
+                .OnKill(() => _hoverPunch = null);
         }
 
         private void ResolveTintTargetIfMissing()
@@ -97,8 +122,9 @@ namespace Erumperem.Progression
                 return;
             }
 
-            var brighten = hovered && _button != null && _button.interactable;
-            _resolvedTintTargetImage.color = brighten ? _appliedTint * HoverBrightness : _appliedTint;
+            var hoverTint = _appliedTint * HoverBrightness;
+            hoverTint.a = _appliedTint.a;
+            _resolvedTintTargetImage.color = hovered ? hoverTint : _appliedTint;
         }
 
         public void OnPointerExit(PointerEventData eventData) => ApplyHoverTint(false);
@@ -116,6 +142,7 @@ namespace Erumperem.Progression
         public void OnPointerEnter(PointerEventData eventData)
         {
             ApplyHoverTint(true);
+            PlayHoverPunch();
             if (_owner == null || _nodeAsset == null)
             {
                 return;
