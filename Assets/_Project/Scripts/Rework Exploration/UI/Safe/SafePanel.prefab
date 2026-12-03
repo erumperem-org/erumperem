@@ -143,6 +143,7 @@ GameObject:
   - component: {fileID: 5595231711926037943}
   - component: {fileID: 883602042840331230}
   - component: {fileID: 1635231556367224359}
+  - component: {fileID: 2996652076147233311}
   m_Layer: 5
   m_Name: SafePanel
   m_TagString: Untagged
@@ -660,6 +661,7 @@ GameObject:
   - component: {fileID: 4503447993521730852}
   - component: {fileID: 5496690619947411027}
   - component: {fileID: 5126767385827329491}
+  - component: {fileID: 7439103802474506915}
   m_Layer: 5
   m_Name: BtnBack
   m_TagString: Untagged
@@ -2331,3 +2333,32 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 7677913139675635019, guid: 4b6f3d0ace1867b4eae2a3c5f5a59c9d, type: 3}
   m_PrefabInstance: {fileID: 2333712247363905533}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7439103802474506915
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3139377665878047487}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe77452b858b7964a8d0913d3e8dc450, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIElementSound
+  hoverSound: Hover
+  clickSound: Press
+  dragTickInterval: 0.1
+--- !u!114 &2996652076147233311
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2051914070261520212}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0270a85c63657a247946dfe0f43ced52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Systems.Audio.UIMenuAudio
+  onOpenSound: MenuOpen
+  onCloseSound: MenuClose

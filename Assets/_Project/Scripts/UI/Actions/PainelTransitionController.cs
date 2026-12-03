@@ -62,6 +62,9 @@ public class PanelTransition : MonoBehaviour
     private bool isOpen;
     private int transitionVersion;
 
+    /// <summary>True desde o início da animação de fechar até ela terminar.</summary>
+    public bool IsClosing { get; private set; }
+
     private void Awake()
     {
         ResolveReferences();
@@ -92,6 +95,7 @@ public class PanelTransition : MonoBehaviour
             return;
 
         int version = ++transitionVersion;
+        IsClosing = false;
         isAnimating = true;
 
         try
@@ -147,6 +151,7 @@ public class PanelTransition : MonoBehaviour
             return;
 
         int version = ++transitionVersion;
+        IsClosing = true;
         KillTweens();
         paperCompletion?.TrySetCanceled();
         paperCompletion = null;
@@ -196,6 +201,7 @@ public class PanelTransition : MonoBehaviour
             {
                 isOpen = false;
                 isAnimating = false;
+                IsClosing = false;
             }
         }
     }

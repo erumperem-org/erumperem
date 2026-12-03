@@ -952,6 +952,7 @@ GameObject:
   - component: {fileID: 1512712818515342318}
   - component: {fileID: 7310442086558870043}
   - component: {fileID: 1051491115837051117}
+  - component: {fileID: 5765272263023904934}
   m_Layer: 5
   m_Name: MarketPanel
   m_TagString: Untagged
@@ -1482,6 +1483,7 @@ GameObject:
   - component: {fileID: 3739709633223731786}
   - component: {fileID: 8600002022126652077}
   - component: {fileID: 3936890156563448177}
+  - component: {fileID: 8336182023954924039}
   m_Layer: 5
   m_Name: Level Up
   m_TagString: Untagged
@@ -1859,6 +1861,7 @@ GameObject:
   - component: {fileID: 8504780997281172637}
   - component: {fileID: 7123845678901234004}
   - component: {fileID: 3501440626395076712}
+  - component: {fileID: 2598570471903351299}
   m_Layer: 5
   m_Name: Leave
   m_TagString: Untagged
@@ -4406,3 +4409,47 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 6726231428340911311, guid: d17d3cc974ecd04488aae91a30e58c2f, type: 3}
   m_PrefabInstance: {fileID: 8890939283470297813}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &8336182023954924039
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5861752474039759070}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe77452b858b7964a8d0913d3e8dc450, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIElementSound
+  hoverSound: Hover
+  clickSound: Press
+  dragTickInterval: 0.1
+--- !u!114 &2598570471903351299
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6446917860779461543}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe77452b858b7964a8d0913d3e8dc450, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIElementSound
+  hoverSound: Hover
+  clickSound: Press
+  dragTickInterval: 0.1
+--- !u!114 &5765272263023904934
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4522728222986049687}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0270a85c63657a247946dfe0f43ced52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Systems.Audio.UIMenuAudio
+  onOpenSound: MenuOpen
+  onCloseSound: MenuClose

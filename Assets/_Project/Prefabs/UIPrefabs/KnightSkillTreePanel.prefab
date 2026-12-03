@@ -221,6 +221,7 @@ GameObject:
   - component: {fileID: 5945460165694233710}
   - component: {fileID: 2893876122346038592}
   - component: {fileID: 9118567021358798903}
+  - component: {fileID: 3788707223160377466}
   m_Layer: 5
   m_Name: ArrowLeft
   m_TagString: Untagged
@@ -342,6 +343,7 @@ GameObject:
   - component: {fileID: 5291700623283427250}
   - component: {fileID: 4223572945744519305}
   - component: {fileID: 5546667773201587929}
+  - component: {fileID: 8319770696229844117}
   m_Layer: 5
   m_Name: Back
   m_TagString: Untagged
@@ -637,6 +639,7 @@ GameObject:
   - component: {fileID: 47057747219896254}
   - component: {fileID: 8754729766890497451}
   - component: {fileID: 2117579033195726812}
+  - component: {fileID: 6558149140879667928}
   m_Layer: 5
   m_Name: ArrowRight
   m_TagString: Untagged
@@ -895,6 +898,7 @@ GameObject:
   - component: {fileID: 4338389631429042688}
   - component: {fileID: 2938096628693914603}
   - component: {fileID: 4161482415862840303}
+  - component: {fileID: 2653326341854093450}
   m_Layer: 5
   m_Name: KnightSkillTreePanel
   m_TagString: Untagged
@@ -2165,6 +2169,7 @@ GameObject:
   - component: {fileID: 5509261830289972601}
   - component: {fileID: 8806567749953981881}
   - component: {fileID: 8130842044233670708}
+  - component: {fileID: 7887811626622628743}
   m_Layer: 5
   m_Name: ResetSkills
   m_TagString: Untagged
@@ -5891,3 +5896,77 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!114 &3788707223160377466
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 581796196806514747}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe77452b858b7964a8d0913d3e8dc450, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIElementSound
+  hoverSound: Hover
+  clickSound: Press
+  dragTickInterval: 0.1
+--- !u!114 &8319770696229844117
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1543267912066966377}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe77452b858b7964a8d0913d3e8dc450, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIElementSound
+  hoverSound: Hover
+  clickSound: Press
+  dragTickInterval: 0.1
+--- !u!114 &6558149140879667928
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2922586840910003403}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe77452b858b7964a8d0913d3e8dc450, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIElementSound
+  hoverSound: Hover
+  clickSound: Press
+  dragTickInterval: 0.1
+--- !u!114 &7887811626622628743
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8203956992329347127}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe77452b858b7964a8d0913d3e8dc450, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIElementSound
+  hoverSound: Hover
+  clickSound: Press
+  dragTickInterval: 0.1
+--- !u!114 &2653326341854093450
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3517991782445530896}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0270a85c63657a247946dfe0f43ced52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Systems.Audio.UIMenuAudio
+  onOpenSound: OpenSkillTree
+  onCloseSound: CloseSkillTree

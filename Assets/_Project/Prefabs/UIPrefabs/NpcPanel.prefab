@@ -13,6 +13,7 @@ GameObject:
   - component: {fileID: 5955144693017315429}
   - component: {fileID: 8678879519275171058}
   - component: {fileID: 4471182390022331001}
+  - component: {fileID: 3010829294668072600}
   m_Layer: 5
   m_Name: NpcPanel
   m_TagString: Untagged
@@ -1345,6 +1346,7 @@ GameObject:
   - component: {fileID: 133480948302754198}
   - component: {fileID: 7123845678901234002}
   - component: {fileID: 2634639606999306071}
+  - component: {fileID: 3333864848674964793}
   m_Layer: 5
   m_Name: OptionButton (1)
   m_TagString: Untagged
@@ -1735,3 +1737,32 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 1219580667999224497, guid: 72a649e8993dadf4882e7cc2792767cc, type: 3}
   m_PrefabInstance: {fileID: 8208696148964369901}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &3333864848674964793
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8722837444046679707}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe77452b858b7964a8d0913d3e8dc450, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIElementSound
+  hoverSound: Hover
+  clickSound: Press
+  dragTickInterval: 0.1
+--- !u!114 &3010829294668072600
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 896157897785254426}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0270a85c63657a247946dfe0f43ced52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Systems.Audio.UIMenuAudio
+  onOpenSound: MenuOpen
+  onCloseSound: MenuClose
