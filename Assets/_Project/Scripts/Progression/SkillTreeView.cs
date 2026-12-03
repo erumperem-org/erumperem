@@ -136,6 +136,20 @@ namespace Erumperem.Progression
         [Tooltip("Cor de skill comprada quando o nó não pertence a tree1/2/3 (ex.: inatas).")]
         [SerializeField] private Color _unlockedTint = new(0.4f, 0.85f, 0.45f, 1f);
 
+        [Header("Hover")]
+        [Tooltip("Cor misturada ao tint do nó enquanto o mouse está em cima.")]
+        [SerializeField] private Color _nodeHoverColor = new(1f, 0.9f, 0.35f, 1f);
+        [Tooltip("Quanto da cor de hover é aplicada (0 = nada, 1 = cor pura).")]
+        [Range(0f, 1f)]
+        [SerializeField] private float _nodeHoverBlend = 0.3f;
+
+        internal Color GetNodeHoverTint(Color baseTint)
+        {
+            Color hoverTint = Color.Lerp(baseTint, _nodeHoverColor, _nodeHoverBlend);
+            hoverTint.a = baseTint.a;
+            return hoverTint;
+        }
+
         [Header("Purchased tint per tree (global — all characters)")]
         [Tooltip("Skill comprada na árvore da esquerda (nodeId contém _tree1_).")]
         [SerializeField] private Color _unlockedTintTree1 = new(0.4f, 0.85f, 0.45f, 1f);
