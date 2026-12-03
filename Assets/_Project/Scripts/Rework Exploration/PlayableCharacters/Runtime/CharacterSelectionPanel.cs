@@ -1,4 +1,5 @@
 using Erumperem.Characters;
+using Erumperem.Input;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,7 +20,10 @@ public class CharacterSelectionPanel : MonoBehaviour
     public void Open(PlayableCharacters character)
     {
         selectedCharacter = character;
-        gameObject.SetActive(true);
+        if (!ActivateObjectByInput.TryOpenPanel(gameObject))
+        {
+            gameObject.SetActive(true);
+        }
     }
 
     void OnEnable()
@@ -54,6 +58,14 @@ public class CharacterSelectionPanel : MonoBehaviour
         promoteToCompanionButton.onClick.AddListener(HandlePromoteToCompanion);
     }
 
+    private void ClosePanel()
+    {
+        if (!ActivateObjectByInput.TryClosePanel(gameObject))
+        {
+            gameObject.SetActive(false);
+        }
+    }
+
     private void HandlePromoteToInGame()
     {
         if (selectedCharacter.CurrentState == CharacterState.Companion)
@@ -65,12 +77,12 @@ public class CharacterSelectionPanel : MonoBehaviour
             controller.ExecuteOperation(new PromoteToInGameOperation(selectedCharacter.CharacterId));
         }
 
-        gameObject.SetActive(false);
+        ClosePanel();
     }
 
     private void HandlePromoteToCompanion()
     {
         controller.ExecuteOperation(new PromoteToCompanionOperation(selectedCharacter.CharacterId));
-        gameObject.SetActive(false);
+        ClosePanel();
     }
 }

@@ -657,6 +657,7 @@ namespace Erumperem.Input
             "NewInventoryPanel",
             "ItemUsePanel",
             "CharactersPanel",
+            "CharacterSelectionPanel",
             "SkillTreeNonInteractPanel",
             "SkillTreeNonInteractPanel Variant"
         };
@@ -812,9 +813,64 @@ namespace Erumperem.Input
                 addedCount++;
             }
 
+            foreach (GameObject panel in discoveredPanels)
+            {
+                AttachActivationWatcher(panel);
+            }
+
             if (addedCount > 0)
             {
                 Debug.Log($"{nameof(ActivateObjectByInput)} registered {addedCount} additional animated panel(s) in scene '{scene.name}'.", this);
+            }
+        }
+
+        private static void AttachActivationWatcher(GameObject panel)
+        {
+            if (!panel.TryGetComponent(out PanelActivationWatcher watcher))
+            {
+                watcher = panel.AddComponent<PanelActivationWatcher>();
+            }
+
+            watcher.Arm();
+        }
+
+        private static bool _isOpeningThroughController;
+
+        /// <summary>
+        /// Plays the open animation for a registered panel activated directly with SetActive(true).
+        /// </summary>
+        internal static void NotifyPanelEnabledExternally(GameObject panel)
+        {
+            if (_isOpeningThroughController || panel == null)
+            {
+                return;
+            }
+
+            TryOpenPanel(panel);
+        }
+
+        /// <summary>
+        /// Resets tracking for a registered panel deactivated directly with SetActive(false).
+        /// </summary>
+        internal static void NotifyPanelDisabledExternally(GameObject panel)
+        {
+            if (panel == null)
+            {
+                return;
+            }
+
+            foreach (ActivateObjectByInput instance in Instances)
+            {
+                PanelBinding binding = instance != null ? instance.FindBinding(panel) : null;
+                if (binding != null)
+                {
+                    if (!binding.IsClosing)
+                    {
+                        binding.MarkClosedThroughController();
+                    }
+
+                    return;
+                }
             }
         }
 
@@ -1205,7 +1261,16 @@ namespace Erumperem.Input
 
             binding.CacheAnimationDefaults();
             binding.StartNewAnimation();
-            binding.panelObject.SetActive(true);
+            _isOpeningThroughController = true;
+            try
+            {
+                binding.panelObject.SetActive(true);
+            }
+            finally
+            {
+                _isOpeningThroughController = false;
+            }
+
             binding.MarkOpenedThroughController();
             ForceLayoutRebuild(binding.panelObject);
 

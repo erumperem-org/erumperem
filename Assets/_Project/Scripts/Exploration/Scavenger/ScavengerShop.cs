@@ -1,3 +1,4 @@
+using Erumperem.Input;
 using UnityEngine;
 
 [RequireComponent(typeof(InteractionOutline))]
@@ -68,8 +69,20 @@ public sealed class ScavengerShop : Interactable
     {
         _isShopOpen = isOpen;
 
-        shopPanelRoot.SetActive(isOpen);
+        SetPanelActive(isOpen);
         SetOtherObjectsActive(false);
+    }
+
+    private void SetPanelActive(bool isActive)
+    {
+        bool handled = isActive
+            ? ActivateObjectByInput.TryOpenPanel(shopPanelRoot)
+            : ActivateObjectByInput.TryClosePanel(shopPanelRoot);
+
+        if (!handled)
+        {
+            shopPanelRoot.SetActive(isActive);
+        }
     }
 
     private void SetOtherObjectsActive(bool isActive)
@@ -95,7 +108,7 @@ public sealed class ScavengerShop : Interactable
         if (other.CompareTag("Player"))
         {
             SetOtherObjectsActive(false);
-            shopPanelRoot.SetActive(false);
+            SetPanelActive(false);
             HUD.SetActive(true);
         }
     }
