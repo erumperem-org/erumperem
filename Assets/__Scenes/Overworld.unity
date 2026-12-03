@@ -21651,6 +21651,37 @@ MonoBehaviour:
         rotationDirection: 0
         animateAlpha: 1
         hiddenAlpha: 0
+    - name: Slots (escala em sequencia)
+      enabled: 1
+      target: {fileID: 925277866}
+      staggerChildren: 1
+      staggerDelay: 0.03
+      excludedChildren: []
+      mirrorCloseFromOpen: 0
+      openTween:
+        style: 2
+        duration: 0.35
+        delay: 0
+        ease: 9
+        slideDirection: 1
+        slideDistance: 500
+        scaleMultiplier: {x: 0.1, y: 0.1, z: 1}
+        rotationDegrees: 15
+        rotationDirection: 0
+        animateAlpha: 0
+        hiddenAlpha: 0
+      closeTween:
+        style: 0
+        duration: 0.25
+        delay: 0
+        ease: 9
+        slideDirection: 1
+        slideDistance: 500
+        scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+        rotationDegrees: 15
+        rotationDirection: 0
+        animateAlpha: 0
+        hiddenAlpha: 0
     panelsToDisable:
     - {fileID: 957999874}
     - {fileID: 1981270672}
@@ -24665,26 +24696,6 @@ PrefabInstance:
     - target: {fileID: 5890402628216366359, guid: 708c0bbf7dd8f8642b751832b42dda63, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: -145
-      objectReference: {fileID: 0}
-    - target: {fileID: 7428519602790329801, guid: 708c0bbf7dd8f8642b751832b42dda63, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Mode
-      value: 6
-      objectReference: {fileID: 0}
-    - target: {fileID: 7428519602790329801, guid: 708c0bbf7dd8f8642b751832b42dda63, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Target
-      value: 
-      objectReference: {fileID: 1642331726}
-    - target: {fileID: 7428519602790329801, guid: 708c0bbf7dd8f8642b751832b42dda63, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_MethodName
-      value: SetActive
-      objectReference: {fileID: 0}
-    - target: {fileID: 7428519602790329801, guid: 708c0bbf7dd8f8642b751832b42dda63, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_TargetAssemblyTypeName
-      value: UnityEngine.GameObject, UnityEngine
-      objectReference: {fileID: 0}
-    - target: {fileID: 7428519602790329801, guid: 708c0bbf7dd8f8642b751832b42dda63, type: 3}
-      propertyPath: m_OnClick.m_PersistentCalls.m_Calls.Array.data[0].m_Arguments.m_ObjectArgumentAssemblyTypeName
-      value: UnityEngine.Object, UnityEngine
       objectReference: {fileID: 0}
     - target: {fileID: 8149414640676265935, guid: 708c0bbf7dd8f8642b751832b42dda63, type: 3}
       propertyPath: m_AnchorMax.y

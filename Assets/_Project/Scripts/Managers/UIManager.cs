@@ -49,6 +49,13 @@ public class UIManager : MonoBehaviour
             return;
         }
 
+        // CharacterSelectionPanel anima a própria saída pelo CharacterSelectionCanvas.
+        if (panel.TryGetComponent(out CharacterSelectionCanvas characterSelectionCanvas))
+        {
+            characterSelectionCanvas.Close();
+            return;
+        }
+
         // Prefer the panel controller so closing plays the same animation as input toggles.
         if (Erumperem.Input.ActivateObjectByInput.TryClosePanel(panel))
         {
