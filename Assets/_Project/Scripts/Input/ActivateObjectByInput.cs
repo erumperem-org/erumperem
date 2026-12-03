@@ -822,10 +822,170 @@ namespace Erumperem.Input
                 AttachActivationWatcher(panel);
             }
 
+            MirrorPanelAnimation(scene, SkillTreeSourcePanelName, SkillTreeMirroredPanelName);
+
             if (addedCount > 0)
             {
                 Debug.Log($"{nameof(ActivateObjectByInput)} registered {addedCount} additional animated panel(s) in scene '{scene.name}'.", this);
             }
+        }
+
+        // SkillTreePanel (opened by the Scavenger) is the same prefab as SkillTreeNonInteractPanel (opened with T),
+        // so it reuses the T panel's Inspector animation with targets remapped onto its own hierarchy.
+        private const string SkillTreeSourcePanelName = "SkillTreeNonInteractPanel";
+        private const string SkillTreeMirroredPanelName = "SkillTreePanel";
+
+        private void MirrorPanelAnimation(UnityEngine.SceneManagement.Scene scene, string sourceName, string targetName)
+        {
+            PanelBinding source = null;
+            foreach (PanelBinding binding in _panelBindings)
+            {
+                if (binding != null && binding.panelObject != null && binding.panelObject.name == sourceName)
+                {
+                    source = binding;
+                    break;
+                }
+            }
+
+            if (source == null)
+            {
+                return;
+            }
+
+            GameObject targetPanel = null;
+            foreach (GameObject sceneRoot in scene.GetRootGameObjects())
+            {
+                foreach (Transform candidate in sceneRoot.GetComponentsInChildren<Transform>(true))
+                {
+                    if (candidate.name == targetName)
+                    {
+                        targetPanel = candidate.gameObject;
+                        break;
+                    }
+                }
+
+                if (targetPanel != null)
+                {
+                    break;
+                }
+            }
+
+            if (targetPanel == null)
+            {
+                return;
+            }
+
+            Transform sourceRoot = source.panelObject.transform;
+            Transform targetRoot = targetPanel.transform;
+
+            PanelBinding mirrored = FindBinding(targetPanel);
+            if (mirrored == null)
+            {
+                mirrored = new PanelBinding
+                {
+                    activationKey = Key.None,
+                    listenForInput = false,
+                    panelObject = targetPanel
+                };
+                _panelBindings.Add(mirrored);
+            }
+
+            mirrored.closeOtherPanelsOnOpen = source.closeOtherPanelsOnOpen;
+            mirrored.animationMode = source.animationMode;
+            mirrored.animator = RemapComponent(source.animator, sourceRoot, targetRoot);
+            mirrored.additionalAnimators = new List<Animator>();
+            if (source.additionalAnimators != null)
+            {
+                foreach (Animator additionalAnimator in source.additionalAnimators)
+                {
+                    mirrored.additionalAnimators.Add(RemapComponent(additionalAnimator, sourceRoot, targetRoot));
+                }
+            }
+
+            mirrored.openTrigger = source.openTrigger;
+            mirrored.closeTrigger = source.closeTrigger;
+            mirrored.tweenTarget = RemapComponent(source.tweenTarget, sourceRoot, targetRoot);
+            mirrored.canvasGroup = RemapComponent(source.canvasGroup, sourceRoot, targetRoot);
+            mirrored.useScaledTime = source.useScaledTime;
+            mirrored.openTween = source.openTween?.Clone() ?? new DotweenAnimationSettings();
+            mirrored.closeTween = source.closeTween?.Clone() ?? new DotweenAnimationSettings();
+            mirrored.animationGroups = new List<DotweenAnimationGroup>();
+            if (source.animationGroups != null)
+            {
+                foreach (DotweenAnimationGroup group in source.animationGroups)
+                {
+                    if (group == null)
+                    {
+                        continue;
+                    }
+
+                    mirrored.animationGroups.Add(new DotweenAnimationGroup
+                    {
+                        name = group.name,
+                        enabled = group.enabled,
+                        target = RemapComponent(group.target, sourceRoot, targetRoot),
+                        staggerChildren = group.staggerChildren,
+                        staggerDelay = group.staggerDelay,
+                        mirrorCloseFromOpen = group.mirrorCloseFromOpen,
+                        openTween = group.openTween?.Clone() ?? new DotweenAnimationSettings(),
+                        closeTween = group.closeTween?.Clone() ?? new DotweenAnimationSettings()
+                    });
+                }
+            }
+
+            mirrored.panelsToDisable = new List<GameObject>();
+            if (source.panelsToDisable != null)
+            {
+                foreach (GameObject panelToDisable in source.panelsToDisable)
+                {
+                    if (panelToDisable != targetPanel)
+                    {
+                        mirrored.panelsToDisable.Add(panelToDisable);
+                    }
+                }
+            }
+
+            AttachActivationWatcher(targetPanel);
+        }
+
+        /// <summary>
+        /// Finds the component at the same hierarchy position (sibling indices) under another instance of the same prefab.
+        /// Components outside the source hierarchy are returned unchanged.
+        /// </summary>
+        private static T RemapComponent<T>(T component, Transform sourceRoot, Transform targetRoot)
+            where T : Component
+        {
+            if (component == null)
+            {
+                return null;
+            }
+
+            var siblingPath = new List<int>();
+            Transform current = component.transform;
+            while (current != null && current != sourceRoot)
+            {
+                siblingPath.Add(current.GetSiblingIndex());
+                current = current.parent;
+            }
+
+            if (current == null)
+            {
+                return component;
+            }
+
+            Transform mapped = targetRoot;
+            for (int i = siblingPath.Count - 1; i >= 0; i--)
+            {
+                int index = siblingPath[i];
+                if (index >= mapped.childCount)
+                {
+                    return null;
+                }
+
+                mapped = mapped.GetChild(index);
+            }
+
+            return mapped.GetComponent<T>();
         }
 
         private static void AttachActivationWatcher(GameObject panel)
@@ -895,12 +1055,6 @@ namespace Erumperem.Input
         {
             if (binding == null || binding.panelObject == null)
             {
-                return;
-            }
-
-            if (binding.panelObject.name == "NewInventoryPanel")
-            {
-                ConfigureRootAnimation(binding, DotweenAnimationStyle.Scale);
                 return;
             }
 
