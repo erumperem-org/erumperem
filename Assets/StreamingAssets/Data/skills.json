@@ -7,11 +7,11 @@
     "type": "Active",
     "targetKind": "OneEnemy",
     "baseDamage": {
-      "min": 6,
-      "max": 10
+      "min": 4,
+      "max": 7
     },
     "baseCritChance": 0.02,
-    "accuracy": 0.8,
+    "accuracy": 0.65,
     "effectsOnHit": []
   },
   {
@@ -50,11 +50,11 @@
     "type": "Active",
     "targetKind": "UpToThreeEnemies",
     "baseDamage": {
-      "min": 5,
-      "max": 8
+      "min": 3,
+      "max": 5
     },
     "baseCritChance": 0.03,
-    "accuracy": 0.7,
+    "accuracy": 0.6,
     "effectsOnHit": [
       {
         "type": "ApplyToken",
@@ -143,7 +143,7 @@
       "max": 0
     },
     "baseCritChance": 0,
-    "accuracy": 0.75,
+    "accuracy": 0.6,
     "effectsOnHit": [
       {
         "chance": 1,
@@ -163,11 +163,11 @@
     "type": "Active",
     "targetKind": "AllEnemies",
     "baseDamage": {
-      "min": 3,
-      "max": 5
+      "min": 2,
+      "max": 3
     },
     "baseCritChance": 0.03,
-    "accuracy": 0.9,
+    "accuracy": 0.75,
     "effectsOnHit": [
       {
         "type": "ApplyToken",
@@ -187,8 +187,8 @@
     "type": "Active",
     "targetKind": "OneEnemy",
     "baseDamage": {
-      "min": 25,
-      "max": 30
+      "min": 17,
+      "max": 20
     },
     "baseCritChance": 0.05,
     "accuracy": 2,
@@ -230,11 +230,11 @@
     "type": "Active",
     "targetKind": "OneEnemy",
     "baseDamage": {
-      "min": 2,
-      "max": 4
+      "min": 1,
+      "max": 3
     },
     "baseCritChance": 0.02,
-    "accuracy": 0.9,
+    "accuracy": 0.75,
     "bonusDamagePerOwnToken": "Defense",
     "bonusDamagePerOwnTokenStacks": 1,
     "effectsOnHit": [
@@ -279,8 +279,8 @@
     "type": "Active",
     "targetKind": "OneEnemy",
     "baseDamage": {
-      "min": 7,
-      "max": 9
+      "min": 5,
+      "max": 6
     },
     "baseCritChance": 0.02,
     "accuracy": 0.6,
@@ -302,11 +302,11 @@
     "element": "Fire",
     "targetKind": "OneEnemy",
     "baseDamage": {
-      "min": 8,
-      "max": 13
+      "min": 16,
+      "max": 26
     },
     "baseCritChance": 0.05,
-    "accuracy": 0.55,
+    "accuracy": 0.9,
     "effectsOnHit": []
   },
   {
@@ -317,11 +317,11 @@
     "element": "Fire",
     "targetKind": "UpToThreeEnemies",
     "baseDamage": {
-      "min": 4,
-      "max": 8
+      "min": 8,
+      "max": 16
     },
     "baseCritChance": 0.07,
-    "accuracy": 0.5,
+    "accuracy": 0.9,
     "chanceToNotEndTurn": 0.75,
     "effectsOnHit": []
   },
@@ -333,11 +333,11 @@
     "element": "Fire",
     "targetKind": "OneEnemy",
     "baseDamage": {
-      "min": 5,
-      "max": 10
+      "min": 10,
+      "max": 20
     },
     "baseCritChance": 0.06,
-    "accuracy": 0.4,
+    "accuracy": 0.8,
     "hitCount": 3,
     "effectsOnHit": []
   },
@@ -349,11 +349,11 @@
     "element": "Anomaly",
     "targetKind": "OneEnemy",
     "baseDamage": {
-      "min": 15,
-      "max": 25
+      "min": 30,
+      "max": 50
     },
     "baseCritChance": 0.05,
-    "accuracy": 0.8,
+    "accuracy": 0.9,
     "effectsOnHit": [
       {
         "type": "ApplyToken",
@@ -403,7 +403,7 @@
       "max": 0
     },
     "baseCritChance": 0,
-    "accuracy": 0,
+    "accuracy": 0.6,
     "followUpSkillIds": [
       "buck_innate_active2",
       "buck_innate_active3",
@@ -464,11 +464,11 @@
     "element": "Anomaly",
     "targetKind": "OneEnemy",
     "baseDamage": {
-      "min": 3,
-      "max": 8
+      "min": 6,
+      "max": 16
     },
     "baseCritChance": 0.03,
-    "accuracy": 0.75,
+    "accuracy": 0.9,
     "effectsOnHit": [
       {
         "type": "ApplyToken",
@@ -490,9 +490,9 @@
       "max": 0
     },
     "baseCritChance": 0,
-    "accuracy": 0,
+    "accuracy": 0.6,
     "computeFromDebuffTypesOnTarget": true,
-    "damagePerDistinctDebuffType": 10,
+    "damagePerDistinctDebuffType": 20,
     "critChancePerDistinctDebuffType": 0.04,
     "accuracyPerDistinctDebuffType": 0.3,
     "effectsOnHit": []
@@ -509,7 +509,7 @@
       "max": 0
     },
     "baseCritChance": 0,
-    "accuracy": 0.8,
+    "accuracy": 0.9,
     "effectsOnHit": [
       {
         "type": "ApplyToken",
@@ -527,11 +527,11 @@
     "element": "Fire",
     "targetKind": "OneEnemy",
     "baseDamage": {
-      "min": 4,
-      "max": 8
+      "min": 8,
+      "max": 16
     },
     "baseCritChance": 0.25,
-    "accuracy": 0.4,
+    "accuracy": 0.8,
     "hitCount": 3,
     "chanceToNotEndTurn": 0.9,
     "effectsOnHit": []
@@ -601,7 +601,7 @@
       "max": 0
     },
     "baseCritChance": 0,
-    "accuracy": 0.8,
+    "accuracy": 1,
     "effectsOnHit": [
       {
         "chance": 1,
@@ -645,7 +645,7 @@
       "max": 0
     },
     "baseCritChance": 0,
-    "accuracy": 0.8,
+    "accuracy": 1,
     "effectsOnHit": [
       {
         "type": "ApplyToken",
@@ -667,7 +667,7 @@
       "max": 0
     },
     "baseCritChance": 0,
-    "accuracy": 0.75,
+    "accuracy": 1,
     "effectsOnHit": [
       {
         "chance": 1,
@@ -695,7 +695,7 @@
       "max": 0
     },
     "baseCritChance": 0,
-    "accuracy": 0.6,
+    "accuracy": 1,
     "effectsOnHit": [
       {
         "chance": 1,
@@ -760,7 +760,7 @@
       "max": 0
     },
     "baseCritChance": 0,
-    "accuracy": 0.85,
+    "accuracy": 1,
     "effectsOnHit": [
       {
         "type": "ApplyToken",
@@ -788,7 +788,7 @@
       "max": 0
     },
     "baseCritChance": 0,
-    "accuracy": 0.75,
+    "accuracy": 1,
     "effectsOnHit": [
       {
         "type": "ApplyToken",
@@ -810,7 +810,7 @@
       "max": 0
     },
     "baseCritChance": 0,
-    "accuracy": 0.85,
+    "accuracy": 1,
     "effectsOnHit": [
       {
         "type": "ApplyToken",
@@ -1466,7 +1466,7 @@
       "max": 0
     },
     "baseCritChance": 0,
-    "accuracy": 1.1,
+    "accuracy": 1,
     "effectsOnHit": [
       {
         "type": "ApplyToken",
@@ -1511,7 +1511,7 @@
       "max": 8
     },
     "baseCritChance": 0,
-    "accuracy": 0.5,
+    "accuracy": 0.6,
     "chanceToNotEndTurn": 0.5,
     "effectsOnHit": []
   },
@@ -2316,7 +2316,7 @@
       "max": 10
     },
     "baseCritChance": 0,
-    "accuracy": 0.55,
+    "accuracy": 0.6,
     "effectsOnHit": [
       {
         "type": "ApplyToken",
@@ -2339,7 +2339,7 @@
       "max": 5
     },
     "baseCritChance": 0,
-    "accuracy": 0.55,
+    "accuracy": 0.6,
     "effectsOnHit": [
       {
         "type": "ApplyToken",
@@ -2449,7 +2449,7 @@
       "max": 25
     },
     "baseCritChance": 0,
-    "accuracy": 0.15,
+    "accuracy": 0.6,
     "effectsOnHit": [],
     "healDamageDealtFraction": 1,
     "use": {
@@ -2576,7 +2576,7 @@
       "max": 13
     },
     "baseCritChance": 0,
-    "accuracy": 0.5,
+    "accuracy": 0.6,
     "effectsOnHit": [
       {
         "type": "AdjustCorruption",
@@ -2599,7 +2599,7 @@
       "max": 6
     },
     "baseCritChance": 0,
-    "accuracy": 0.5,
+    "accuracy": 0.6,
     "effectsOnHit": [
       {
         "type": "AdjustCorruption",
@@ -2623,7 +2623,7 @@
       "max": 4
     },
     "baseCritChance": 0,
-    "accuracy": 0.5,
+    "accuracy": 0.6,
     "effectsOnHit": [
       {
         "type": "AdjustCorruption",
@@ -2648,7 +2648,7 @@
       "max": 0
     },
     "baseCritChance": 0,
-    "accuracy": 2,
+    "accuracy": 1,
     "effectsOnHit": [
       {
         "type": "ApplyBonusAction",
