@@ -38,21 +38,9 @@ namespace Erumperem.Combat
         public float destroyAfterSeconds = 5f;
     }
 
-    [Serializable]
-    public sealed class CombatSkillVfxBinding
-    {
-        [Tooltip("Deve coincidir com SkillDefinition.Id (ex.: buck_innate_active2).")]
-        public string skillId = "";
-
-        [Tooltip("Se true, os VFX padrão da entidade NÃO tocam para esta skill (só os desta lista).")]
-        public bool replaceDefaultVfx;
-
-        public List<CombatSkillVfxEntry> vfx = new();
-    }
-
     /// <summary>
     /// Spawna VFX quando a entidade usa uma skill: <see cref="defaultSkillVfx"/> em toda ação,
-    /// mais VFX específicos por skill em <see cref="skillVfxBindings"/> (somam ou substituem os padrão).
+    /// mais os VFX da skill definidos no <see cref="SkillVisualCatalog"/> (somam ou substituem os padrão).
     /// Colocar no prefab de batalha da entidade (mesma hierarquia do <see cref="CombatCapsuleTag"/>).
     /// </summary>
     [DisallowMultipleComponent]
@@ -60,11 +48,11 @@ namespace Erumperem.Combat
     {
         [SerializeField] private CombatSessionHub combatSessionHub;
 
+        [Tooltip("Opcional. Se vazio, usa o catálogo do CombatSkillButtonBarUIManager da cena.")]
+        [SerializeField] private SkillVisualCatalog skillVisualCatalog;
+
         [Tooltip("Tocam em toda skill usada por esta entidade.")]
         [SerializeField] private List<CombatSkillVfxEntry> defaultSkillVfx = new();
-
-        [Tooltip("VFX extras (ou substitutos) para skills específicas.")]
-        [SerializeField] private List<CombatSkillVfxBinding> skillVfxBindings = new();
 
         private CombatCapsuleTag _capsuleTag;
         private CombatAttackImpactRelay _impactRelay;
@@ -76,6 +64,15 @@ namespace Erumperem.Combat
             if (combatSessionHub == null)
             {
                 combatSessionHub = FindFirstObjectByType<CombatSessionHub>();
+            }
+
+            if (skillVisualCatalog == null)
+            {
+                var skillBar = FindFirstObjectByType<CombatSkillButtonBarUIManager>();
+                if (skillBar != null)
+                {
+                    skillVisualCatalog = skillBar.SkillVisualCatalog;
+                }
             }
 
             var animator = GetComponentInChildren<Animator>(true);
@@ -121,15 +118,16 @@ namespace Erumperem.Combat
             }
 
             _pendingImpactVfx.Clear();
-            var binding = FindBinding(skillId);
-            if (binding == null || !binding.replaceDefaultVfx)
+            SkillVisualDefinition skillVisual = null;
+            skillVisualCatalog?.TryGet(skillId, out skillVisual);
+            if (skillVisual == null || !skillVisual.replaceDefaultVfx)
             {
                 QueueOrSpawn(defaultSkillVfx, targetCombatantId);
             }
 
-            if (binding != null)
+            if (skillVisual != null)
             {
-                QueueOrSpawn(binding.vfx, targetCombatantId);
+                QueueOrSpawn(skillVisual.vfx, targetCombatantId);
             }
         }
 
@@ -166,24 +164,6 @@ namespace Erumperem.Combat
                     Spawn(entry, targetCombatantId);
                 }
             }
-        }
-
-        private CombatSkillVfxBinding FindBinding(string skillId)
-        {
-            if (string.IsNullOrWhiteSpace(skillId) || skillVfxBindings == null)
-            {
-                return null;
-            }
-
-            foreach (var binding in skillVfxBindings)
-            {
-                if (binding != null && string.Equals(binding.skillId?.Trim(), skillId, StringComparison.Ordinal))
-                {
-                    return binding;
-                }
-            }
-
-            return null;
         }
 
         private void Spawn(CombatSkillVfxEntry entry, string targetCombatantId)
