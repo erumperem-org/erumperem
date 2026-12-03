@@ -772,6 +772,8 @@ namespace Erumperem.Input
             return false;
         }
 
+        private bool _automaticPanelsConfigured;
+
         private void ConfigureAutomaticallyAnimatedPanels()
         {
             if (_panelBindings == null || _panelBindings.Count == 0)
@@ -781,11 +783,13 @@ namespace Erumperem.Input
 
             var scene = gameObject.scene;
             if (!scene.IsValid() || !scene.isLoaded
+                || _automaticPanelsConfigured
                 || (scene.name != "Overworld" && scene.name != "CombatScene"))
             {
                 return;
             }
 
+            _automaticPanelsConfigured = true;
             var discoveredPanels = new HashSet<GameObject>();
             foreach (GameObject sceneRoot in scene.GetRootGameObjects())
             {
@@ -1000,7 +1004,19 @@ namespace Erumperem.Input
 
         protected virtual void Awake()
         {
+            InitializeBindings();
+        }
+
+        // Scene objects run Awake while their scene is still loading (scene.isLoaded == false),
+        // so automatic panel discovery has to wait until Start.
+        protected virtual void Start()
+        {
             ConfigureAutomaticallyAnimatedPanels();
+            InitializeBindings();
+        }
+
+        private void InitializeBindings()
+        {
             foreach (var binding in _panelBindings)
             {
                 if (binding == null)
