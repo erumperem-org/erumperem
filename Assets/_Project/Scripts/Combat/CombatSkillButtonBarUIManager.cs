@@ -28,6 +28,8 @@ namespace Erumperem.Combat
         [SerializeField] private GameObject skillButtonCombatPrefab;
         [SerializeField] private SkillVisualCatalog skillVisualCatalog;
         [SerializeField] private float worldRaycastDistance = 200f;
+
+        public SkillVisualCatalog SkillVisualCatalog => skillVisualCatalog;
         [SerializeField] private CombatSkillBarSelectionController skillBarSelectionController;
         [SerializeField] private InfinitySkillScroll skillCarousel;
 
