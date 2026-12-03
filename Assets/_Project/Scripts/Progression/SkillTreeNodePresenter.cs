@@ -19,8 +19,9 @@ namespace Erumperem.Progression
     [RequireComponent(typeof(Button))]
     public sealed class SkillTreeNodePresenter : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
-        /// <summary>Hover clareia levemente o tint e dá um punch simples de escala.</summary>
-        private const float HoverBrightness = 1.15f;
+        /// <summary>Hover mistura a cor de hover da SkillTreeView ao tint e dá um punch simples de escala.</summary>
+        private static readonly Color FallbackHoverColor = new(1f, 0.9f, 0.35f, 1f);
+        private const float FallbackHoverBlend = 0.3f;
         private const float HoverPunchScale = 0.08f;
         private const float HoverPunchDuration = 0.2f;
 
@@ -38,13 +39,14 @@ namespace Erumperem.Progression
         private Color _appliedTint = Color.white;
         private Vector3 _baseScale = Vector3.one;
         private Tween _hoverPunch;
+        private bool _isHovered;
 
         public SkillTreeNodeAsset NodeAsset => _nodeAsset;
 
         private void Awake()
         {
             _button = GetComponent<Button>();
-            // Sem transição de cor do Button: o hover passa a ser o tint clareado de ApplyHoverTint.
+            // Sem transição de cor do Button: o hover passa a ser o tint de ApplyHoverTint.
             _button.transition = Selectable.Transition.None;
             _baseScale = transform.localScale;
             ResolveTintTargetIfMissing();
@@ -112,19 +114,31 @@ namespace Erumperem.Progression
             }
 
             _appliedTint = tintColor;
-            ApplyHoverTint(false);
+            // Refreshes (ex.: after unlocking) must not drop the hover while the mouse is still over the node.
+            ApplyHoverTint(_isHovered);
         }
 
         private void ApplyHoverTint(bool hovered)
         {
+            _isHovered = hovered;
             if (_resolvedTintTargetImage == null)
             {
                 return;
             }
 
-            var hoverTint = _appliedTint * HoverBrightness;
-            hoverTint.a = _appliedTint.a;
-            _resolvedTintTargetImage.color = hovered ? hoverTint : _appliedTint;
+            _resolvedTintTargetImage.color = hovered ? GetHoverTint() : _appliedTint;
+        }
+
+        private Color GetHoverTint()
+        {
+            if (_owner != null)
+            {
+                return _owner.GetNodeHoverTint(_appliedTint);
+            }
+
+            var fallback = Color.Lerp(_appliedTint, FallbackHoverColor, FallbackHoverBlend);
+            fallback.a = _appliedTint.a;
+            return fallback;
         }
 
         public void OnPointerExit(PointerEventData eventData) => ApplyHoverTint(false);
