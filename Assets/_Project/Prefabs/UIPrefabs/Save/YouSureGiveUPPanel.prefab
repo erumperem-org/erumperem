@@ -156,7 +156,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: MAYBE LATER...
+  m_text: NOT NOW
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c2ac164896ef5434b8ebd7e88fab17d9, type: 2}
   m_sharedMaterial: {fileID: 4354765918116594972, guid: c2ac164896ef5434b8ebd7e88fab17d9, type: 2}
@@ -1270,7 +1270,8 @@ GameObject:
   - component: {fileID: 5151479864388857662}
   - component: {fileID: 11744592298192102}
   - component: {fileID: 5871859004730789353}
-  - component: {fileID: 5260521372208309643}
+  - component: {fileID: 4727946409071027135}
+  - component: {fileID: 4970484306427159487}
   m_Layer: 5
   m_Name: Confirm
   m_TagString: Untagged
@@ -1349,7 +1350,19 @@ MonoBehaviour:
   m_TargetGraphic: {fileID: 11744592298192102}
   m_OnClick:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 4727946409071027135}
+        m_TargetAssemblyTypeName: GiveUpExplorationRework, Assembly-CSharp
+        m_MethodName: OnClick
+        m_Mode: 1
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
 --- !u!114 &11744592298192102
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1395,7 +1408,7 @@ MonoBehaviour:
   hoverSound: Hover
   clickSound: Press
   dragTickInterval: 0.1
---- !u!114 &5260521372208309643
+--- !u!114 &4727946409071027135
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -1404,9 +1417,26 @@ MonoBehaviour:
   m_GameObject: {fileID: 7066260724558583692}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 062aad8a9b82c72438843697f81b20cc, type: 3}
+  m_Script: {fileID: 11500000, guid: 0f3e5c21ce9996342995890c4057ea88, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::CloseApplicationButtonController
+  m_EditorClassIdentifier: Assembly-CSharp::GiveUpExplorationRework
+  CharacterController: {fileID: 0}
+  InventoryManager: {fileID: 0}
+--- !u!114 &4970484306427159487
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7066260724558583692}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fdd008c10a152e24ea23e2d24ad38dad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChangePanelButtonController
+  uiButtonModel:
+    panelToOpen: {fileID: 0}
+    panelToHide: {fileID: 933807947588277960}
   uiButtonView:
     _defaultEnterEffects: []
     _defaultExitEffects: []
@@ -1419,6 +1449,9 @@ MonoBehaviour:
     _disabledEnterEffects: []
     _disabledExitEffects: []
   isDisabled: 0
+  panelTransition: {fileID: 0}
+  useCloseTransition: 1
+  panelToOpenName: 
 --- !u!1 &8977957825384676081
 GameObject:
   m_ObjectHideFlags: 0
@@ -1484,7 +1517,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: ARE YOU SURE YOU WANNA GIVE UP?
+  m_text: ARE YOU SURE YOU WANT TO GIVE UP?
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c2ac164896ef5434b8ebd7e88fab17d9, type: 2}
   m_sharedMaterial: {fileID: 4354765918116594972, guid: c2ac164896ef5434b8ebd7e88fab17d9, type: 2}
