@@ -18,7 +18,8 @@ public sealed class PauseTimeController : MonoBehaviour
     private const float PanelScanIntervalSeconds = 0.5f;
     // Cenas sem painéis de pausa não devem varrer todos os Transforms para sempre.
     private const int MaxPanelScansPerScene = 10;
-    private static readonly string[] PausePanelNames = { "PausePanel", "SettingsPanel", "TutorialPanel" };
+    // Almanac should freeze gameplay when open (SaveCanvas root must NOT be listed or it freezes the whole game).
+    private static readonly string[] PausePanelNames = { "PausePanel", "SettingsPanel", "TutorialPanel", "AlmanacPanel" };
 
     private static PauseTimeController _instance;
 
@@ -91,7 +92,7 @@ public sealed class PauseTimeController : MonoBehaviour
 
     private void HandleSceneLoaded(Scene scene, LoadSceneMode mode)
     {
-        // A cena nova começa viva: os painéis antigos foram destruídos junto com a cena anterior.
+        // A cena nova comeca viva: os paineis antigos foram destruidos junto com a cena anterior.
         RestorePausePanelAnimators();
         Array.Clear(_pausePanels, 0, _pausePanels.Length);
         _nextPanelScanTime = 0f;
@@ -104,6 +105,23 @@ public sealed class PauseTimeController : MonoBehaviour
             AudioListener.pause = false;
             Time.timeScale = 1f;
         }
+    }
+
+    private static bool ShouldFreezeInCurrentScene()
+    {
+        var sceneName = SceneManager.GetActiveScene().name;
+        if (string.IsNullOrEmpty(sceneName))
+        {
+            return true;
+        }
+
+        // No gameplay to pause in menus; freezing here breaks UI animations (sliders/buttons).
+        if (sceneName.IndexOf("MainMenu", StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            return false;
+        }
+
+        return true;
     }
 
     private void BeginFreeze()
@@ -174,6 +192,11 @@ public sealed class PauseTimeController : MonoBehaviour
 
     private bool IsAnyPausePanelOpen()
     {
+        if (!ShouldFreezeInCurrentScene())
+        {
+            return false;
+        }
+
         if (_panelScansLeft > 0 && Time.unscaledTime >= _nextPanelScanTime && HasMissingPanelReference())
         {
             _panelScansLeft--;
@@ -189,9 +212,7 @@ public sealed class PauseTimeController : MonoBehaviour
                 continue;
             }
 
-            // Um painel em fechamento não mantém o jogo congelado: a animação de
-            // saída usa tempo não escalado, então o gameplay pode voltar (e o jogador
-            // já pode agir) sem esperar o fim da transição.
+            // A panel that is closing should not keep the game frozen: exit anim uses unscaled time.
             if (ActivateObjectByInput.IsPanelClosing(panel.gameObject))
             {
                 continue;
@@ -201,6 +222,43 @@ public sealed class PauseTimeController : MonoBehaviour
             {
                 return true;
             }
+        }
+
+        // Also freeze when the Almanac UI is open (may be toggled outside ActivateObjectByInput bindings).
+        if (IsNamedActivePanelOpen("AlmanacPanel"))
+        {
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool IsNamedActivePanelOpen(string panelName)
+    {
+        Transform[] transforms = FindObjectsByType<Transform>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        foreach (Transform candidate in transforms)
+        {
+            if (candidate == null || !candidate.gameObject.scene.IsValid())
+            {
+                continue;
+            }
+
+            if (!candidate.gameObject.activeSelf)
+            {
+                continue;
+            }
+
+            if (!candidate.gameObject.name.StartsWith(panelName, StringComparison.OrdinalIgnoreCase))
+            {
+                continue;
+            }
+
+            if (ActivateObjectByInput.IsPanelClosing(candidate.gameObject))
+            {
+                continue;
+            }
+
+            return true;
         }
 
         return false;

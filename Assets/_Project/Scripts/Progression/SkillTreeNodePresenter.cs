@@ -110,7 +110,9 @@ namespace Erumperem.Progression
                 // Overworld SkillTreeNonInteractPanel disables Buttons in the scene;
                 // re-enable the component so Available nodes can actually unlock.
                 _button.enabled = true;
-                _button.interactable = canUnlock;
+                // In view-only panels, nodes are display-only (no unlock clicks). Arrows remain separate.
+                var viewOnly = _owner != null && _owner.IsViewOnly;
+                _button.interactable = !viewOnly && canUnlock;
             }
 
             _appliedTint = tintColor;
