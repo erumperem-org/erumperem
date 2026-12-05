@@ -70,7 +70,7 @@ public class CharacterSelectionPanel : MonoBehaviour
     private static PlayableCharacters ResolveInteractedCharacter()
     {
         // Fonte mais confiável: o NPC cujo OnInteractionStarted acabou de disparar este Open.
-        var lastInteracted = InteractionSystem.PlayableNpcInteractable.LastInteracted;
+        var lastInteracted = InteractionSystem.Concrete.PlayableNpcInteractable.LastInteracted;
         if (lastInteracted != null && lastInteracted.TryGetComponent(out PlayableCharacters npcCharacter))
         {
             return npcCharacter;
