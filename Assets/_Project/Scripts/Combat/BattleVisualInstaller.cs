@@ -217,21 +217,65 @@ namespace Erumperem.Combat
                 return;
             }
 
-            var selectionCollider = visualRoot.GetComponentInChildren<Collider>(true);
-            if (selectionCollider != null)
+            const string holderName = "CombatSelectionCollider";
+            var existing = visualRoot.Find(holderName);
+            if (existing != null)
             {
-                selectionCollider.enabled = true;
+                UnityEngine.Object.Destroy(existing.gameObject);
+            }
+
+            var hasBounds = false;
+            var bounds = new Bounds();
+            foreach (var renderer in visualRoot.GetComponentsInChildren<Renderer>(false))
+            {
+                if (!(renderer is MeshRenderer) && !(renderer is SkinnedMeshRenderer))
+                {
+                    continue;
+                }
+
+                if (!hasBounds)
+                {
+                    bounds = renderer.bounds;
+                    hasBounds = true;
+                }
+                else
+                {
+                    bounds.Encapsulate(renderer.bounds);
+                }
+            }
+
+            if (!hasBounds)
+            {
+                var displayName = string.IsNullOrWhiteSpace(characterNameForLog)
+                    ? visualRoot.name
+                    : characterNameForLog;
+                Debug.LogWarning(
+                    $"BattleVisualInstaller: '{displayName}' não tem Renderer para gerar o collider de seleção.",
+                    visualRoot);
                 return;
             }
 
-            var displayName = string.IsNullOrWhiteSpace(characterNameForLog)
-                ? visualRoot.name
-                : characterNameForLog;
+            // Desativa colliders pré-existentes (ex.: cápsulas pequenas) para o raycast acertar a cápsula gerada.
+            foreach (var oldCollider in visualRoot.GetComponentsInChildren<Collider>(true))
+            {
+                oldCollider.enabled = false;
+            }
 
-            Debug.LogWarning(
-                $"BattleVisualInstaller: '{displayName}' não tem Collider no prefab de batalha. " +
-                "Arrasta o root do prefab (com CapsuleCollider) para battlePrefab no catálogo.",
-                visualRoot);
+            var holder = new GameObject(holderName);
+            holder.transform.SetParent(visualRoot, false);
+            holder.transform.position = bounds.center;
+            holder.transform.rotation = Quaternion.identity;
+            var s = visualRoot.lossyScale;
+            holder.transform.localScale = new Vector3(
+                Mathf.Approximately(s.x, 0f) ? 1f : 1f / s.x,
+                Mathf.Approximately(s.y, 0f) ? 1f : 1f / s.y,
+                Mathf.Approximately(s.z, 0f) ? 1f : 1f / s.z);
+
+            var capsule = holder.AddComponent<CapsuleCollider>();
+            capsule.direction = 1;
+            capsule.center = Vector3.zero;
+            capsule.height = bounds.size.y;
+            capsule.radius = Mathf.Min(Mathf.Max(bounds.extents.x, bounds.extents.z), bounds.extents.y);
         }
 
         private static void RemoveMeshAndColliderComponentsFromSlotRoot(Transform slotRoot)
