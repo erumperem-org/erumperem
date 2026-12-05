@@ -137,6 +137,23 @@ public sealed class PauseTimeController : MonoBehaviour
         AudioListener.pause = true;
     }
 
+    /// <summary>Descongela o jogo (reset de save/troca de cena forçada): limpa o estado de pausa e restaura timeScale e áudio.</summary>
+    public static void ForceResume()
+    {
+        if (_instance != null)
+        {
+            _instance._shouldFreeze = false;
+            _instance.BeginUnfreeze();
+            _instance._previousTimeScale = 1f;
+            Time.timeScale = 1f;
+        }
+        else
+        {
+            Time.timeScale = 1f;
+            AudioListener.pause = false;
+        }
+    }
+
     private void BeginUnfreeze()
     {
         // Gameplay volta assim que o último painel começa a fechar; a animação

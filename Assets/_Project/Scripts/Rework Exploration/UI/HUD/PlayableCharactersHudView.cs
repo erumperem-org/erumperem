@@ -35,6 +35,19 @@ public class PlayableCharactersHudView : MonoBehaviour
         }
     }
 
+    void OnEnable()
+    {
+        if (playableCharacterController == null) return;
+        PlayableCharacters current = null;
+        switch (desiredCharacterRole)
+        {
+            case CharacterState.InGame: current = playableCharacterController.InGameCharacter; break;
+            case CharacterState.Companion: current = playableCharacterController.CompanionCharacter; break;
+            case CharacterState.Resting: current = playableCharacterController.RestingCharacter; break;
+        }
+        if (current != null && current.info != null) UpdateView(current);
+    }
+
     void OnDestroy()
     {
         switch (desiredCharacterRole)
