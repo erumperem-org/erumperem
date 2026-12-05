@@ -50,8 +50,8 @@ namespace Erumperem.Combat
         [SerializeField] private TextMeshProUGUI corruptionTierHoverLabel;
 
         [Header("Tier mark hover (skulls along the bar)")]
-        [Tooltip("Prefab do balão mostrado ao passar o mouse nas caveiras (Lvl1–Lvl4). O texto vem de CorruptionPresentation.")]
-        [SerializeField] private GameObject tierMarkHoverPanelPrefab;
+        [Tooltip("Um prefab por caveira: Element 0 = Lvl1 (tier 1) … Element 3 = Lvl4 (tier 4). O texto é editado no próprio prefab.")]
+        [SerializeField] private RectTransform[] tierMarkHoverPanelPrefabs = new RectTransform[4];
 
         private Graphic _fillGraphic;
         private Color _fillGraphicBaselineColor;
@@ -61,8 +61,8 @@ namespace Erumperem.Combat
         private bool _fillGraphicBaselineCaptured;
         private bool _corruptionEventsSubscribed;
         private int _presentedCorruptionTier = -1;
-        private TextMeshProUGUI _tierMarkHoverLabel;
-        private RectTransform _tierMarkHoverRoot;
+        private RectTransform[] _tierMarkHoverPanels;
+        private RectTransform _shownTierMarkHoverPanel;
         private bool _tierMarkHoverViewsCreated;
 
         /// <summary>Tier de corrupção atualmente apresentado (-1 até a primeira atualização).</summary>
@@ -188,56 +188,56 @@ namespace Erumperem.Combat
 
         private void ShowTierMarkHoverPanel(RectTransform mark, int markTier)
         {
-            EnsureTierMarkHoverPanelCreated();
-            if (_tierMarkHoverLabel == null || mark == null)
+            var hoverRoot = GetOrCreateTierMarkHoverPanel(markTier);
+            if (hoverRoot == null || mark == null)
             {
                 return;
             }
 
-            _tierMarkHoverLabel.text = Erumperem.UI.PlayerFacingText.PresentForUi(BuildTierHoverMarkup(markTier));
-
-            var hoverRoot = _tierMarkHoverRoot;
+            HideTierMarkHoverPanel();
             var markBottomWorld = mark.TransformPoint(new Vector3(mark.rect.center.x, mark.rect.yMin, 0f));
             hoverRoot.localPosition = transform.InverseTransformPoint(markBottomWorld) + new Vector3(0f, -6f, 0f);
             hoverRoot.SetAsLastSibling();
             ShowHoverRoot(hoverRoot);
+            _shownTierMarkHoverPanel = hoverRoot;
         }
 
         private void HideTierMarkHoverPanel()
         {
-            if (_tierMarkHoverRoot != null)
+            if (_shownTierMarkHoverPanel != null)
             {
-                HideHoverRoot(_tierMarkHoverRoot);
+                HideHoverRoot(_shownTierMarkHoverPanel);
+                _shownTierMarkHoverPanel = null;
             }
         }
 
-        private void EnsureTierMarkHoverPanelCreated()
+        /// <summary>Instancia (uma vez) o prefab da caveira <c>Lvl{markTier}</c>.</summary>
+        private RectTransform GetOrCreateTierMarkHoverPanel(int markTier)
         {
-            if (_tierMarkHoverLabel != null)
+            var prefabIndex = markTier - 1;
+            if (tierMarkHoverPanelPrefabs == null || prefabIndex < 0 || prefabIndex >= tierMarkHoverPanelPrefabs.Length)
             {
-                return;
+                return null;
             }
 
-            if (tierMarkHoverPanelPrefab == null)
+            _tierMarkHoverPanels ??= new RectTransform[tierMarkHoverPanelPrefabs.Length];
+            if (_tierMarkHoverPanels[prefabIndex] != null)
             {
-                return;
+                return _tierMarkHoverPanels[prefabIndex];
             }
 
-            var panelInstance = Instantiate(tierMarkHoverPanelPrefab, transform, false);
-            panelInstance.name = RuntimeTierMarkHoverPanelObjectName;
-            _tierMarkHoverLabel = panelInstance.GetComponentInChildren<TextMeshProUGUI>(true);
-            if (_tierMarkHoverLabel == null)
+            var prefab = tierMarkHoverPanelPrefabs[prefabIndex];
+            if (prefab == null)
             {
-                Debug.LogWarning(
-                    $"{nameof(CorruptionSlider)}: {tierMarkHoverPanelPrefab.name} não tem TextMeshProUGUI.",
-                    this);
-                Destroy(panelInstance);
-                return;
+                return null;
             }
 
-            _tierMarkHoverRoot = (RectTransform)panelInstance.transform;
-            DisableRaycasts(_tierMarkHoverRoot);
-            panelInstance.SetActive(false);
+            var panelInstance = Instantiate(prefab, transform, false);
+            panelInstance.name = $"{RuntimeTierMarkHoverPanelObjectName}{markTier}";
+            DisableRaycasts(panelInstance);
+            panelInstance.gameObject.SetActive(false);
+            _tierMarkHoverPanels[prefabIndex] = panelInstance;
+            return panelInstance;
         }
 
         private static string BuildTierHoverMarkup(int corruptionTier) =>
