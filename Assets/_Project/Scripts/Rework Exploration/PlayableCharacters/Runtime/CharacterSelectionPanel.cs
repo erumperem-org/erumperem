@@ -48,6 +48,10 @@ public class CharacterSelectionPanel : MonoBehaviour
         {
             gameObject.SetActive(true);
         }
+
+        // OnEnable não roda se o painel já estava ativo (ex.: reaberto durante a animação de
+        // fechar); sem isto, botões e textos ficariam com o personagem anterior.
+        RefreshUI();
     }
 
     void OnEnable()
@@ -65,6 +69,13 @@ public class CharacterSelectionPanel : MonoBehaviour
 
     private static PlayableCharacters ResolveInteractedCharacter()
     {
+        // Fonte mais confiável: o NPC cujo OnInteractionStarted acabou de disparar este Open.
+        var lastInteracted = InteractionSystem.PlayableNpcInteractable.LastInteracted;
+        if (lastInteracted != null && lastInteracted.TryGetComponent(out PlayableCharacters npcCharacter))
+        {
+            return npcCharacter;
+        }
+
         foreach (var sensor in FindObjectsByType<InteractionSystem.InteractionSensor>(FindObjectsSortMode.None))
         {
             if (sensor.isActiveAndEnabled && sensor.CurrentTarget is Component target && target != null)
@@ -92,17 +103,20 @@ public class CharacterSelectionPanel : MonoBehaviour
 
     private void RefreshUI()
     {
+        if (selectedCharacter == null) return;
+        if (controller == null) controller = FindFirstObjectByType<PlayableCharacterController>();
+
         AllyCharacterStatDefinition selectedCharacterData = selectedCharacter.info;
 
         characterName.text = selectedCharacterData.DisplayName;
         characterRole.text = selectedCharacter.CurrentState.ToString();
 
         bool isCompanion = selectedCharacter.CurrentState == CharacterState.Companion;
+        bool isInGame = selectedCharacter.CurrentState == CharacterState.InGame;
 
-        // Se for Companion, o botão de "main" faz swap em vez de promote,
-        // então continua habilitado (nunca desabilita aqui).
-        promoteToInGameButton.interactable = true;
-        promoteToCompanionButton.interactable = !isCompanion;
+        // Companion: o botão de "main" faz swap. Já é Main/Companion: o botão do papel atual fica desabilitado.
+        promoteToInGameButton.interactable = !isInGame;
+        promoteToCompanionButton.interactable = !isCompanion && !isInGame;
 
         promoteToInGameButton.onClick.RemoveAllListeners();
         promoteToCompanionButton.onClick.RemoveAllListeners();
@@ -125,6 +139,13 @@ public class CharacterSelectionPanel : MonoBehaviour
 
     private void HandlePromoteToInGame()
     {
+        if (selectedCharacter == null || controller == null) return;
+        if (selectedCharacter.CurrentState == CharacterState.InGame)
+        {
+            ClosePanel();
+            return;
+        }
+
         if (selectedCharacter.CurrentState == CharacterState.Companion)
         {
             controller.ExecuteOperation(new SwapInGameAndCompanionOperation());
@@ -139,6 +160,14 @@ public class CharacterSelectionPanel : MonoBehaviour
 
     private void HandlePromoteToCompanion()
     {
+        if (selectedCharacter == null || controller == null) return;
+        // Já é Companion (nada a fazer) ou é o Main (promover o Main a Companion quebra a troca/câmera).
+        if (selectedCharacter.CurrentState != CharacterState.Resting)
+        {
+            ClosePanel();
+            return;
+        }
+
         controller.ExecuteOperation(new PromoteToCompanionOperation(selectedCharacter.CharacterId));
         ClosePanel();
     }

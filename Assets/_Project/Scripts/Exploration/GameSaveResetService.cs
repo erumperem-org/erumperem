@@ -10,7 +10,7 @@ using UnityEngine.SceneManagement;
 
 /// <summary>
 /// Ponto único de Reset Save (F5 e botão Reset em Settings): apaga todo o save, limpa o estado em memória
-/// dos singletons e, fora do menu principal, recarrega o Overworld do zero (sem Intro Cutscene).
+/// dos singletons e carrega o menu principal.
 /// </summary>
 public static class GameSaveResetService
 {
@@ -39,14 +39,9 @@ public static class GameSaveResetService
                 await loadContext.ClearSaveAsync();
             }
 
-            var activeSceneName = SceneManager.GetActiveScene().name;
-            if (string.Equals(activeSceneName, MainMenuSceneName, StringComparison.Ordinal))
-            {
-                return;
-            }
-
+            // Depois de apagar tudo, sempre volta ao menu principal (de qualquer cena, inclusive o próprio menu).
             PauseTimeController.ForceResume();
-            SceneTransitionHandler.LoadScene(ExplorationSceneNames.LegacyOverworld);
+            SceneTransitionHandler.LoadScene(MainMenuSceneName);
         }
         finally
         {

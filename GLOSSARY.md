@@ -111,5 +111,5 @@ The pre-rendered video that plays once when the player starts a New Game, before
 _Avoid_: Cutscene (alone; ambiguous with Action Shot)
 
 **Reset Save**:
-A debug cheat that erases every piece of progress in the active save slot and restarts play from the New Game starting scene, without the Intro Cutscene.
+A debug cheat that erases every piece of progress in the active save slot and returns to the main menu.
 _Avoid_: Reset exploration, F5 reset
