@@ -16,6 +16,7 @@ public sealed class GameplaySettingsPanel : MonoBehaviour
     private const string SceneChangeCheatLabel = "switch scenes";
     private const string WinCombatCheatLabel = "win combat";
     private const string LoseCombatCheatLabel = "lose combat";
+    private const string InstakillHoveredCheatLabel = "insta kill enemies";
     private const string InfiniteHealthCheatLabel = "ally health";
     private const string DoubleDamageCheatLabel = "double damage";
     private const string OnToggleName = "OnToggle";
@@ -47,6 +48,8 @@ public sealed class GameplaySettingsPanel : MonoBehaviour
             GameplaySettingsService.SetWinCombatCheatEnabled);
         BindCheatToggle(LoseCombatCheatLabel, GameplaySettingsService.LoseCombatCheatEnabled,
             GameplaySettingsService.SetLoseCombatCheatEnabled);
+        BindCheatToggle(InstakillHoveredCheatLabel, GameplaySettingsService.InstakillHoveredCheatEnabled,
+            GameplaySettingsService.SetInstakillHoveredCheatEnabled);
         BindTogglePreference(InfiniteHealthCheatLabel, GameplaySettingsService.InfiniteAllyHealthEnabled,
             GameplaySettingsService.SetInfiniteAllyHealthEnabled);
         BindTogglePreference(DoubleDamageCheatLabel, GameplaySettingsService.DoubleAllyDamageEnabled,
