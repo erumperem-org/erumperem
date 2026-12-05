@@ -14,6 +14,7 @@ namespace Erumperem.Combat
     /// Presentation is 0–100; the real world value may exceed 200.
     /// The tier icon beside the bar explains the current tier, and each skull mark along the bar (<c>Lvl1</c>–<c>Lvl4</c>)
     /// explains what its tier does — both only while the mouse is over them.
+    /// Expõe <see cref="PresentedCorruptionTier"/> e o evento <see cref="TierPresented"/> para quem reage ao tier atual.
     /// </summary>
     [RequireComponent(typeof(Slider))]
     public sealed class CorruptionSlider : MonoBehaviour
@@ -59,6 +60,12 @@ namespace Erumperem.Combat
         private int _presentedCorruptionTier = -1;
         private TextMeshProUGUI _tierMarkHoverLabel;
         private bool _tierMarkHoverViewsCreated;
+
+        /// <summary>Tier de corrupção atualmente apresentado (-1 até a primeira atualização).</summary>
+        public int PresentedCorruptionTier => _presentedCorruptionTier;
+
+        /// <summary>Disparado quando o tier apresentado muda (inclusive na primeira atualização).</summary>
+        public event Action<int> TierPresented;
 
         private static readonly Color[] FallbackTierIconColors =
         {
@@ -579,6 +586,7 @@ namespace Erumperem.Combat
                 return;
             }
 
+            var tierChanged = _presentedCorruptionTier != corruptionTier;
             _presentedCorruptionTier = corruptionTier;
             var clampedTier = Mathf.Clamp(corruptionTier, 0, 4);
             Sprite tierSprite = null;
@@ -601,6 +609,11 @@ namespace Erumperem.Combat
 
             // Atualiza sempre o texto do label para o tier correto
             RefreshTierHoverCopy();
+
+            if (tierChanged)
+            {
+                TierPresented?.Invoke(corruptionTier);
+            }
         }
 
         private void AnimateSliderToWorldCorruption(double worldCorruption)

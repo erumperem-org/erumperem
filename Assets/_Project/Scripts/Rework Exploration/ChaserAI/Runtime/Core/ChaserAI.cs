@@ -25,6 +25,9 @@ using UnityEngine;
 /// pelos eventos do <see cref="PlayableCharacterController"/>. O chaser contorna o companheiro
 /// como um obstáculo móvel (ver <see cref="SteerAroundCompanion"/>), sem nunca capturá-lo.
 ///
+/// Congelamento: <see cref="Freeze"/> / <see cref="Unfreeze"/> suspendem e retomam a IA
+/// sem perder o estado atual (ver <see cref="IsFrozen"/>).
+///
 /// Contratos preservados (usados pelo EnemyHuntOrchestrator): <see cref="OnTargetCaught"/>
 /// e <see cref="ResetCatchStateForCombatRetry"/>.
 /// </summary>
@@ -102,6 +105,9 @@ public class ChaserAI : MonoBehaviour
 
     /// <summary>True depois de <see cref="Begin"/>: o chaser está vivo no mundo e rodando a IA.</summary>
     public bool HasBegun { get; private set; }
+
+    /// <summary>True enquanto o chaser está congelado: não se move, não decide e não captura.</summary>
+    public bool IsFrozen { get; private set; }
 
     /// <summary>Disparado na captura do alvo. Contrato com o EnemyHuntOrchestrator.</summary>
     public event Action OnTargetCaught;
@@ -296,7 +302,7 @@ public class ChaserAI : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (!HasBegun)
+        if (!HasBegun || IsFrozen)
         {
             return;
         }
@@ -517,13 +523,13 @@ public class ChaserAI : MonoBehaviour
     // ------------------------------------------------------------------
 
     /// <summary>
-    /// Contato físico captura em qualquer estado, mas só se o collider for do alvo atual
-    /// (o personagem Em Jogo). Companheiro e Resting também são PlayableCharacters, porém
-    /// nunca são o alvo do ChaserWorld.
+    /// Contato físico captura em qualquer estado (exceto congelado), mas só se o collider for
+    /// do alvo atual (o personagem Em Jogo). Companheiro e Resting também são PlayableCharacters,
+    /// porém nunca são o alvo do ChaserWorld.
     /// </summary>
     private void HandleContact(Collider other)
     {
-        if (!HasBegun || Target == null || other == null)
+        if (!HasBegun || IsFrozen || Target == null || other == null)
         {
             return;
         }
@@ -585,12 +591,12 @@ public class ChaserAI : MonoBehaviour
 
     /// <summary>
     /// Força o chaser a ir até <paramref name="position"/> como se fosse a última posição
-    /// vista do alvo (estado Investigating). Ignorado se já estiver perseguindo.
+    /// vista do alvo (estado Investigating). Ignorado se já estiver perseguindo ou congelado.
     /// Se enxergar o alvo no caminho, vira Chasing normalmente.
     /// </summary>
     public bool ForceInvestigate(Vector3 position)
     {
-        if (!HasBegun || hasCaughtTarget || CurrentState == ChaserState.Chasing)
+        if (!HasBegun || IsFrozen || hasCaughtTarget || CurrentState == ChaserState.Chasing)
         {
             return false;
         }
@@ -598,6 +604,52 @@ public class ChaserAI : MonoBehaviour
         lastKnownTargetPosition = KeepOutsideSafeArea(position);
         EnterInvestigating();
         return true;
+    }
+
+    /// <summary>
+    /// Congela o chaser: para o movimento e suspende a máquina de estados (timers de
+    /// investigação e detecção de travamento também pausam). Mantém o estado atual,
+    /// então <see cref="Unfreeze"/> retoma exatamente de onde parou. Idempotente.
+    /// </summary>
+    public void Freeze()
+    {
+        if (IsFrozen)
+        {
+            return;
+        }
+
+        IsFrozen = true;
+
+        if (movement != null)
+        {
+            movement.SetMoveDirection(Vector3.zero);
+            movement.SetSprinting(false);
+        }
+
+        if (body != null)
+        {
+            body.linearVelocity = Vector3.zero;
+            body.angularVelocity = Vector3.zero;
+        }
+    }
+
+    /// <summary>Descongela o chaser e retoma o estado em que estava. Idempotente.</summary>
+    public void Unfreeze()
+    {
+        if (!IsFrozen)
+        {
+            return;
+        }
+
+        IsFrozen = false;
+
+        // O tempo parado não pode contar como "sem progresso".
+        ResetStuckDetection();
+
+        if (HasBegun && movement != null)
+        {
+            movement.SetSprinting(CurrentState == ChaserState.Chasing && settings.sprintWhileChasing);
+        }
     }
 
     // ------------------------------------------------------------------
