@@ -13,6 +13,7 @@ public sealed class GameplaySettingsService : MonoBehaviour
     public const string SceneChangeCheatPreferenceKey = "Gameplay.SceneChangeCheatEnabled";
     public const string WinCombatCheatPreferenceKey = "Gameplay.WinCombatCheatEnabled";
     public const string LoseCombatCheatPreferenceKey = "Gameplay.LoseCombatCheatEnabled";
+    public const string InstakillHoveredCheatPreferenceKey = "Gameplay.InstakillHoveredCheatEnabled";
     public const string InfiniteAllyHealthPreferenceKey = "Gameplay.InfiniteAllyHealthEnabled";
     public const string DoubleAllyDamagePreferenceKey = "Gameplay.DoubleAllyDamageEnabled";
 
@@ -59,6 +60,7 @@ public sealed class GameplaySettingsService : MonoBehaviour
     public static bool SceneChangeCheatEnabled => ReadBoolean(SceneChangeCheatPreferenceKey, true);
     public static bool WinCombatCheatEnabled => ReadBoolean(WinCombatCheatPreferenceKey, true);
     public static bool LoseCombatCheatEnabled => ReadBoolean(LoseCombatCheatPreferenceKey, true);
+    public static bool InstakillHoveredCheatEnabled => ReadBoolean(InstakillHoveredCheatPreferenceKey, true);
     public static bool InfiniteAllyHealthEnabled => ReadBoolean(InfiniteAllyHealthPreferenceKey, false);
     public static bool DoubleAllyDamageEnabled => ReadBoolean(DoubleAllyDamagePreferenceKey, false);
 
@@ -392,6 +394,9 @@ public sealed class GameplaySettingsService : MonoBehaviour
 
     /// <summary>Saves whether the lose-combat cheat is enabled.</summary>
     public static void SetLoseCombatCheatEnabled(bool enabled) => WriteBoolean(LoseCombatCheatPreferenceKey, enabled);
+
+    /// <summary>Saves whether the instakill-hovered (I key) cheat is enabled.</summary>
+    public static void SetInstakillHoveredCheatEnabled(bool enabled) => WriteBoolean(InstakillHoveredCheatPreferenceKey, enabled);
 
     /// <summary>Saves and applies the infinite-ally-health preference.</summary>
     public static void SetInfiniteAllyHealthEnabled(bool enabled)

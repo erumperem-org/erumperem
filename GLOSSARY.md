@@ -103,3 +103,13 @@ _Avoid_: Strong (that is the skill)
 
 **Variant**:
 A recolour of an enemy with tuned numbers or different tokens (Miner: Citrine, Agate, Amethyst, Emerald; Fairy: Burnt, Ghost, Plant, Rotten).
+
+## Game flow
+
+**Intro Cutscene**:
+The pre-rendered video that plays once when the player starts a New Game, before the first playable scene; skippable. Never plays on Continue or after a Reset Save.
+_Avoid_: Cutscene (alone; ambiguous with Action Shot)
+
+**Reset Save**:
+A debug cheat that erases every piece of progress in the active save slot and returns to the main menu.
+_Avoid_: Reset exploration, F5 reset

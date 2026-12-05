@@ -23,7 +23,6 @@ namespace Erumperem.Combat
         private const string AlongBarDangerMarksChildName = "Lvls";
         private const string TierMarkNamePrefix = "Lvl";
         private const string RuntimeTierMarkHoverPanelObjectName = "CorruptionTierMarkHoverPanel";
-        private const float TierMarkHoverPanelWidthPixels = 220f;
         private const float TooltipFontSize = 13f;
         private const string RuntimeTierIconObjectName = "CorruptionTierIcon";
         private const string RuntimeTierHoverPanelObjectName = "CorruptionTierHoverPanel";
@@ -50,6 +49,10 @@ namespace Erumperem.Combat
         [SerializeField] private Sprite[] corruptionTierIconsByTier = new Sprite[5];
         [SerializeField] private TextMeshProUGUI corruptionTierHoverLabel;
 
+        [Header("Tier mark hover (skulls along the bar)")]
+        [Tooltip("Um prefab por caveira: Element 0 = Lvl1 (tier 1) … Element 3 = Lvl4 (tier 4). O texto é editado no próprio prefab.")]
+        [SerializeField] private RectTransform[] tierMarkHoverPanelPrefabs = new RectTransform[4];
+
         private Graphic _fillGraphic;
         private Color _fillGraphicBaselineColor;
         private Sequence _presentationSequence;
@@ -58,7 +61,8 @@ namespace Erumperem.Combat
         private bool _fillGraphicBaselineCaptured;
         private bool _corruptionEventsSubscribed;
         private int _presentedCorruptionTier = -1;
-        private TextMeshProUGUI _tierMarkHoverLabel;
+        private RectTransform[] _tierMarkHoverPanels;
+        private RectTransform _shownTierMarkHoverPanel;
         private bool _tierMarkHoverViewsCreated;
 
         /// <summary>Tier de corrupção atualmente apresentado (-1 até a primeira atualização).</summary>
@@ -184,73 +188,56 @@ namespace Erumperem.Combat
 
         private void ShowTierMarkHoverPanel(RectTransform mark, int markTier)
         {
-            EnsureTierMarkHoverPanelCreated();
-            if (_tierMarkHoverLabel == null || mark == null)
+            var hoverRoot = GetOrCreateTierMarkHoverPanel(markTier);
+            if (hoverRoot == null || mark == null)
             {
                 return;
             }
 
-            _tierMarkHoverLabel.text = Erumperem.UI.PlayerFacingText.PresentForUi(BuildTierHoverMarkup(markTier));
-
-            var hoverRoot = (RectTransform)_tierMarkHoverLabel.transform.parent;
+            HideTierMarkHoverPanel();
             var markBottomWorld = mark.TransformPoint(new Vector3(mark.rect.center.x, mark.rect.yMin, 0f));
             hoverRoot.localPosition = transform.InverseTransformPoint(markBottomWorld) + new Vector3(0f, -6f, 0f);
             hoverRoot.SetAsLastSibling();
             ShowHoverRoot(hoverRoot);
+            _shownTierMarkHoverPanel = hoverRoot;
         }
 
         private void HideTierMarkHoverPanel()
         {
-            if (_tierMarkHoverLabel != null)
+            if (_shownTierMarkHoverPanel != null)
             {
-                HideHoverRoot(_tierMarkHoverLabel.transform.parent);
+                HideHoverRoot(_shownTierMarkHoverPanel);
+                _shownTierMarkHoverPanel = null;
             }
         }
 
-        private void EnsureTierMarkHoverPanelCreated()
+        /// <summary>Instancia (uma vez) o prefab da caveira <c>Lvl{markTier}</c>.</summary>
+        private RectTransform GetOrCreateTierMarkHoverPanel(int markTier)
         {
-            if (_tierMarkHoverLabel != null)
+            var prefabIndex = markTier - 1;
+            if (tierMarkHoverPanelPrefabs == null || prefabIndex < 0 || prefabIndex >= tierMarkHoverPanelPrefabs.Length)
             {
-                return;
+                return null;
             }
 
-            var hoverPanelObject = new GameObject(
-                RuntimeTierMarkHoverPanelObjectName,
-                typeof(RectTransform),
-                typeof(CanvasRenderer),
-                typeof(Image),
-                typeof(VerticalLayoutGroup),
-                typeof(ContentSizeFitter));
-            hoverPanelObject.transform.SetParent(transform, false);
-            var hoverPanelRect = hoverPanelObject.GetComponent<RectTransform>();
-            var center = new Vector2(0.5f, 0.5f);
-            hoverPanelRect.anchorMin = center;
-            hoverPanelRect.anchorMax = center;
-            hoverPanelRect.pivot = new Vector2(0.5f, 1f);
-            hoverPanelRect.sizeDelta = new Vector2(TierMarkHoverPanelWidthPixels, 0f);
+            _tierMarkHoverPanels ??= new RectTransform[tierMarkHoverPanelPrefabs.Length];
+            if (_tierMarkHoverPanels[prefabIndex] != null)
+            {
+                return _tierMarkHoverPanels[prefabIndex];
+            }
 
-            hoverPanelObject.GetComponent<Image>().color = new Color(0.08f, 0.08f, 0.1f, 0.92f);
+            var prefab = tierMarkHoverPanelPrefabs[prefabIndex];
+            if (prefab == null)
+            {
+                return null;
+            }
 
-            var layout = hoverPanelObject.GetComponent<VerticalLayoutGroup>();
-            layout.padding = new RectOffset(10, 10, 8, 8);
-            layout.childControlWidth = true;
-            layout.childControlHeight = true;
-            layout.childForceExpandWidth = true;
-            layout.childForceExpandHeight = false;
-
-            var sizeFitter = hoverPanelObject.GetComponent<ContentSizeFitter>();
-            sizeFitter.horizontalFit = ContentSizeFitter.FitMode.Unconstrained;
-            sizeFitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
-
-            var hoverTextObject = new GameObject("CorruptionTierMarkHoverText", typeof(RectTransform), typeof(TextMeshProUGUI));
-            hoverTextObject.transform.SetParent(hoverPanelObject.transform, false);
-            _tierMarkHoverLabel = hoverTextObject.GetComponent<TextMeshProUGUI>();
-            _tierMarkHoverLabel.fontSize = TooltipFontSize;
-            _tierMarkHoverLabel.alignment = TextAlignmentOptions.TopLeft;
-            _tierMarkHoverLabel.textWrappingMode = TextWrappingModes.Normal;
-
-            DisableRaycasts(hoverPanelObject.transform);
-            hoverPanelObject.SetActive(false);
+            var panelInstance = Instantiate(prefab, transform, false);
+            panelInstance.name = $"{RuntimeTierMarkHoverPanelObjectName}{markTier}";
+            DisableRaycasts(panelInstance);
+            panelInstance.gameObject.SetActive(false);
+            _tierMarkHoverPanels[prefabIndex] = panelInstance;
+            return panelInstance;
         }
 
         private static string BuildTierHoverMarkup(int corruptionTier) =>
