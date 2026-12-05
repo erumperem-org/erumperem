@@ -948,7 +948,8 @@ namespace Erumperem.Combat
 
         private void OnCombatCheatInstakillHoveredPressed()
         {
-            if (_debugCheats == null || _pointerRaycast == null || PauseTimeController.IsPaused)
+            if (!GameplaySettingsService.InstakillHoveredCheatEnabled
+                || _debugCheats == null || _pointerRaycast == null || PauseTimeController.IsPaused)
             {
                 return;
             }

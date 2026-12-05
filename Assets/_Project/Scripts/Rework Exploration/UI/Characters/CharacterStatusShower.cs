@@ -36,6 +36,22 @@ public class CharacterStatusShower : MonoBehaviour
     // Último estado exibido, para Refresh() repintar depois de usar um item.
     private CharacterState? shownState;
 
+    // Último herói visto (identidade, não papel). Só em memória, durante a sessão.
+    private static PlayableCharacters lastSeenCharacter;
+
+    private void OnEnable()
+    {
+        if (controller == null) return;
+        CharacterState state = CharacterState.InGame;
+        if (lastSeenCharacter != null)
+        {
+            if (controller.InGameCharacter == lastSeenCharacter) state = CharacterState.InGame;
+            else if (controller.CompanionCharacter == lastSeenCharacter) state = CharacterState.Companion;
+            else if (controller.RestingCharacter == lastSeenCharacter) state = CharacterState.Resting;
+        }
+        RenderInfo(state);
+    }
+
     public void RenderInfo(CharacterState playableStateToShow)
     {
         PlayableCharacters character = GetCharacter(playableStateToShow);
@@ -46,6 +62,7 @@ public class CharacterStatusShower : MonoBehaviour
         }
 
         shownState = playableStateToShow;
+        lastSeenCharacter = character;
 
         var info = character.info;
 

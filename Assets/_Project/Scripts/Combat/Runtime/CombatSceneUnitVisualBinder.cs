@@ -125,7 +125,6 @@ namespace Erumperem.Combat.Runtime
 
                 EnsureCombatCapsuleTagOnUnit(allyViewRoot, ally.Identity.Id);
                 BattleVisualInstaller.PrepareAllyVisualForCombat(allyViewRoot);
-                BattleVisualInstaller.EnsureCombatSelectionCollider(allyViewRoot, characterName);
                 RegisterUnitVisual(ally.Identity.Id, allyViewRoot);
             }
 
@@ -276,6 +275,7 @@ namespace Erumperem.Combat.Runtime
         private void RegisterUnitVisual(string combatantId, Transform unitRoot)
         {
             _session.UnitVisualRootsByCombatantId[combatantId] = unitRoot;
+            BattleVisualInstaller.EnsureCombatSelectionCollider(unitRoot);
             _unitVisualSynchronizer.RegisterUnitVisual(combatantId, unitRoot);
         }
 
