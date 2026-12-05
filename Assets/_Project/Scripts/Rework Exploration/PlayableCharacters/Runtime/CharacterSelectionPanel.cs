@@ -19,6 +19,19 @@ public class CharacterSelectionPanel : MonoBehaviour
 
     public void Open(PlayableCharacters character)
     {
+        // O personagem com quem o jogador está interagindo é a fonte da verdade; o argumento
+        // serializado no evento pode estar nulo ou apontando para o NPC errado.
+        PlayableCharacters interacted = ResolveInteractedCharacter();
+        if (interacted != null && character != interacted)
+        {
+            if (character != null)
+            {
+                Debug.LogWarning($"{nameof(CharacterSelectionPanel)}: Open recebeu '{character.name}', mas o NPC em interação é '{interacted.name}'. Usando o NPC em interação.");
+            }
+
+            character = interacted;
+        }
+
         selectedCharacter = character != null ? character : ResolveDefaultCharacter();
         if (selectedCharacter == null)
         {
@@ -48,6 +61,23 @@ public class CharacterSelectionPanel : MonoBehaviour
         }
 
         RefreshUI();
+    }
+
+    private static PlayableCharacters ResolveInteractedCharacter()
+    {
+        foreach (var sensor in FindObjectsByType<InteractionSystem.InteractionSensor>(FindObjectsSortMode.None))
+        {
+            if (sensor.isActiveAndEnabled && sensor.CurrentTarget is Component target && target != null)
+            {
+                var character = target.GetComponentInParent<PlayableCharacters>();
+                if (character != null)
+                {
+                    return character;
+                }
+            }
+        }
+
+        return null;
     }
 
     private PlayableCharacters ResolveDefaultCharacter()
