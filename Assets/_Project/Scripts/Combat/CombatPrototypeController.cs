@@ -823,18 +823,67 @@ namespace Erumperem.Combat
             _isWaitingForEnemyRoundPause = false;
         }
 
+        private bool _battleOutcomePending;
+
         private void EndBattle()
         {
             CancelEnemyRoundPause();
-            if (_runtime.BattleEnded)
+            if (_runtime.BattleEnded || _battleOutcomePending)
             {
                 return;
+            }
+
+            _battleOutcomePending = true;
+            StartCoroutine(EndBattleWhenPresentationSettlesRoutine());
+        }
+
+        private IEnumerator EndBattleWhenPresentationSettlesRoutine()
+        {
+            // Wait for the last action/death presentation to finish and for the camera to return.
+            while (_runtime != null && (_runtime.PresentationBusy || _runtime.DeathPresentationPending.Count > 0))
+            {
+                yield return null;
+            }
+
+            var brain = Camera.main != null ? Camera.main.GetComponent<CinemachineBrain>() : null;
+            var wideBattleCamera = ResolveWideBattleCamera();
+            while (brain != null && brain.isActiveAndEnabled &&
+                   (brain.IsBlending || (wideBattleCamera != null && wideBattleCamera.isActiveAndEnabled &&
+                                         !ReferenceEquals(brain.ActiveVirtualCamera, wideBattleCamera))))
+            {
+                yield return null;
+            }
+
+            _battleOutcomePending = false;
+
+            if (_runtime == null || _runtime.BattleEnded)
+            {
+                yield break;
             }
 
             _battleOutcomeMonitor.End();
             _battleOutcomePresenter.EndBattle(
                 _debugCheats.ClearAllCombatCheats,
                 () => _playerTargetSelection?.ClearSkillBarSelection());
+        }
+
+        private CinemachineCamera ResolveWideBattleCamera()
+        {
+            if (_wideBattleCamera != null)
+            {
+                return _wideBattleCamera;
+            }
+
+            foreach (var camera in FindObjectsByType<CinemachineCamera>(FindObjectsSortMode.None))
+            {
+                if (string.Equals(camera.name, "WideBattle_CinemachineCamera", StringComparison.OrdinalIgnoreCase))
+                {
+                    _wideBattleCamera = camera;
+                    return _wideBattleCamera;
+                }
+            }
+
+            return null;
         }
 
         private void SubscribeToInputEvents()

@@ -14,6 +14,9 @@ using InteractionSystem;
 /// O bossId é gerado/validado pelo BossInteractableEditor (único na cena),
 /// mas pode ser ajustado manualmente no Inspector.
 ///
+/// O combate é iniciado pelo <see cref="CombatCaller"/> referenciado, que recebe o bossId
+/// como id da instância (ver <see cref="StartCombat"/>).
+///
 /// O evento <see cref="Defeated"/> é disparado em <see cref="MarkAsDefeated"/>
 /// (usado pelo BossProgressManager para atualizar a contagem de bosses derrotados).
 /// </summary>
@@ -24,6 +27,10 @@ public class BossInteractable : InteractableBase
     [Header("Boss Save")]
     [Tooltip("ID único deste boss. Gerado pelo editor; pode ser ajustado manualmente, mas não pode se repetir.")]
     [SerializeField] private string bossId;
+
+    [Header("Combate")]
+    [Tooltip("CombatCaller que inicia o combate deste boss (o boss do combate é o configurado nele).")]
+    [SerializeField] private CombatCaller combatCaller;
 
     [Serializable]
     private class BossSaveData
@@ -88,9 +95,16 @@ public class BossInteractable : InteractableBase
         StartCombat();
     }
 
-    /// <summary>Inicia o combate contra este boss. Implementar depois.</summary>
+    /// <summary>Inicia o combate contra este boss, usando o bossId como id da instância.</summary>
     public void StartCombat()
     {
+        if (combatCaller == null)
+        {
+            Debug.LogError($"[{nameof(BossInteractable)}] CombatCaller não atribuído em '{name}'.", this);
+            return;
+        }
+
+        combatCaller.BeginCombat();
     }
 
     private string GetFilePath()

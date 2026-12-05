@@ -1,5 +1,7 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using DG.Tweening;
 using Erumperem.Combat;
 using Erumperem.UI;
 using TMPro;
@@ -91,6 +93,11 @@ namespace Erumperem.Progression
         [Header("Navigation")]
         [SerializeField] private Button _arrowLeftButton;
         [SerializeField] private Button _arrowRightButton;
+        [SerializeField] private float _arrowSlideDuration = 0.3f;
+
+        [Header("Mode")]
+        [Tooltip("Quando verdadeiro, o painel �s� permite visualiza��s�o (setas funcionam, n�s nǜo desbloqueiam).")]
+        [SerializeField] private bool _viewOnly;
 
         [Header("Character profiles (order = arrow cycle)")]
         [SerializeField]
@@ -170,16 +177,47 @@ namespace Erumperem.Progression
         private CharacterSkillTreesDefinition _characterTrees;
         private int _currentProfileIndex;
         private bool _subscribedToService;
+        private Coroutine _arrowNavigationCoroutine;
+        private RectTransform _arrowSlideFromRect;
+        private RectTransform _arrowSlideToRect;
+        private Vector2 _arrowSlideFromBasePos;
+        private Vector2 _arrowSlideToBasePos;
+        private bool _arrowSlideHasSnapshot;
 
         public string CurrentProgressionCharacterId =>
             _characterProfiles.Length > 0
                 ? _characterProfiles[_currentProfileIndex].ProgressionCharacterId
                 : string.Empty;
 
+        public bool IsViewOnly => _viewOnly;
+
         private void Awake()
         {
             TryAutoBindHierarchyReferences();
             EnsureSharedSkillLevelClickCheatBound();
+
+            // Overworld panel is view-only by convention (name contains "NonInteract").
+            if (!_viewOnly && gameObject.name.IndexOf("NonInteract", StringComparison.OrdinalIgnoreCase) >= 0)
+            {
+                _viewOnly = true;
+            }
+
+            ApplyViewOnlyMode();
+        }
+
+        private void ApplyViewOnlyMode()
+        {
+            if (!_viewOnly)
+            {
+                return;
+            }
+
+            // In view-only mode (overworld non-interact panel), hide/disable reset and prevent unlock clicks.
+            if (_resetSkillsButton != null)
+            {
+                _resetSkillsButton.gameObject.SetActive(false);
+                _resetSkillsButton.interactable = false;
+            }
         }
 
         private void OnEnable()
@@ -192,6 +230,13 @@ namespace Erumperem.Progression
 
         private void OnDisable()
         {
+            if (_arrowNavigationCoroutine != null)
+            {
+                StopCoroutine(_arrowNavigationCoroutine);
+                _arrowNavigationCoroutine = null;
+            }
+
+            RestoreArrowSlideSnapshot();
             Unsubscribe();
             UnbindNavigationButtons();
         }
@@ -211,7 +256,7 @@ namespace Erumperem.Progression
             }
 
             var nextIndex = (_currentProfileIndex + 1) % _characterProfiles.Length;
-            ApplyCharacterSelection(nextIndex);
+            PlayArrowNavigation(1, nextIndex);
         }
 
         public void SelectPreviousCharacter()
@@ -222,7 +267,7 @@ namespace Erumperem.Progression
             }
 
             var previousIndex = (_currentProfileIndex - 1 + _characterProfiles.Length) % _characterProfiles.Length;
-            ApplyCharacterSelection(previousIndex);
+            PlayArrowNavigation(-1, previousIndex);
         }
 
         public void SelectCharacterByIndex(int profileIndex)
@@ -309,6 +354,159 @@ namespace Erumperem.Progression
             }
         }
 
+        private void PlayArrowNavigation(int direction, int targetProfileIndex)
+        {
+            if (targetProfileIndex == _currentProfileIndex)
+            {
+                return;
+            }
+
+            if (!isActiveAndEnabled)
+            {
+                ApplyCharacterSelection(targetProfileIndex);
+                return;
+            }
+
+            if (_arrowNavigationCoroutine != null)
+            {
+                StopCoroutine(_arrowNavigationCoroutine);
+                _arrowNavigationCoroutine = null;
+                RestoreArrowSlideSnapshot();
+            }
+
+            _arrowNavigationCoroutine = StartCoroutine(AnimateArrowNavigationRoutine(direction, targetProfileIndex));
+        }
+
+        private IEnumerator AnimateArrowNavigationRoutine(int direction, int targetProfileIndex)
+        {
+            var fromRoot = ResolveActiveCharacterRoot();
+            var toRoot = ResolveCharacterRoot(targetProfileIndex);
+
+            // Fallback: if roots are missing, just switch instantly.
+            if (fromRoot == null || toRoot == null || fromRoot == toRoot)
+            {
+                ApplyCharacterSelection(targetProfileIndex);
+                _arrowNavigationCoroutine = null;
+                yield break;
+            }
+
+            var slideDistance = GetArrowSlideDistance(fromRoot);
+            // direction: -1 = left arrow (content moves left), +1 = right arrow (content moves right)
+            var exitOffset = new Vector2(direction * slideDistance, 0f);
+            var enterStartOffset = new Vector2(-direction * slideDistance, 0f);
+
+            var fromRect = fromRoot.transform as RectTransform;
+            var toRect = toRoot.transform as RectTransform;
+            if (fromRect == null || toRect == null)
+            {
+                ApplyCharacterSelection(targetProfileIndex);
+                _arrowNavigationCoroutine = null;
+                yield break;
+            }
+
+            var fromBase = fromRect.anchoredPosition;
+            var toBase = toRect.anchoredPosition;
+            _arrowSlideFromRect = fromRect;
+            _arrowSlideToRect = toRect;
+            _arrowSlideFromBasePos = fromBase;
+            _arrowSlideToBasePos = toBase;
+            _arrowSlideHasSnapshot = true;
+
+            // Prepare incoming panel: activate it and place it just off-screen on the opposite side.
+            // Both panels stay active and slide together so there is no empty gap / scene leak.
+            fromRoot.SetActive(true);
+            toRoot.SetActive(true);
+            fromRect.DOKill();
+            toRect.DOKill();
+            fromRect.anchoredPosition = fromBase;
+            toRect.anchoredPosition = toBase + enterStartOffset;
+
+            var exitTween = fromRect.DOAnchorPos(fromBase + exitOffset, _arrowSlideDuration).SetEase(Ease.OutCubic).SetUpdate(true);
+            var enterTween = toRect.DOAnchorPos(toBase, _arrowSlideDuration).SetEase(Ease.OutCubic).SetUpdate(true);
+
+            yield return exitTween.WaitForCompletion();
+
+            if (enterTween.IsActive() && enterTween.IsPlaying())
+            {
+                yield return enterTween.WaitForCompletion();
+            }
+
+            // Finalize state and positions.
+            fromRect.DOKill();
+            toRect.DOKill();
+            fromRect.anchoredPosition = fromBase;
+            toRect.anchoredPosition = toBase;
+            _currentProfileIndex = targetProfileIndex;
+            ApplyCharacterSelection(_currentProfileIndex);
+
+            _arrowSlideHasSnapshot = false;
+            _arrowSlideFromRect = null;
+            _arrowSlideToRect = null;
+            _arrowNavigationCoroutine = null;
+        }
+
+        private void RestoreArrowSlideSnapshot()
+        {
+            if (!_arrowSlideHasSnapshot)
+            {
+                return;
+            }
+
+            if (_arrowSlideFromRect != null)
+            {
+                _arrowSlideFromRect.DOKill();
+                _arrowSlideFromRect.anchoredPosition = _arrowSlideFromBasePos;
+            }
+
+            if (_arrowSlideToRect != null)
+            {
+                _arrowSlideToRect.DOKill();
+                _arrowSlideToRect.anchoredPosition = _arrowSlideToBasePos;
+            }
+
+            _arrowSlideHasSnapshot = false;
+            _arrowSlideFromRect = null;
+            _arrowSlideToRect = null;
+        }
+
+        private GameObject ResolveActiveCharacterRoot()
+        {
+            return ResolveCharacterRoot(_currentProfileIndex);
+        }
+
+        private GameObject ResolveCharacterRoot(int profileIndex)
+        {
+            if (profileIndex < 0 || profileIndex >= _characterProfiles.Length)
+            {
+                return null;
+            }
+
+            return _characterProfiles[profileIndex].SkillTreeRoot;
+        }
+
+        private float GetArrowSlideDistance(GameObject activeRoot)
+        {
+            var rect = activeRoot != null ? activeRoot.transform as RectTransform : transform as RectTransform;
+            if (rect != null)
+            {
+                var canvas = rect.GetComponentInParent<Canvas>();
+                if (canvas != null && canvas.rootCanvas != null)
+                {
+                    var canvasRect = canvas.rootCanvas.transform as RectTransform;
+                    if (canvasRect != null && canvasRect.rect.width > 0f)
+                    {
+                        return canvasRect.rect.width;
+                    }
+                }
+
+                if (rect.rect.width > 0f)
+                {
+                    return rect.rect.width;
+                }
+            }
+
+            return Screen.width > 0 ? Screen.width : 1920f;
+        }
         private void UnbindNavigationButtons()
         {
             if (_arrowLeftButton != null)
@@ -527,6 +725,11 @@ namespace Erumperem.Progression
 
         public void NotifyNodePointerActivated(SkillTreeNodeAsset nodeAsset)
         {
+            if (_viewOnly)
+            {
+                return;
+            }
+
             var service = ResolveService();
             var characterId = CurrentProgressionCharacterId;
             if (service == null || _characterTrees == null || string.IsNullOrWhiteSpace(characterId))

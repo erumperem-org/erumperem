@@ -12,6 +12,7 @@ GameObject:
   - component: {fileID: 3575994815768707342}
   - component: {fileID: 2764246245154759320}
   - component: {fileID: 6080843653671327479}
+  - component: {fileID: 1366730219304345660}
   m_Layer: 0
   m_Name: Boss
   m_TagString: Untagged
@@ -66,7 +67,19 @@ MonoBehaviour:
   startAvailable: 1
   onInteractionStarted:
     m_PersistentCalls:
-      m_Calls: []
+      m_Calls:
+      - m_Target: {fileID: 1366730219304345660}
+        m_TargetAssemblyTypeName: CombatCaller, Assembly-CSharp
+        m_MethodName: BeginCombat
+        m_Mode: 5
+        m_Arguments:
+          m_ObjectArgument: {fileID: 0}
+          m_ObjectArgumentAssemblyTypeName: UnityEngine.Object, UnityEngine
+          m_IntArgument: 0
+          m_FloatArgument: 0
+          m_StringArgument: 
+          m_BoolArgument: 0
+        m_CallState: 2
   onBecameAvailable:
     m_PersistentCalls:
       m_Calls: []
@@ -105,6 +118,7 @@ MonoBehaviour:
         m_CallState: 2
   proximityZone: {fileID: 3272217267587024557}
   bossId: Boss_boss_001
+  combatCaller: {fileID: 1366730219304345660}
 --- !u!114 &6080843653671327479
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -127,6 +141,20 @@ MonoBehaviour:
   _fadeInDuration: 0.18
   _fadeOutDuration: 0.22
   _targetRenderers: []
+--- !u!114 &1366730219304345660
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 146185084882619332}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6bdbce6d149363d42abc82520604460a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CombatCaller
+  bossArchetype: 0
+  bossInteractable: {fileID: 2764246245154759320}
 --- !u!1 &4035314100196666970
 GameObject:
   m_ObjectHideFlags: 0
