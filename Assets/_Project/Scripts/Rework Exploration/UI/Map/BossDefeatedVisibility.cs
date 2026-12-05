@@ -1,24 +1,37 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 /// <summary>
-/// Alterna entre dois ícones conforme o estado do <see cref="BossInteractable"/> referenciado:
-/// o ícone de "derrotado" fica visível se o boss foi derrotado, e o ícone de "não derrotado"
-/// fica visível se ainda não foi (o outro é sempre ocultado). Lê o estado salvo do slot atual
+/// Alterna o sprite e a cor do <see cref="Image"/> deste GameObject conforme o estado do
+/// <see cref="BossInteractable"/> referenciado: sprite e cor de "derrotado" se o boss foi derrotado,
+/// e sprite e cor de "não derrotado" se ainda não foi. Lê o estado salvo do slot atual
 /// e também reage ao evento <see cref="BossInteractable.Defeated"/> durante o jogo.
-///
-/// Não coloque este script em um dos ícones controlados: ao ocultá-lo, o script
-/// seria desativado junto e deixaria de atualizar.
 /// </summary>
+[RequireComponent(typeof(Image))]
 public class BossDefeatedVisibility : MonoBehaviour
 {
     [Tooltip("Boss cujo estado (derrotado ou não) será lido.")]
     [SerializeField] private BossInteractable boss;
 
-    [Tooltip("Ícone exibido quando o boss foi derrotado.")]
-    [SerializeField] private GameObject defeatedIcon;
+    [Tooltip("Sprite exibido quando o boss foi derrotado.")]
+    [SerializeField] private Sprite defeatedSprite;
 
-    [Tooltip("Ícone exibido enquanto o boss ainda não foi derrotado.")]
-    [SerializeField] private GameObject notDefeatedIcon;
+    [Tooltip("Sprite exibido enquanto o boss ainda não foi derrotado.")]
+    [SerializeField] private Sprite notDefeatedSprite;
+
+    [Header("Cores (tint aplicado ao Image)")]
+    [Tooltip("Cor do Image quando o boss foi derrotado.")]
+    [SerializeField] private Color defeatedColor = Color.white;
+
+    [Tooltip("Cor do Image enquanto o boss ainda não foi derrotado.")]
+    [SerializeField] private Color notDefeatedColor = Color.white;
+
+    private Image image;
+
+    private void Awake()
+    {
+        image = GetComponent<Image>();
+    }
 
     private void OnEnable()
     {
@@ -60,31 +73,17 @@ public class BossDefeatedVisibility : MonoBehaviour
 
     private void Apply(bool defeated)
     {
-        if (defeatedIcon == null || notDefeatedIcon == null)
+        if (defeatedSprite == null || notDefeatedSprite == null)
         {
-            Debug.LogError($"[{nameof(BossDefeatedVisibility)}] Atribua os dois ícones (derrotado e não derrotado) em '{name}'.", this);
+            Debug.LogError($"[{nameof(BossDefeatedVisibility)}] Atribua os dois sprites (derrotado e não derrotado) em '{name}'.", this);
         }
 
-        SetIconActive(defeatedIcon, defeated);
-        SetIconActive(notDefeatedIcon, !defeated);
-    }
-
-    private void SetIconActive(GameObject icon, bool active)
-    {
-        if (icon == null)
+        if (image == null)
         {
-            return;
+            image = GetComponent<Image>();
         }
 
-        if (icon == gameObject)
-        {
-            Debug.LogWarning($"[{nameof(BossDefeatedVisibility)}] Um dos ícones é o próprio objeto deste script; " +
-                             "mova o script para outro GameObject.", this);
-        }
-
-        if (icon.activeSelf != active)
-        {
-            icon.SetActive(active);
-        }
+        image.sprite = defeated ? defeatedSprite : notDefeatedSprite;
+        image.color = defeated ? defeatedColor : notDefeatedColor;
     }
 }
