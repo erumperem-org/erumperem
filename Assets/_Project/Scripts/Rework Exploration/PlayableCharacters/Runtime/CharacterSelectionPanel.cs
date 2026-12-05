@@ -19,7 +19,12 @@ public class CharacterSelectionPanel : MonoBehaviour
 
     public void Open(PlayableCharacters character)
     {
-        selectedCharacter = character;
+        selectedCharacter = character != null ? character : ResolveDefaultCharacter();
+        if (selectedCharacter == null)
+        {
+            Debug.LogWarning($"{nameof(CharacterSelectionPanel)}: nenhum personagem informado e nenhum Main disponível — painel não aberto.");
+            return;
+        }
 
         // O slide de entrada/saída é configurado no CharacterSelectionCanvas do mesmo objeto.
         if (TryGetComponent(out CharacterSelectionCanvas canvas))
@@ -34,13 +39,25 @@ public class CharacterSelectionPanel : MonoBehaviour
 
     void OnEnable()
     {
+        // Sem personagem definido (ex.: ativado via SetActive), usa o Main como padrão.
+        selectedCharacter ??= ResolveDefaultCharacter();
         if (selectedCharacter == null)
         {
-            Debug.LogError($"{nameof(CharacterSelectionPanel)} foi ativado sem selectedCharacter definido. Use Open(character) em vez de SetActive diretamente.");
+            Debug.LogWarning($"{nameof(CharacterSelectionPanel)} foi ativado sem selectedCharacter e sem Main disponível.");
             return;
         }
 
         RefreshUI();
+    }
+
+    private PlayableCharacters ResolveDefaultCharacter()
+    {
+        if (controller == null)
+        {
+            controller = FindFirstObjectByType<PlayableCharacterController>();
+        }
+
+        return controller != null ? controller.InGameCharacter : null;
     }
 
     private void RefreshUI()
