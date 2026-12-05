@@ -105,6 +105,81 @@ MonoBehaviour:
   insertedCaption: 
   removedCaption: 
   rejectedCaption: "Invent\xE1rio cheio"
+--- !u!1 &8670824325073409469
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5938232955368151909}
+  - component: {fileID: 8435761479046154172}
+  - component: {fileID: 8376439420174617876}
+  m_Layer: 5
+  m_Name: Image
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &5938232955368151909
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8670824325073409469}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: -707.63763}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5138201796436473895}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 1, y: 1}
+  m_AnchoredPosition: {x: 918.5559, y: -206.25545}
+  m_SizeDelta: {x: 2789.581, y: 1492.0739}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &8435761479046154172
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8670824325073409469}
+  m_CullTransparentMesh: 1
+--- !u!114 &8376439420174617876
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8670824325073409469}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
+  m_Material: {fileID: 0}
+  m_Color: {r: 0, g: 0, b: 0, a: 0.9529412}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_Sprite: {fileID: 0}
+  m_Type: 0
+  m_PreserveAspect: 0
+  m_FillCenter: 1
+  m_FillMethod: 4
+  m_FillAmount: 1
+  m_FillClockwise: 1
+  m_FillOrigin: 0
+  m_UseSpriteMesh: 0
+  m_PixelsPerUnitMultiplier: 1
 --- !u!1001 &1393801288755357851
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -115,7 +190,11 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: 1145160264522801567, guid: 9580bad7d53728f4687cb70789b694b7, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.25109863
+      value: 0.2512207
+      objectReference: {fileID: 0}
+    - target: {fileID: 5287953102692290566, guid: 9580bad7d53728f4687cb70789b694b7, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0.5019531
       objectReference: {fileID: 0}
     - target: {fileID: 5905028804991998314, guid: 9580bad7d53728f4687cb70789b694b7, type: 3}
       propertyPath: m_hasFontAssetChanged
@@ -123,7 +202,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 7210044124278540278, guid: 9580bad7d53728f4687cb70789b694b7, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: 0.50201416
+      value: 0.5019531
       objectReference: {fileID: 0}
     - target: {fileID: 7994746856754123041, guid: 9580bad7d53728f4687cb70789b694b7, type: 3}
       propertyPath: m_Pivot.x
@@ -210,8 +289,12 @@ PrefabInstance:
       value: ItemPopUp
       objectReference: {fileID: 0}
     m_RemovedComponents: []
-    m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_RemovedGameObjects:
+    - {fileID: 833462193911196844, guid: 9580bad7d53728f4687cb70789b694b7, type: 3}
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 6059955778085720252, guid: 9580bad7d53728f4687cb70789b694b7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 5938232955368151909}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 8601178479430875960, guid: 9580bad7d53728f4687cb70789b694b7, type: 3}
       insertIndex: -1
@@ -222,6 +305,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 8601178479430875960, guid: 9580bad7d53728f4687cb70789b694b7, type: 3}
       insertIndex: -1
       addedObject: {fileID: 8115761529109704603}
+    - targetCorrespondingSourceObject: {fileID: 8601178479430875960, guid: 9580bad7d53728f4687cb70789b694b7, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 3210062994565833403}
   m_SourcePrefab: {fileID: 100100000, guid: 9580bad7d53728f4687cb70789b694b7, type: 3}
 --- !u!114 &270933896683249153 stripped
 MonoBehaviour:
@@ -245,6 +331,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+--- !u!224 &5138201796436473895 stripped
+RectTransform:
+  m_CorrespondingSourceObject: {fileID: 6059955778085720252, guid: 9580bad7d53728f4687cb70789b694b7, type: 3}
+  m_PrefabInstance: {fileID: 1393801288755357851}
+  m_PrefabAsset: {fileID: 0}
 --- !u!114 &6467966244043641968 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5374223602806619371, guid: 9580bad7d53728f4687cb70789b694b7, type: 3}
@@ -314,6 +405,48 @@ MonoBehaviour:
   canvasGroup: {fileID: 1818108913387384341}
   layoutElement: {fileID: 658058659218611243}
   fullHeight: 150
+--- !u!114 &3210062994565833403
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7208645220832416675}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f784322653d4b7e1401a8266458de4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Input.PanelAnimationConfig
+  closeOtherPanelsOnOpen: 1
+  panelsToDisable: []
+  tweenTarget: {fileID: 9053586600964831674}
+  canvasGroup: {fileID: 1818108913387384341}
+  useScaledTime: 0
+  openTween:
+    style: 1
+    duration: 0.25
+    delay: 0
+    ease: 9
+    slideDirection: 1
+    slideDistance: 500
+    scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+    rotationDegrees: 15
+    rotationDirection: 0
+    animateAlpha: 1
+    hiddenAlpha: 1
+  closeTween:
+    style: 1
+    duration: 0.25
+    delay: 0
+    ease: 9
+    slideDirection: 0
+    slideDistance: 500
+    scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+    rotationDegrees: 15
+    rotationDirection: 0
+    animateAlpha: 1
+    hiddenAlpha: 0
+  animationGroups: []
 --- !u!224 &9053586600964831674 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 7994746856754123041, guid: 9580bad7d53728f4687cb70789b694b7, type: 3}

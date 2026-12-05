@@ -950,6 +950,7 @@ GameObject:
   m_Component:
   - component: {fileID: 4881839416825290303}
   - component: {fileID: 8801836517913936940}
+  - component: {fileID: 5722621095060823286}
   m_Layer: 5
   m_Name: StatsPanel
   m_TagString: Untagged
@@ -987,6 +988,110 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 3895479987876559143}
   m_CullTransparentMesh: 1
+--- !u!114 &5722621095060823286
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3895479987876559143}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f784322653d4b7e1401a8266458de4d3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Input.PanelAnimationConfig
+  closeOtherPanelsOnOpen: 0
+  panelsToDisable: []
+  tweenTarget: {fileID: 4881839416825290303}
+  canvasGroup: {fileID: 0}
+  useScaledTime: 0
+  openTween:
+    style: 8
+    duration: 0.25
+    delay: 0
+    ease: 9
+    slideDirection: 1
+    slideDistance: 500
+    scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+    rotationDegrees: 15
+    rotationDirection: 0
+    animateAlpha: 0
+    hiddenAlpha: 0
+  closeTween:
+    style: 8
+    duration: 0.25
+    delay: 0
+    ease: 9
+    slideDirection: 1
+    slideDistance: 500
+    scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+    rotationDegrees: 15
+    rotationDirection: 0
+    animateAlpha: 0
+    hiddenAlpha: 0
+  animationGroups:
+  - name: Painel
+    enabled: 1
+    target: {fileID: 4881839416825290303}
+    staggerChildren: 1
+    staggerDelay: 0
+    excludedChildren: []
+    mirrorCloseFromOpen: 0
+    openTween:
+      style: 8
+      duration: 1
+      delay: 0
+      ease: 9
+      slideDirection: 2
+      slideDistance: 100
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 0
+      hiddenAlpha: 0
+    closeTween:
+      style: 8
+      duration: 0
+      delay: 0
+      ease: 9
+      slideDirection: 1
+      slideDistance: 500
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 0
+      hiddenAlpha: 1
+  - name: Elementos
+    enabled: 1
+    target: {fileID: 7791392703828953721}
+    staggerChildren: 1
+    staggerDelay: 0.2
+    excludedChildren: []
+    mirrorCloseFromOpen: 0
+    openTween:
+      style: 1
+      duration: 0.5
+      delay: 0
+      ease: 18
+      slideDirection: 2
+      slideDistance: 100
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 1
+      hiddenAlpha: 0
+    closeTween:
+      style: 8
+      duration: 0
+      delay: 0
+      ease: 9
+      slideDirection: 1
+      slideDistance: 500
+      scaleMultiplier: {x: 0.8, y: 0.8, z: 1}
+      rotationDegrees: 15
+      rotationDirection: 0
+      animateAlpha: 0
+      hiddenAlpha: 1
 --- !u!1 &3927814413950941154
 GameObject:
   m_ObjectHideFlags: 0
