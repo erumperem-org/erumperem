@@ -37,6 +37,9 @@ public sealed class ResetExplorationSaveFKeyCheat : MonoBehaviour
 
     private void Start() => TrySubscribeToInputManager();
 
+    // Reassina caso o InputManager seja criado/recriado depois deste objeto.
+    private void Update() => TrySubscribeToInputManager();
+
     private void OnDisable() => UnsubscribeFromInputManager();
 
     private void OnDestroy()
@@ -74,7 +77,6 @@ public sealed class ResetExplorationSaveFKeyCheat : MonoBehaviour
     private static void HandleExplorationCheatResetSavePressed()
     {
         Debug.Log("Cheat F5 acionado: reset do save de exploração.");
-        ExplorationDataManagement.ResetExplorationSave();
-        ExplorationDataManagement.ResetInventorySave();
+        GameSaveResetService.ResetSave();
     }
 }

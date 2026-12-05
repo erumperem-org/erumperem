@@ -59,8 +59,7 @@ public sealed class GameplaySettingsPanel : MonoBehaviour
     /// <summary>Chamado pelo botão Reset Save do prefab; mesmo comportamento do cheat F5.</summary>
     public void ResetSave()
     {
-        ExplorationDataManagement.ResetExplorationSave();
-        ExplorationDataManagement.ResetInventorySave();
+        GameSaveResetService.ResetSave();
     }
 
     private void OnDisable()
