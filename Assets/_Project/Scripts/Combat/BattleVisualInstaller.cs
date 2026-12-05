@@ -221,6 +221,8 @@ namespace Erumperem.Combat
             var existing = visualRoot.Find(holderName);
             if (existing != null)
             {
+                existing.name = holderName + "_Old";
+                existing.SetParent(null);
                 UnityEngine.Object.Destroy(existing.gameObject);
             }
 
@@ -255,9 +257,10 @@ namespace Erumperem.Combat
                 return;
             }
 
-            // Desativa colliders pré-existentes (ex.: cápsulas pequenas) para o raycast acertar a cápsula gerada.
+            // Desativa só colliders sólidos pré-existentes (triggers de gameplay ficam) para o raycast acertar a cápsula gerada.
             foreach (var oldCollider in visualRoot.GetComponentsInChildren<Collider>(true))
             {
+                if (oldCollider.isTrigger) continue;
                 oldCollider.enabled = false;
             }
 

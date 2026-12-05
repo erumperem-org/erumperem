@@ -41,6 +41,7 @@ public class CharacterStatusShower : MonoBehaviour
 
     private void OnEnable()
     {
+        if (controller == null) controller = FindFirstObjectByType<PlayableCharacterController>();
         if (controller == null) return;
         CharacterState state = CharacterState.InGame;
         if (lastSeenCharacter != null)

@@ -1,7 +1,9 @@
 using System;
 using System.IO;
 using System.Threading.Tasks;
+using Core.CharacterStats;
 using Core.Economy.Currency;
+using Core.SceneAllocation;
 using Erumperem.Progression;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -13,7 +15,6 @@ using UnityEngine.SceneManagement;
 public static class GameSaveResetService
 {
     public const string MainMenuSceneName = "_MainMenu";
-    public const string OverworldSceneName = "Overworld";
 
     private static bool _resetInProgress;
 
@@ -29,7 +30,7 @@ public static class GameSaveResetService
         _resetInProgress = true;
         try
         {
-            ResetInMemoryState();
+            await ResetInMemoryStateAsync();
             await ClearPersistedFilesAsync();
 
             var loadContext = ExplorationLoadContext.Instance;
@@ -44,9 +45,8 @@ public static class GameSaveResetService
                 return;
             }
 
-            Time.timeScale = 1f;
-            AudioListener.pause = false;
-            SceneTransitionHandler.LoadScene(OverworldSceneName);
+            PauseTimeController.ForceResume();
+            SceneTransitionHandler.LoadScene(ExplorationSceneNames.LegacyOverworld);
         }
         finally
         {
@@ -54,20 +54,27 @@ public static class GameSaveResetService
         }
     }
 
-    private static void ResetInMemoryState()
+    private static async Task ResetInMemoryStateAsync()
     {
         CombatEntrySnapshotCache.Clear();
 
         var inventorySaveSystem = PlayerInventorySaveSystem.Instance;
         if (inventorySaveSystem != null)
         {
-            _ = inventorySaveSystem.DeletesSaveAsync();
+            await inventorySaveSystem.DeletesSaveAsync();
         }
 
         var progression = PlayerProgressionService.Instance;
         if (progression != null)
         {
             progression.ResetAllCharacters();
+        }
+
+        // Stats de personagem e alocação de objetos do slot ativo (ficheiros por slot, fora de persistentDataPath raiz).
+        CharacterStatsRepository.DeleteFile();
+        foreach (var allocation in UnityEngine.Object.FindObjectsByType<SceneObjectAllocationSaveSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            allocation.ResetAndDeleteSave();
         }
 
         foreach (var wallet in UnityEngine.Object.FindObjectsByType<WalletSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None))

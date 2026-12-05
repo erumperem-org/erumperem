@@ -12,7 +12,7 @@ using UnityEngine.Video;
 public class IntroCutscenePlayer : MonoBehaviour
 {
     [SerializeField] private VideoClip clip;
-    [SerializeField] private string nextSceneName = "Overworld";
+    [SerializeField] private string nextSceneName = ExplorationSceneNames.LegacyOverworld;
 
     private bool _finishing;
     private VideoPlayer _player;
@@ -20,37 +20,37 @@ public class IntroCutscenePlayer : MonoBehaviour
     private void Start()
     {
         Time.timeScale = 1f;
-        if (Camera.main == null && FindFirstObjectByType<Camera>() == null)
+        var targetCamera = Camera.main != null ? Camera.main : FindFirstObjectByType<Camera>();
+        if (targetCamera == null)
         {
-            var camGo = new GameObject("CutsceneCamera", typeof(Camera), typeof(AudioListener));
-            camGo.tag = "MainCamera";
-            var cam = camGo.GetComponent<Camera>();
-            cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = Color.black;
+            var cameraObject = new GameObject("CutsceneCamera", typeof(Camera), typeof(AudioListener));
+            cameraObject.tag = "MainCamera";
+            targetCamera = cameraObject.GetComponent<Camera>();
+            targetCamera.clearFlags = CameraClearFlags.SolidColor;
+            targetCamera.backgroundColor = Color.black;
         }
 
         BuildUi();
 
         // Música do menu para; o áudio do vídeo usa o mesmo grupo de mixer (Music x Master).
         UnityEngine.Audio.AudioMixerGroup group = null;
-        var am = AudioManager.instance;
-        if (am != null)
+        var audioManager = AudioManager.instance;
+        if (audioManager != null)
         {
-            if (am.bgmSource != null) group = am.bgmSource.outputAudioMixerGroup;
-            am.StopBGM();
+            if (audioManager.bgmSource != null) group = audioManager.bgmSource.outputAudioMixerGroup;
+            audioManager.StopBGM();
         }
 
         var audioSource = gameObject.AddComponent<AudioSource>();
         audioSource.playOnAwake = false;
         if (group != null) audioSource.outputAudioMixerGroup = group;
 
-        var cameraTarget = Camera.main != null ? Camera.main : FindFirstObjectByType<Camera>();
         _player = gameObject.AddComponent<VideoPlayer>();
         _player.playOnAwake = false;
         _player.isLooping = false;
         _player.clip = clip;
         _player.renderMode = VideoRenderMode.CameraFarPlane;
-        _player.targetCamera = cameraTarget;
+        _player.targetCamera = targetCamera;
         _player.aspectRatio = VideoAspectRatio.FitInside;
         _player.audioOutputMode = VideoAudioOutputMode.AudioSource;
         _player.EnableAudioTrack(0, true);
@@ -68,8 +68,8 @@ public class IntroCutscenePlayer : MonoBehaviour
 
     private void Update()
     {
-        var kb = Keyboard.current;
-        if (kb != null && kb.escapeKey.wasPressedThisFrame) Finish();
+        var keyboard = Keyboard.current;
+        if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame) Finish();
     }
 
     public void Finish()
@@ -78,14 +78,7 @@ public class IntroCutscenePlayer : MonoBehaviour
         _finishing = true;
         if (_player != null) _player.Stop();
 
-        if (ScenesManager.Instance != null)
-        {
-            ScenesManager.Instance.LoadSceneByName(nextSceneName);
-        }
-        else
-        {
-            UnityEngine.SceneManagement.SceneManager.LoadScene(nextSceneName);
-        }
+        SceneTransitionHandler.LoadScene(nextSceneName);
     }
 
     private void BuildUi()
@@ -103,22 +96,22 @@ public class IntroCutscenePlayer : MonoBehaviour
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1080);
 
-        var btnGo = new GameObject("SkipButton", typeof(RectTransform), typeof(Image), typeof(Button));
-        btnGo.transform.SetParent(canvasGo.transform, false);
-        var rt = (RectTransform)btnGo.transform;
-        rt.anchorMin = rt.anchorMax = rt.pivot = new Vector2(1f, 1f);
-        rt.anchoredPosition = new Vector2(-40f, -40f);
-        rt.sizeDelta = new Vector2(220f, 70f);
-        btnGo.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.6f);
-        btnGo.GetComponent<Button>().onClick.AddListener(Finish);
+        var skipButtonObject = new GameObject("SkipButton", typeof(RectTransform), typeof(Image), typeof(Button));
+        skipButtonObject.transform.SetParent(canvasGo.transform, false);
+        var buttonRect = (RectTransform)skipButtonObject.transform;
+        buttonRect.anchorMin = buttonRect.anchorMax = buttonRect.pivot = new Vector2(1f, 1f);
+        buttonRect.anchoredPosition = new Vector2(-40f, -40f);
+        buttonRect.sizeDelta = new Vector2(220f, 70f);
+        skipButtonObject.GetComponent<Image>().color = new Color(0f, 0f, 0f, 0.6f);
+        skipButtonObject.GetComponent<Button>().onClick.AddListener(Finish);
 
-        var txtGo = new GameObject("Label", typeof(RectTransform), typeof(Text));
-        txtGo.transform.SetParent(btnGo.transform, false);
-        var trt = (RectTransform)txtGo.transform;
-        trt.anchorMin = Vector2.zero;
-        trt.anchorMax = Vector2.one;
-        trt.offsetMin = trt.offsetMax = Vector2.zero;
-        var text = txtGo.GetComponent<Text>();
+        var labelObject = new GameObject("Label", typeof(RectTransform), typeof(Text));
+        labelObject.transform.SetParent(skipButtonObject.transform, false);
+        var labelRect = (RectTransform)labelObject.transform;
+        labelRect.anchorMin = Vector2.zero;
+        labelRect.anchorMax = Vector2.one;
+        labelRect.offsetMin = labelRect.offsetMax = Vector2.zero;
+        var text = labelObject.GetComponent<Text>();
         text.text = "Skip";
         text.alignment = TextAnchor.MiddleCenter;
         text.fontSize = 36;
