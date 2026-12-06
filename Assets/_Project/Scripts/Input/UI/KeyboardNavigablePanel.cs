@@ -1,5 +1,6 @@
 
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Erumperem.Progression;
 using UnityEngine;
@@ -90,6 +91,42 @@ public sealed class KeyboardNavigablePanel : MonoBehaviour
         if (!ActivePanels.Contains(this))
         {
             ActivePanels.Add(this);
+        }
+
+        StartCoroutine(ResetScrollPositionsAfterLayout());
+    }
+
+    private IEnumerator ResetScrollPositionsAfterLayout()
+    {
+        ResetScrollPositions();
+        yield return null;
+        Canvas.ForceUpdateCanvases();
+        ResetScrollPositions();
+    }
+
+    private void ResetScrollPositions()
+    {
+        ScrollRect[] scrolls = GetComponentsInChildren<ScrollRect>(true);
+
+        foreach (ScrollRect scroll in scrolls)
+        {
+            if (scroll == null || scroll.content == null)
+            {
+                continue;
+            }
+
+            scroll.StopMovement();
+            scroll.velocity = Vector2.zero;
+
+            if (scroll.vertical)
+            {
+                scroll.verticalNormalizedPosition = 1f;
+            }
+
+            if (scroll.horizontal)
+            {
+                scroll.horizontalNormalizedPosition = 0f;
+            }
         }
     }
 
