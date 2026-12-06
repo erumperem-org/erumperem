@@ -113,6 +113,14 @@ public static class UiNavigationEventDispatcher
         if (button != null && button.isActiveAndEnabled && button.IsInteractable())
         {
             button.onClick.Invoke();
+
+            // Botões de troca de cena (ex.: painéis de vitória/derrota) agem no pointer down, não no onClick.
+            if (source.TryGetComponent(out ChangeSceneButtonController sceneButton) && sceneButton.isActiveAndEnabled)
+            {
+                ((IPointerDownHandler)sceneButton).OnPointerDown(CreatePointerEventData(target));
+                return;
+            }
+
             CloseUnwiredExitButton(panel, source, button);
             return;
         }

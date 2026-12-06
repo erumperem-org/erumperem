@@ -38,17 +38,35 @@ namespace Erumperem.Combat.Runtime
 
             _session.BattleEnded = true;
             _session.NeedsPlayerInput = false;
-            AudioManager.instance?.PlayCombatOutcome(_session.State.Winner == Side.Allies);
-            clearSkillBarSelection?.Invoke();
-            clearAllCombatCheats?.Invoke();
-            _session.Simulator.EmitBattleEnded(_session.State);
-            LogLastEvents();
+            var alliesWon = _session.State.Winner == Side.Allies;
+
+            // BattleEnded já é true e nada volta a tentar: uma falha num passo não pode impedir o painel de abrir.
+            RunStep(() => AudioManager.instance?.PlayCombatOutcome(alliesWon));
+            RunStep(clearSkillBarSelection);
+            RunStep(clearAllCombatCheats);
+            RunStep(() => _session.Simulator.EmitBattleEnded(_session.State));
+            RunStep(LogLastEvents);
 
             // Notifica o bridge antes da UI: uma falha no painel não pode impedir o registo do resultado.
-            CombatExplorationBridge.Instance?.NotifyCombatEnded(
-                _session.State,
-                alliesWon: _session.State.Winner == Side.Allies);
+            RunStep(() => CombatExplorationBridge.Instance?.NotifyCombatEnded(_session.State, alliesWon));
+            RunStep(ShowOutcomePanel);
+            RunStep(() => _sessionHub?.RaiseCombatSessionClosed());
+        }
 
+        private static void RunStep(System.Action step)
+        {
+            try
+            {
+                step?.Invoke();
+            }
+            catch (System.Exception exception)
+            {
+                Debug.LogException(exception);
+            }
+        }
+
+        private void ShowOutcomePanel()
+        {
             if (_session.State.Winner == Side.Allies)
             {
                 _victoryPanel.SetActive(true);
@@ -73,8 +91,6 @@ namespace Erumperem.Combat.Runtime
             {
                 Debug.Log("Empate?");
             }
-
-            _sessionHub?.RaiseCombatSessionClosed();
         }
 
         private void LogLastEvents()

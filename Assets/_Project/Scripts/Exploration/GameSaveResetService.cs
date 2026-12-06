@@ -1,71 +1,66 @@
 using System;
 using System.IO;
-using System.Threading.Tasks;
 using Core.CharacterStats;
 using Core.Economy.Currency;
 using Core.SceneAllocation;
 using Erumperem.Progression;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 /// <summary>
-/// Ponto único de Reset Save (F5 e botão Reset em Settings): apaga todo o save, limpa o estado em memória
-/// dos singletons e carrega o menu principal.
+/// Ponto único para apagar o progresso: New Game (<see cref="WipeProgress"/>) e Reset Save (F5 e botão Reset em
+/// Settings), que além disso volta ao menu principal.
 /// </summary>
 public static class GameSaveResetService
 {
     public const string MainMenuSceneName = "_MainMenu";
 
-    private static bool _resetInProgress;
-
-    public static async void ResetSave() => await ResetSaveAsync();
-
-    public static async Task ResetSaveAsync()
+    /// <summary>Apaga todo o progresso e volta ao menu principal (de qualquer cena, inclusive o próprio menu).</summary>
+    public static void ResetSave()
     {
-        if (_resetInProgress)
-        {
-            return;
-        }
-
-        _resetInProgress = true;
-        try
-        {
-            await ResetInMemoryStateAsync();
-            await ClearPersistedFilesAsync();
-
-            var loadContext = ExplorationLoadContext.Instance;
-            if (loadContext != null)
-            {
-                await loadContext.ClearSaveAsync();
-            }
-
-            // Depois de apagar tudo, sempre volta ao menu principal (de qualquer cena, inclusive o próprio menu).
-            PauseTimeController.ForceResume();
-            SceneTransitionHandler.LoadScene(MainMenuSceneName);
-        }
-        finally
-        {
-            _resetInProgress = false;
-        }
+        WipeProgress();
+        PauseTimeController.ForceResume();
+        SceneTransitionHandler.LoadScene(MainMenuSceneName);
     }
 
-    private static async Task ResetInMemoryStateAsync()
+    /// <summary>
+    /// Apaga os ficheiros de save e o estado em memória dos singletons, sem trocar de cena. É síncrono para que a
+    /// próxima cena nunca leia um save meio apagado. O slot atual continua selecionado.
+    /// </summary>
+    public static void WipeProgress()
+    {
+        // Memória primeiro: alguns resets regravam o ficheiro, que é apagado logo a seguir.
+        RunStep(ResetInMemoryState);
+        RunStep(GameLocalSaveClearUtility.ClearAllKnownLocalSaveFiles);
+        RunStep(() => ClearDirectory(Path.Combine(Application.persistentDataPath, "Saves")));
+        RunStep(() => ClearDirectory(Path.Combine(Application.persistentDataPath, "ShopState")));
+        RunStep(ClearCurrentSlot);
+    }
+
+    private static void ResetInMemoryState()
     {
         CombatEntrySnapshotCache.Clear();
+        CombatExplorationBridge.ResetSessionState();
 
-        var inventorySaveSystem = PlayerInventorySaveSystem.Instance;
-        if (inventorySaveSystem != null)
+        // Estes dois limpam a memória antes do primeiro await; o ficheiro já é apagado por WipeProgress.
+        if (PlayerInventorySaveSystem.Instance != null)
         {
-            await inventorySaveSystem.DeletesSaveAsync();
+            _ = PlayerInventorySaveSystem.Instance.DeletesSaveAsync();
+        }
+
+        if (ExplorationLoadContext.Instance != null)
+        {
+            _ = ExplorationLoadContext.Instance.ClearSaveAsync();
         }
 
         var progression = PlayerProgressionService.Instance;
         if (progression != null)
         {
+            // ResetAllCharacters mantém o nível de propósito (item de reset da árvore); aqui ele também recomeça.
             progression.ResetAllCharacters();
+            progression.TrySetSharedSkillLevel(progression.InitialSharedSkillLevel);
         }
 
-        // Stats de personagem e alocação de objetos do slot ativo (ficheiros por slot, fora de persistentDataPath raiz).
+        // Stats de personagem e alocação de objetos do slot ativo.
         CharacterStatsRepository.DeleteFile();
         foreach (var allocation in UnityEngine.Object.FindObjectsByType<SceneObjectAllocationSaveSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None))
         {
@@ -78,35 +73,46 @@ public static class GameSaveResetService
         }
     }
 
-    private static async Task ClearPersistedFilesAsync()
+    /// <summary>Esvazia a pasta do slot (bosses, personagens, inventário, barras, tochas) sem desselecionar o slot.</summary>
+    private static void ClearCurrentSlot()
     {
-        await GameLocalSaveClearUtility.ClearAllKnownLocalSaveFilesAsync();
+        var slot = SaveSlotAccess.Data;
+        if (slot == null || !slot.HasSlotSelected)
+        {
+            Debug.LogWarning("[SAVE] Nenhum slot selecionado — pasta do slot não foi limpa.");
+            return;
+        }
 
-        var savesDirectory = Path.Combine(Application.persistentDataPath, "Saves");
+        ClearDirectory(slot.SlotDirectory);
+        Directory.CreateDirectory(slot.SlotDirectory);
+
+        // Re-seleciona o mesmo slot para quem guarda estado em memória (ex.: loja rotativa) reler o slot vazio.
+        slot.SetSlot(slot.SlotIndex, slot.SlotDirectory);
+    }
+
+    private static void ClearDirectory(string directory)
+    {
+        if (!Directory.Exists(directory))
+        {
+            return;
+        }
+
+        // Um ficheiro em uso não pode impedir a limpeza dos restantes.
+        foreach (var file in Directory.GetFiles(directory, "*", SearchOption.AllDirectories))
+        {
+            RunStep(() => File.Delete(file));
+        }
+    }
+
+    private static void RunStep(Action step)
+    {
         try
         {
-            if (Directory.Exists(savesDirectory))
-            {
-                await Task.Run(() =>
-                {
-                    foreach (var file in Directory.GetFiles(savesDirectory, "*", SearchOption.AllDirectories))
-                    {
-                        File.Delete(file);
-                    }
-
-                    foreach (var directory in Directory.GetDirectories(savesDirectory, "*", SearchOption.AllDirectories))
-                    {
-                        if (Directory.Exists(directory))
-                        {
-                            Directory.Delete(directory, true);
-                        }
-                    }
-                });
-            }
+            step();
         }
         catch (Exception exception)
         {
-            Debug.LogWarning($"[SAVE] Falha ao limpar '{savesDirectory}': {exception.Message}");
+            Debug.LogWarning($"[SAVE] Falha ao limpar o save: {exception}");
         }
     }
 }

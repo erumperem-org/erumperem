@@ -9,7 +9,7 @@ using InteractionSystem;
 /// Arquivo: {SlotDirectory}/Bosses/{bossId}.json
 ///   - Sem arquivo ........................ não derrotado  -> disponível (valor de startAvailable)
 ///   - Arquivo com defeated = false ....... não derrotado  -> disponível
-///   - Arquivo com defeated = true ........ derrotado      -> indisponível
+///   - Arquivo com defeated = true ........ derrotado      -> indisponível e oculto
 ///
 /// O bossId é gerado/validado pelo BossInteractableEditor (único na cena),
 /// mas pode ser ajustado manualmente no Inspector.
@@ -72,6 +72,7 @@ public class BossInteractable : InteractableBase
 
         // Há arquivo: derrotado = indisponível, não derrotado = disponível.
         SetAvailable(!IsDefeated);
+        HideIfDefeated();
     }
 
     /// <summary>Chame quando o boss for vencido. Salva no slot e bloqueia a interação.</summary>
@@ -81,6 +82,19 @@ public class BossInteractable : InteractableBase
         WriteState(true);
         SetAvailable(false);
         Defeated?.Invoke(this);
+        HideIfDefeated();
+    }
+
+    /// <summary>
+    /// Boss derrotado some do overworld (modelo, colisor e sensor). O estado continua legível com o objeto
+    /// inativo, então mapa e BossProgressManager não são afetados.
+    /// </summary>
+    private void HideIfDefeated()
+    {
+        if (IsDefeated)
+        {
+            gameObject.SetActive(false);
+        }
     }
 
     protected override void OnInteractionStarted(IInteractionContext context)
@@ -107,7 +121,15 @@ public class BossInteractable : InteractableBase
         combatCaller.BeginCombat();
     }
 
-    private string GetFilePath()
+    /// <summary>
+    /// Grava no slot atual que o boss foi derrotado, sem precisar do BossInteractable carregado
+    /// (o combate acontece noutra cena; o overworld lê o arquivo ao recarregar).
+    /// </summary>
+    public static bool SaveDefeated(string bossId) => WriteState(bossId, true);
+
+    private string GetFilePath() => GetFilePath(bossId);
+
+    private static string GetFilePath(string bossId)
     {
         var slot = SaveSlotAccess.Data;
         if (slot == null || !slot.HasSlotSelected || string.IsNullOrWhiteSpace(bossId))
@@ -120,23 +142,27 @@ public class BossInteractable : InteractableBase
         return Path.Combine(slot.SlotDirectory, FolderName, safeId + ".json");
     }
 
-    private void WriteState(bool defeated)
+    private void WriteState(bool defeated) => WriteState(bossId, defeated);
+
+    private static bool WriteState(string bossId, bool defeated)
     {
-        string path = GetFilePath();
+        string path = GetFilePath(bossId);
         if (path == null)
         {
-            Debug.LogWarning($"[{nameof(BossInteractable)}] Sem slot selecionado ou bossId vazio - estado não salvo.", this);
-            return;
+            Debug.LogWarning($"[{nameof(BossInteractable)}] Sem slot selecionado ou bossId vazio - estado não salvo.");
+            return false;
         }
 
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(path));
             File.WriteAllText(path, JsonUtility.ToJson(new BossSaveData { defeated = defeated }));
+            return true;
         }
         catch (Exception e)
         {
-            Debug.LogError($"[{nameof(BossInteractable)}] Falha ao salvar '{path}': {e.Message}", this);
+            Debug.LogError($"[{nameof(BossInteractable)}] Falha ao salvar '{path}': {e.Message}");
+            return false;
         }
     }
 }
