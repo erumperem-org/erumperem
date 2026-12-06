@@ -55,7 +55,7 @@ PrefabInstance:
     - target: {fileID: 5866666021909216657, guid: ca49f35ed0244844894728a4e69b12b6, type: 3}
       propertyPath: m_Controller
       value: 
-      objectReference: {fileID: 9100000, guid: f4bbb9e35e0d78846a659d51c94f725e, type: 2}
+      objectReference: {fileID: 9100000, guid: 4f8ec9923aadd1349a3a7d93705f4259, type: 2}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
@@ -121,6 +121,7 @@ MonoBehaviour:
   unitAnimator: {fileID: 2489166216286130218}
   idleStateName: Idle
   attackStateName: Attack
+  hardAttackStateName: HardAttack
   hitTakenStateName: HitTaken
   deathStateName: Death
   crossFadeSeconds: 0.08
@@ -136,6 +137,13 @@ MonoBehaviour:
   hitTakenVfxOffset: {x: 0, y: 0, z: 0}
   destroySpawnedHitVfx: 1
   destroyHitVfxAfterSeconds: 5
+  idleSfx: []
+  attackSfx: []
+  hardAttackSfx: []
+  hitTakenSfx: []
+  deathSfx: []
+  sfxVolume: 1
+  maxIdleToAttackSfxDelaySeconds: 0.8
 --- !u!114 &5685059045974482966
 MonoBehaviour:
   m_ObjectHideFlags: 0
