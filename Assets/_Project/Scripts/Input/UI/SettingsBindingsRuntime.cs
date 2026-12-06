@@ -75,7 +75,7 @@ public sealed class SettingsBindingsRuntime : MonoBehaviour
         }
 
         EnsureLauncherLayout();
-        CreateRestoreSettingsButton();
+        BindRestoreSettingsButton();
         ResetSettingsFirstPage();
         StartCoroutine(ResetSettingsScrollsAfterLayout());
         StartRestoreButtonReveal();
@@ -97,10 +97,7 @@ public sealed class SettingsBindingsRuntime : MonoBehaviour
             restoreButtonRevealCoroutine = null;
         }
 
-        if (restoreSettingsButton != null)
-        {
-            restoreSettingsButton.SetActive(false);
-        }
+        HideRestoreButton();
 
         if (overlay != null)
         {
@@ -138,7 +135,7 @@ public sealed class SettingsBindingsRuntime : MonoBehaviour
 
             if (shouldHide)
             {
-                restoreSettingsButton.SetActive(false);
+                HideRestoreButton();
             }
         }
 
@@ -202,7 +199,7 @@ public sealed class SettingsBindingsRuntime : MonoBehaviour
             return;
         }
 
-        restoreSettingsButton.SetActive(false);
+        HideRestoreButton();
 
         if (panelTransition == null)
         {
@@ -252,7 +249,7 @@ public sealed class SettingsBindingsRuntime : MonoBehaviour
             restoreSettingsButton != null &&
             (panelTransition == null || !panelTransition.IsClosing))
         {
-            restoreSettingsButton.SetActive(true);
+            ShowRestoreButton();
         }
 
         restoreButtonRevealCoroutine = null;
@@ -430,95 +427,66 @@ public sealed class SettingsBindingsRuntime : MonoBehaviour
         }
     }
 
-    private void CreateRestoreSettingsButton()
+    private void BindRestoreSettingsButton()
     {
-        Transform existing = transform.Find("BtnRestoreSettingsDefaults");
+        Transform buttonTransform = transform.Find("BtnRestoreSettingsDefaults");
 
-        if (existing != null)
+        if (buttonTransform == null)
         {
-            restoreSettingsButton = existing.gameObject;
+            restoreSettingsButton = null;
+            Debug.LogWarning("[SettingsBindingsRuntime] BtnRestoreSettingsDefaults not found in SettingsPanel prefab.", this);
             return;
         }
 
-        Transform backTransform = transform.Find("BtnBack");
+        restoreSettingsButton = buttonTransform.gameObject;
+        Button button = restoreSettingsButton.GetComponent<Button>();
 
-        Button backButton = backTransform != null
-            ? backTransform.GetComponent<Button>()
-            : null;
-
-        RectTransform backRect = backTransform != null
-            ? backTransform.GetComponent<RectTransform>()
-            : null;
-
-        Image backImage = backTransform != null
-            ? backTransform.GetComponent<Image>()
-            : null;
-
-        TMP_Text backText = backTransform != null
-            ? backTransform.GetComponentInChildren<TMP_Text>(true)
-            : null;
-
-        if (backButton == null ||
-            backRect == null ||
-            backImage == null ||
-            backText == null)
+        if (button == null)
         {
-            Debug.LogWarning(
-                "[SettingsBindingsRuntime] Back button style is not available.",
-                this
-            );
-
+            Debug.LogWarning("[SettingsBindingsRuntime] BtnRestoreSettingsDefaults needs a Button component.", restoreSettingsButton);
             return;
         }
 
-        GameObject buttonObject = new GameObject(
-            "BtnRestoreSettingsDefaults",
-            typeof(RectTransform),
-            typeof(CanvasRenderer),
-            typeof(Image),
-            typeof(Button)
-        );
-
-        buttonObject.SetActive(false);
-        buttonObject.layer = 5;
-        buttonObject.transform.SetParent(transform, false);
-
-        restoreSettingsButton = buttonObject;
-
-        RectTransform rect = buttonObject.GetComponent<RectTransform>();
-
-        rect.anchorMin = backRect.anchorMin;
-        rect.anchorMax = backRect.anchorMax;
-        rect.pivot = new Vector2(1f, 0.5f);
-        rect.anchoredPosition3D = new Vector3(-280.3f, -31f, 0f);
-        rect.sizeDelta = new Vector2(265f, 62f);
-        rect.localRotation = Quaternion.identity;
-        rect.localScale = Vector3.one;
-
-        Image image = buttonObject.GetComponent<Image>();
-        CopyImageStyle(backImage, image);
-
-        Button button = buttonObject.GetComponent<Button>();
-
-        button.transition = backButton.transition;
-        button.colors = backButton.colors;
-        button.spriteState = backButton.spriteState;
-        button.targetGraphic = image;
+        button.onClick.RemoveListener(RestoreAllSettingsDefaults);
         button.onClick.AddListener(RestoreAllSettingsDefaults);
+    }
 
-        TMP_Text title = CreateText(
-            buttonObject.transform,
-            "Text (TMP)",
-            "RESTORE DEFAULTS",
-            backText,
-            21f,
-            TextAlignmentOptions.Center
-        );
+    private void HideRestoreButton()
+    {
+        if (restoreSettingsButton == null)
+        {
+            return;
+        }
 
-        Stretch(title.rectTransform, Vector2.zero, Vector2.one);
-        title.rectTransform.offsetMin = new Vector2(7f, 3f);
-        title.rectTransform.offsetMax = new Vector2(-7f, -3f);
-        EnableAutosize(title, 15f, 21f);
+        CanvasGroup group = restoreSettingsButton.GetComponent<CanvasGroup>();
+
+        if (group != null)
+        {
+            group.alpha = 0f;
+            group.interactable = false;
+            group.blocksRaycasts = false;
+        }
+
+        restoreSettingsButton.SetActive(false);
+    }
+
+    private void ShowRestoreButton()
+    {
+        if (restoreSettingsButton == null)
+        {
+            return;
+        }
+
+        CanvasGroup group = restoreSettingsButton.GetComponent<CanvasGroup>();
+
+        if (group != null)
+        {
+            group.alpha = 1f;
+            group.interactable = true;
+            group.blocksRaycasts = true;
+        }
+
+        restoreSettingsButton.SetActive(true);
     }
 
     private void ResetSettingsFirstPage()

@@ -40,6 +40,37 @@ public sealed class KeyboardNavigablePanel : MonoBehaviour
     [SerializeField] private bool wrapNavigation = true;
     [SerializeField] private int navigationPriority;
 
+    [Serializable]
+    private sealed class PageResetGroup
+    {
+        [SerializeField] private GameObject firstPage;
+        [SerializeField] private GameObject[] otherPages;
+
+        public void Reset()
+        {
+            if (firstPage == null)
+            {
+                return;
+            }
+
+            if (otherPages != null)
+            {
+                foreach (GameObject page in otherPages)
+                {
+                    if (page != null && page != firstPage)
+                    {
+                        page.SetActive(false);
+                    }
+                }
+            }
+
+            firstPage.SetActive(true);
+        }
+    }
+
+    [Header("Page Reset")]
+    [SerializeField] private PageResetGroup[] additionalPageGroups;
+
     private static readonly List<KeyboardNavigablePanel> ActivePanels = new List<KeyboardNavigablePanel>();
     private static long _nextActivationOrder;
     private long _activationOrder;
@@ -93,7 +124,74 @@ public sealed class KeyboardNavigablePanel : MonoBehaviour
             ActivePanels.Add(this);
         }
 
+        ResetFirstPages();
         StartCoroutine(ResetScrollPositionsAfterLayout());
+
+        if (name.IndexOf("SkillTree", StringComparison.OrdinalIgnoreCase) >= 0)
+        {
+            StartCoroutine(ResetSkillTreeFirstCharacter());
+        }
+    }
+
+    private void ResetFirstPages()
+    {
+        if (string.Equals(name, "SettingsPanel", StringComparison.OrdinalIgnoreCase))
+        {
+            ResetNamedPageGroup("PaperBG/ViewPanel", "GraphicsPanel", "AudioPanel", "GameplayPanel");
+        }
+        else if (string.Equals(name, "ExtrasPanel", StringComparison.OrdinalIgnoreCase))
+        {
+            ResetNamedPageGroup("PaperBG/ViewPanel", "HelpView", "FeaturesView", "AlmanacView");
+        }
+
+        if (additionalPageGroups != null)
+        {
+            foreach (PageResetGroup group in additionalPageGroups)
+            {
+                group?.Reset();
+            }
+        }
+    }
+
+    private void ResetNamedPageGroup(string parentPath, string firstName, params string[] otherNames)
+    {
+        Transform pageContainer = transform.Find(parentPath);
+
+        if (pageContainer == null)
+        {
+            return;
+        }
+
+        Transform firstPage = pageContainer.Find(firstName);
+
+        if (firstPage == null)
+        {
+            return;
+        }
+
+        foreach (string pageName in otherNames)
+        {
+            Transform page = pageContainer.Find(pageName);
+
+            if (page != null)
+            {
+                page.gameObject.SetActive(false);
+            }
+        }
+
+        firstPage.gameObject.SetActive(true);
+    }
+
+    private IEnumerator ResetSkillTreeFirstCharacter()
+    {
+        yield return null;
+
+        SkillTreeView skillTreeView = GetComponentInChildren<SkillTreeView>(true);
+
+        if (skillTreeView != null && skillTreeView.isActiveAndEnabled)
+        {
+            skillTreeView.SelectCharacterByIndex(0);
+        }
     }
 
     private IEnumerator ResetScrollPositionsAfterLayout()
