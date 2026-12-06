@@ -1,8 +1,14 @@
 using System;
 using System.IO;
 using UnityEngine;
+using UnityEngine.EventSystems;
 
-public sealed class SaveFileWiper : MonoBehaviour
+/// <summary>
+/// Wipes the save when its button (New Game) is pressed. It acts on pointer down because
+/// ChangeSceneButtonController starts the scene fade on pointer down, and that fade swallows the click.
+/// Keyboard/gamepad reach it through Button.onClick (ClearAll).
+/// </summary>
+public sealed class SaveFileWiper : MonoBehaviour, IPointerDownHandler
 {
     [Header("References")]
     [SerializeField] private SaveSlotManager saveSlotManager;
@@ -37,6 +43,9 @@ public sealed class SaveFileWiper : MonoBehaviour
         int slotIndex = currentSlot.SlotIndex;
 
         saveSlotManager.DeleteSlot(slotIndex);
+
+        // Deleting clears the selection; without a selected slot nothing would be saved afterwards.
+        saveSlotManager.SelectSlot(slotIndex);
 
         Debug.Log(
             $"[SaveFileWiper] Deletion requested for slot {slotIndex}.",
@@ -80,12 +89,13 @@ public sealed class SaveFileWiper : MonoBehaviour
         }
     }
 
-    // Executes both operations.
-    public void ClearAll()
-    {
-        DeleteCurrentSlot();
-        ClearSavesDirectory();
-    }
+    public void OnPointerDown(PointerEventData eventData) => ClearAll();
+
+    // Wipes all progress (files and in-memory state), keeping the current slot selected.
+    public void ClearAll() => GameSaveResetService.WipeProgress();
+
+    // Method name still referenced by MainMenuPanel.prefab.
+    public void WipeAllSaves() => ClearAll();
 
 #if UNITY_EDITOR
     [UnityEditor.CustomEditor(typeof(SaveFileWiper))]

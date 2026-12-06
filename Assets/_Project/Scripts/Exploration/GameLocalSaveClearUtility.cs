@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Threading.Tasks;
 using Services.DebugUtilities;
 using UnityEngine;
 
@@ -10,14 +9,14 @@ using UnityEngine;
 /// </summary>
 public static class GameLocalSaveClearUtility
 {
-    public static async Task ClearAllKnownLocalSaveFilesAsync()
+    public static void ClearAllKnownLocalSaveFiles()
     {
         var persistentRoot = Application.persistentDataPath;
         var relativePaths = BuildKnownSaveRelativePaths();
 
         foreach (var relativePath in relativePaths)
         {
-            await TryDeleteFileAsync(Path.Combine(persistentRoot, relativePath));
+            TryDeleteFile(Path.Combine(persistentRoot, relativePath));
         }
 
         LoggerService.PrintLogMessage(LogLevel.Debug,
@@ -32,6 +31,7 @@ public static class GameLocalSaveClearUtility
             Path.Combine("Saves", "exploration_save.json"),
             "inventory_losable.json",
             "inventory_permanent.json",
+            "inventory_default.json",
             "wallet.json",
             "skilllevelup_shop.json",
             Path.Combine("Saves", "enemy_almanac.json"),
@@ -40,7 +40,7 @@ public static class GameLocalSaveClearUtility
         };
     }
 
-    static async Task TryDeleteFileAsync(string fullPath)
+    static void TryDeleteFile(string fullPath)
     {
         try
         {
@@ -49,7 +49,7 @@ public static class GameLocalSaveClearUtility
                 return;
             }
 
-            await Task.Run(() => File.Delete(fullPath));
+            File.Delete(fullPath);
         }
         catch (Exception exception)
         {
