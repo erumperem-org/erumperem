@@ -7,12 +7,15 @@ using UnityEngine.Video;
 
 /// <summary>
 /// Toca a cutscene de introdução (New Game) em tela cheia, com botão Skip e Esc.
-/// Tudo é construído em runtime; ao terminar/pular carrega o Overworld pela transição existente.
+/// O botão Skip vem de skipButtonPrefab (se atribuído) ou é construído em runtime; ao terminar/pular carrega o Overworld pela transição existente.
 /// </summary>
 public class IntroCutscenePlayer : MonoBehaviour
 {
     [SerializeField] private VideoClip clip;
     [SerializeField] private string nextSceneName = ExplorationSceneNames.LegacyOverworld;
+
+    [Tooltip("Prefab do botão Skip (precisa de um Button na raiz). Vazio = cria o botão padrão por código.")]
+    [SerializeField] private Button skipButtonPrefab;
 
     private bool _finishing;
     private VideoPlayer _player;
@@ -95,6 +98,13 @@ public class IntroCutscenePlayer : MonoBehaviour
         var scaler = canvasGo.GetComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920, 1080);
+
+        if (skipButtonPrefab != null)
+        {
+            var skipButton = Instantiate(skipButtonPrefab, canvasGo.transform, false);
+            skipButton.onClick.AddListener(Finish);
+            return;
+        }
 
         var skipButtonObject = new GameObject("SkipButton", typeof(RectTransform), typeof(Image), typeof(Button));
         skipButtonObject.transform.SetParent(canvasGo.transform, false);
