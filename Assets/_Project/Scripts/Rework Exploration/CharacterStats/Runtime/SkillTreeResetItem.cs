@@ -7,9 +7,9 @@ using Services.DebugUtilities;
 namespace Core.CharacterStats
 {
     /// <summary>
-    /// Skill tree reset item. Effect is intentionally empty for now — the
-    /// real skill tree system does not exist yet. The intended call is left
-    /// commented below, ready to be wired in once that system is available.
+    /// Skill tree reset item: immediately removes the unlocked skills of one
+    /// character (or of all of them, with the General scope). The shared skill
+    /// level is kept, so every point can be spent again.
     ///
     /// Create via: Assets → Create → Character Stats → Skill Tree Reset Item
     /// </summary>
@@ -18,31 +18,42 @@ namespace Core.CharacterStats
     {
         [SerializeField] private SkillTreeResetScope _scope = SkillTreeResetScope.General;
         public SkillTreeResetScope Scope => _scope;
-        [Tooltip("Only used when Scope is CharacterSpecific. Placeholder id, same caveat as CharacterIdentityResolver.")]
+        [Tooltip("Only used when Scope is CharacterSpecific.")]
         public AllyCharacterStatDefinition TargetCharacter;
 
-        public override void ExecuteItemEffect()
+        public override void ExecuteItemEffect() => TryUse(out _);
+
+        public override bool TryUse(out string message)
         {
+            message = "This item cannot be used right now.";
+
             var progression = PlayerProgressionService.Instance;
             if (progression == null)
             {
-                LoggerService.PrintLogMessage(LogLevel.Error, "[SkillTreeResetItem] PlayerProgressionService não encontrado na cena.", LogCategory.Interaction);
-                return;
+                LogError("PlayerProgressionService não encontrado na cena.");
+                return false;
             }
-            if (Scope == SkillTreeResetScope.CharacterSpecific)
+
+            if (Scope == SkillTreeResetScope.General)
             {
-                if (TargetCharacter == null)
-                {
-                    LoggerService.PrintLogMessage(LogLevel.Error, "[SkillTreeResetItem] TargetCharacter não definido para Scope CharacterSpecific.", LogCategory.Interaction);
-                    return;
-                }
-                progression.ResetCharacter(TargetCharacter.CharacterId);
-                return;
+                progression.ResetAllCharacters();
+                message = "The skill trees of all characters were reset. Their skill points are available again.";
+                return true;
             }
-            else
+
+            // A árvore é indexada pelo id de progressão ("matsuda"), que difere do CharacterId ("Maria").
+            if (TargetCharacter == null || string.IsNullOrWhiteSpace(TargetCharacter.ProgressionCharacterId))
             {
-                progression.ResetAllCharacters(); LoggerService.PrintLogMessage(LogLevel.Debug, "[SkillTreeResetItem] Arquivo de progressão inteiro resetado.", LogCategory.Interaction);
+                LogError("TargetCharacter sem ProgressionCharacterId para Scope CharacterSpecific.");
+                return false;
             }
+
+            progression.ResetCharacter(TargetCharacter.ProgressionCharacterId);
+            message = $"The skill tree of {TargetCharacter.DisplayName} was reset. Its skill points are available again.";
+            return true;
         }
+
+        private void LogError(string text) =>
+            LoggerService.PrintLogMessage(LogLevel.Error, $"[SkillTreeResetItem:{name}] {text}", LogCategory.Interaction);
     }
 }
