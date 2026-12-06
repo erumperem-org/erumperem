@@ -11,7 +11,7 @@ namespace Erumperem.Combat
     /// <summary>
     /// UI do slider de corrupção: não altera layout do <see cref="Slider.fillRect"/> (evita conflito com stretch do Slider).
     /// Anima só <see cref="Slider.value"/> + piscar de cor no fill (DOTween).
-    /// Presentation is 0–100; the real world value may exceed 200.
+    /// Presentation is 0–200; the real world value may exceed 200.
     /// The tier icon beside the bar explains the current tier, and each skull mark along the bar (<c>Lvl1</c>–<c>Lvl4</c>)
     /// explains what its tier does — both only while the mouse is over them.
     /// Expõe <see cref="PresentedCorruptionTier"/> e o evento <see cref="TierPresented"/> para quem reage ao tier atual.
@@ -35,7 +35,7 @@ namespace Erumperem.Combat
         [Tooltip("Opcional: se vazio, tenta o componente na cena.")]
         [SerializeField] private CombatSessionHub combatSessionHub;
 
-        [Tooltip("Ignored at runtime. Presentation is always 0–100 (real corruption may exceed 200).")]
+        [Tooltip("Ignored at runtime. Presentation is always 0–200 (real corruption may exceed 200).")]
         [SerializeField] private float maxCorruptionForSliderNormalization = 100f;
 
         [Header("Fill (piscar durante o movimento — só cor, sem escala/layout)")]
@@ -196,10 +196,29 @@ namespace Erumperem.Combat
 
             HideTierMarkHoverPanel();
             var markBottomWorld = mark.TransformPoint(new Vector3(mark.rect.center.x, mark.rect.yMin, 0f));
-            hoverRoot.localPosition = transform.InverseTransformPoint(markBottomWorld) + new Vector3(0f, -6f, 0f);
+            var panelPosition = transform.InverseTransformPoint(markBottomWorld) + new Vector3(0f, -6f, 0f);
+            panelPosition.x = ClampPanelXInsideCanvas(hoverRoot, panelPosition.x);
+            hoverRoot.localPosition = panelPosition;
             hoverRoot.SetAsLastSibling();
             ShowHoverRoot(hoverRoot);
             _shownTierMarkHoverPanel = hoverRoot;
+        }
+
+        /// <summary>As caveiras dos tiers 3 e 4 ficam no fim da barra: o balão não pode sair pela lateral da tela.</summary>
+        private float ClampPanelXInsideCanvas(RectTransform panel, float panelX)
+        {
+            var parentCanvas = GetComponentInParent<Canvas>();
+            if (parentCanvas == null)
+            {
+                return panelX;
+            }
+
+            var canvasRect = (RectTransform)parentCanvas.rootCanvas.transform;
+            var canvasLeft = transform.InverseTransformPoint(canvasRect.TransformPoint(new Vector3(canvasRect.rect.xMin, 0f, 0f))).x;
+            var canvasRight = transform.InverseTransformPoint(canvasRect.TransformPoint(new Vector3(canvasRect.rect.xMax, 0f, 0f))).x;
+            var minX = canvasLeft - panel.rect.xMin;
+            var maxX = canvasRight - panel.rect.xMax;
+            return minX <= maxX ? Mathf.Clamp(panelX, minX, maxX) : panelX;
         }
 
         private void HideTierMarkHoverPanel()

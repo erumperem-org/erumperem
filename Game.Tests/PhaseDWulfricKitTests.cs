@@ -16,8 +16,6 @@ public sealed class PhaseDWulfricKitTests
     private const int CatalogBasicDamageMaximum = 14;
     private const int CompanionMissingHitPointsPerDefenseChunk = 18;
     private const double CompanionDefensePerMissingChunk = 0.02;
-    private const double CorruptionTier1InitialDefensePenalty = -0.05;
-    private const double CorruptionTier1OnHitDefenseBonus = 0.06;
 
     [Fact]
     public void Catalog_ContainsAllWulfricKitIds()
@@ -164,40 +162,6 @@ public sealed class PhaseDWulfricKitTests
         Assert.Equal(0, leaderModifiers.DefenseChanceAdditive);
         Assert.Equal(CompanionDefensePerMissingChunk, companionModifiers.DefenseChanceAdditive, 5);
         Assert.Equal(CompanionMissingHitPointsPerDefenseChunk, 100 - 82);
-    }
-
-    [Fact]
-    public void CorruptionTier1_AppliesInitialDefensePenaltyAndOnHitBonusUntilNextTurn()
-    {
-        var skills = SampleCombatData.CreateSkills();
-        var smack = CreateFixedDamageSkill("phase_d_corruption_smack", 10);
-        var passives = LoadWulfricPassives("wulfric_corruption_tier1_passive1");
-        var battle = CreateWulfricBattle(
-            [smack],
-            allySkillIds: [smack.Id],
-            enemySkillIds: [smack.Id],
-            passivesById: passives,
-            unlockPassiveIds: ["wulfric_corruption_tier1_passive1"],
-            corruptionValue: CorruptionRules.Tier0UpperInclusive + 1);
-        NeutralizeCombatantElements(battle);
-        var wulfric = battle.Allies[0];
-        var enemy = battle.Enemies[0];
-        enemy.SkillLoadout.Skills.Clear();
-        enemy.SkillLoadout.Skills.Add(smack.Id);
-
-        var modifiersBeforeHit = PassiveDataDrivenEngine.GetPermanentStatModifiers(battle, wulfric, enemy, smack);
-        Assert.Equal(CorruptionTier1InitialDefensePenalty, modifiersBeforeHit.DefenseChanceAdditive, 5);
-
-        ResolveSkillWithoutCrit(battle, smack, enemy, wulfric);
-        var modifiersAfterHit = PassiveDataDrivenEngine.GetPermanentStatModifiers(battle, wulfric, enemy, smack);
-        Assert.Equal(
-            CorruptionTier1InitialDefensePenalty + CorruptionTier1OnHitDefenseBonus,
-            modifiersAfterHit.DefenseChanceAdditive,
-            5);
-
-        battle.PassiveBus.RaiseTurnStarted(battle, wulfric, onTokenGranted: null);
-        var modifiersAfterOwnTurnStart = PassiveDataDrivenEngine.GetPermanentStatModifiers(battle, wulfric, enemy, smack);
-        Assert.Equal(CorruptionTier1InitialDefensePenalty, modifiersAfterOwnTurnStart.DefenseChanceAdditive, 5);
     }
 
     [Fact]

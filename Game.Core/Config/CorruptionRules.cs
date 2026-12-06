@@ -9,8 +9,8 @@ public static class CorruptionRules
 
     public const double Tier0UpperInclusive = 32;
     public const double Tier1UpperInclusive = 65;
-    public const double Tier2UpperInclusive = 98;
-    public const double Tier3UpperInclusive = 198;
+    public const double Tier2UpperInclusive = 99;
+    public const double Tier3UpperInclusive = 199;
 
     /// <summary>When <c>corruptionCost</c> is omitted from skill JSON.</summary>
     public const double DefaultSkillCorruptionCost = 1;
