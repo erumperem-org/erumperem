@@ -4939,11 +4939,6 @@ PrefabInstance:
     m_AddedGameObjects: []
     m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 7a564269fba03e7469e761f15e38bd39, type: 3}
---- !u!1 &252028420 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 5304945025543526430, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
-  m_PrefabInstance: {fileID: 2122725727}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &257593778
 GameObject:
   m_ObjectHideFlags: 0
@@ -14550,6 +14545,56 @@ Transform:
   - {fileID: 1563380516}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &339385820
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 339385821}
+  - component: {fileID: 339385822}
+  m_Layer: 0
+  m_Name: Buck
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &339385821
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 339385820}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1067488948}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &339385822
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 339385820}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55d9564dc11a60a4bb778d3a50cc00c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BarSystem.Bars.Health.PlayableCharacterHealthBarInstaller
+  _config: {fileID: 11400000, guid: 5f47e6042468bf84b8963e6a29b8be98, type: 2}
+  _sliderView: {fileID: 0}
+  _useRegen: 0
+  _regenPerSecond: 2
+  _useSmoothing: 1
+  _smoothingSpeed: 6
 --- !u!1 &345398772
 GameObject:
   m_ObjectHideFlags: 0
@@ -20210,11 +20255,6 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 1, y: 1, z: 1}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!1 &673798787 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 3615273954074965189, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
-  m_PrefabInstance: {fileID: 2122725727}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &673840184
 GameObject:
   m_ObjectHideFlags: 0
@@ -20354,7 +20394,7 @@ MonoBehaviour:
   playableCharactersHudViewElements:
     icon: {fileID: 1437385547}
     name: {fileID: 248226889}
-    healthBar: {fileID: 0}
+    healthBar: {fileID: 1623779328}
   playableCharacterController: {fileID: 2023599741}
   desiredCharacterRole: 0
 --- !u!224 &688278794 stripped
@@ -25993,11 +26033,6 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 1736772959509091028, guid: f5d90d5e314aca04cabafdff4fb61e89, type: 3}
   m_PrefabInstance: {fileID: 1918554050}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &845690861 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 3877805067440615093, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
-  m_PrefabInstance: {fileID: 2122725727}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &846104399
 GameObject:
   m_ObjectHideFlags: 0
@@ -26500,43 +26535,12 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 438890985114054976, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
   m_PrefabInstance: {fileID: 2122725727}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 252028420}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
---- !u!114 &872334832
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 252028420}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 58351b45cfc78854686fbae57b9a6ba5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BarSystem.View.UISliderBarView
-  _slider: {fileID: 872334830}
---- !u!114 &872334833
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 252028420}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 55d9564dc11a60a4bb778d3a50cc00c4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BarSystem.Bars.Health.PlayableCharacterHealthBarInstaller
-  _config: {fileID: 11400000, guid: 5f47e6042468bf84b8963e6a29b8be98, type: 2}
-  _sliderView: {fileID: 872334832}
-  _useRegen: 0
-  _regenPerSecond: 2
-  _useSmoothing: 1
-  _smoothingSpeed: 6
 --- !u!1 &876109272
 GameObject:
   m_ObjectHideFlags: 0
@@ -30671,6 +30675,56 @@ PrefabInstance:
       insertIndex: -1
       addedObject: {fileID: 1823693097}
   m_SourcePrefab: {fileID: 100100000, guid: 40d16a26ea203754181b6c5b03817652, type: 3}
+--- !u!1 &992248777
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 992248778}
+  - component: {fileID: 992248779}
+  m_Layer: 0
+  m_Name: Wulfric
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &992248778
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 992248777}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1067488948}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &992248779
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 992248777}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55d9564dc11a60a4bb778d3a50cc00c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BarSystem.Bars.Health.PlayableCharacterHealthBarInstaller
+  _config: {fileID: 11400000, guid: 5f47e6042468bf84b8963e6a29b8be98, type: 2}
+  _sliderView: {fileID: 0}
+  _useRegen: 0
+  _regenPerSecond: 2
+  _useSmoothing: 1
+  _smoothingSpeed: 6
 --- !u!1 &995456757
 GameObject:
   m_ObjectHideFlags: 0
@@ -31747,6 +31801,40 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 729cb7dd442a805479b7e074181a4d86, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::InteractionSystem.InteractionSensor
+--- !u!1 &1067488947
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1067488948}
+  m_Layer: 0
+  m_Name: HealthBarInstaller
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1067488948
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1067488947}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children:
+  - {fileID: 992248778}
+  - {fileID: 339385821}
+  - {fileID: 1842725558}
+  m_Father: {fileID: 787812843}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!114 &1069320473 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 835494372407433193, guid: 7b95f43684d440d4985deeb61457ef9f, type: 3}
@@ -33608,7 +33696,7 @@ MonoBehaviour:
   playableCharactersHudViewElements:
     icon: {fileID: 1585761603}
     name: {fileID: 1090172847}
-    healthBar: {fileID: 0}
+    healthBar: {fileID: 872334830}
   playableCharacterController: {fileID: 2023599741}
   desiredCharacterRole: 1
 --- !u!1 &1258719661
@@ -33742,43 +33830,12 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 8816087965557491691, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
   m_PrefabInstance: {fileID: 2122725727}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 845690861}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
---- !u!114 &1276208699
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 845690861}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 58351b45cfc78854686fbae57b9a6ba5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BarSystem.View.UISliderBarView
-  _slider: {fileID: 1276208697}
---- !u!114 &1276208700
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 845690861}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 55d9564dc11a60a4bb778d3a50cc00c4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BarSystem.Bars.Health.PlayableCharacterHealthBarInstaller
-  _config: {fileID: 11400000, guid: 5f47e6042468bf84b8963e6a29b8be98, type: 2}
-  _sliderView: {fileID: 1276208699}
-  _useRegen: 0
-  _regenPerSecond: 2
-  _useSmoothing: 1
-  _smoothingSpeed: 6
 --- !u!224 &1276530468 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 5877528385933395756, guid: 7e92c6c438f374f4096ad0cba847f140, type: 3}
@@ -39576,43 +39633,12 @@ MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 9053848113793162651, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
   m_PrefabInstance: {fileID: 2122725727}
   m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 673798787}
+  m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 67db9e8f0e2ae9c40bc1e2b64352a6b4, type: 3}
   m_Name: 
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Slider
---- !u!114 &1623779330
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 673798787}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 58351b45cfc78854686fbae57b9a6ba5, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BarSystem.View.UISliderBarView
-  _slider: {fileID: 1623779328}
---- !u!114 &1623779331
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 673798787}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 55d9564dc11a60a4bb778d3a50cc00c4, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::BarSystem.Bars.Health.PlayableCharacterHealthBarInstaller
-  _config: {fileID: 11400000, guid: 5f47e6042468bf84b8963e6a29b8be98, type: 2}
-  _sliderView: {fileID: 1623779330}
-  _useRegen: 0
-  _regenPerSecond: 2
-  _useSmoothing: 1
-  _smoothingSpeed: 6
 --- !u!224 &1631541735 stripped
 RectTransform:
   m_CorrespondingSourceObject: {fileID: 7592175222110330054, guid: 7e92c6c438f374f4096ad0cba847f140, type: 3}
@@ -41826,6 +41852,56 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 1204034002624240859, guid: 66707d4fb7b92274da182aa8ba1ed738, type: 3}
   m_PrefabInstance: {fileID: 1837981984}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &1842725556
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1842725558}
+  - component: {fileID: 1842725557}
+  m_Layer: 0
+  m_Name: Matsuda
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &1842725557
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1842725556}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 55d9564dc11a60a4bb778d3a50cc00c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::BarSystem.Bars.Health.PlayableCharacterHealthBarInstaller
+  _config: {fileID: 11400000, guid: 5f47e6042468bf84b8963e6a29b8be98, type: 2}
+  _sliderView: {fileID: 0}
+  _useRegen: 0
+  _regenPerSecond: 2
+  _useSmoothing: 1
+  _smoothingSpeed: 6
+--- !u!4 &1842725558
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1842725556}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1067488948}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1854566212
 GameObject:
   m_ObjectHideFlags: 0
@@ -46008,6 +46084,22 @@ PrefabInstance:
       propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 1068622635331759165, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1068622635331759165, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1068622635331759165, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 1068622635331759165, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 1226272337633831309, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
       propertyPath: m_AnchorMax.x
       value: 0
@@ -46071,6 +46163,22 @@ PrefabInstance:
     - target: {fileID: 1990273184760870918, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
       propertyPath: m_AnchoredPosition.y
       value: 0.0000076293945
+      objectReference: {fileID: 0}
+    - target: {fileID: 2134446942593327777, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2134446942593327777, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2134446942593327777, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 2134446942593327777, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2150705031660997712, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
       propertyPath: m_AnchorMax.y
@@ -46588,6 +46696,22 @@ PrefabInstance:
       propertyPath: m_AnchorMax.y
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 8641180159119234390, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8641180159119234390, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8641180159119234390, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8641180159119234390, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 8791489746601306616, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -46686,27 +46810,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 6301755581436205172, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
       insertIndex: -1
       addedObject: {fileID: 687909625}
-    - targetCorrespondingSourceObject: {fileID: 3615273954074965189, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1623779331}
-    - targetCorrespondingSourceObject: {fileID: 3615273954074965189, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1623779330}
     - targetCorrespondingSourceObject: {fileID: 3226458276593169583, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1256806978}
-    - targetCorrespondingSourceObject: {fileID: 5304945025543526430, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 872334833}
-    - targetCorrespondingSourceObject: {fileID: 5304945025543526430, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 872334832}
-    - targetCorrespondingSourceObject: {fileID: 3877805067440615093, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1276208700}
-    - targetCorrespondingSourceObject: {fileID: 3877805067440615093, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 1276208699}
     - targetCorrespondingSourceObject: {fileID: 9086453702299577293, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1479062025}
@@ -47579,11 +47685,11 @@ PrefabInstance:
     - target: {fileID: 4203706268503818498, guid: e3b91f0764e59b8418c6d6edc8d919b4, type: 3}
       propertyPath: healthBar
       value: 
-      objectReference: {fileID: 1276208700}
+      objectReference: {fileID: 1842725557}
     - target: {fileID: 4620893296750041691, guid: e3b91f0764e59b8418c6d6edc8d919b4, type: 3}
       propertyPath: healthBar
       value: 
-      objectReference: {fileID: 872334833}
+      objectReference: {fileID: 339385822}
     - target: {fileID: 5331942732110951333, guid: e3b91f0764e59b8418c6d6edc8d919b4, type: 3}
       propertyPath: m_Enabled
       value: 0
@@ -47591,7 +47697,7 @@ PrefabInstance:
     - target: {fileID: 5413326147932209236, guid: e3b91f0764e59b8418c6d6edc8d919b4, type: 3}
       propertyPath: healthBar
       value: 
-      objectReference: {fileID: 1623779331}
+      objectReference: {fileID: 992248779}
     - target: {fileID: 5827361068283595398, guid: e3b91f0764e59b8418c6d6edc8d919b4, type: 3}
       propertyPath: m_StaticEditorFlags
       value: 0
@@ -47757,6 +47863,9 @@ PrefabInstance:
     - {fileID: 1674701377237547198, guid: e3b91f0764e59b8418c6d6edc8d919b4, type: 3}
     - {fileID: 5721095157532873782, guid: e3b91f0764e59b8418c6d6edc8d919b4, type: 3}
     m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 2959059733711469591, guid: e3b91f0764e59b8418c6d6edc8d919b4, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1067488948}
     - targetCorrespondingSourceObject: {fileID: 5506308641533432735, guid: e3b91f0764e59b8418c6d6edc8d919b4, type: 3}
       insertIndex: -1
       addedObject: {fileID: 1871109640}
@@ -47996,7 +48105,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2375887193176016541, guid: 9375d7d6d0facec4f88559484ee62d47, type: 3}
       propertyPath: m_IsActive
-      value: 0
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 3161998757742060601, guid: 9375d7d6d0facec4f88559484ee62d47, type: 3}
       propertyPath: corruptionBarInstaller
@@ -48046,6 +48155,10 @@ PrefabInstance:
       propertyPath: wanderArea
       value: 
       objectReference: {fileID: 701522910}
+    - target: {fileID: 4862812290010140714, guid: 9375d7d6d0facec4f88559484ee62d47, type: 3}
+      propertyPath: safeAreaMargin
+      value: 5
+      objectReference: {fileID: 0}
     - target: {fileID: 4862812290010140714, guid: 9375d7d6d0facec4f88559484ee62d47, type: 3}
       propertyPath: playableCharacterController
       value: 
