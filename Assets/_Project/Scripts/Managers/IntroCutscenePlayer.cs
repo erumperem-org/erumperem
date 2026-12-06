@@ -2,6 +2,7 @@ using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.UI;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.UI;
 using UnityEngine.Video;
 
@@ -19,6 +20,39 @@ public class IntroCutscenePlayer : MonoBehaviour
 
     private bool _finishing;
     private VideoPlayer _player;
+    private Camera _cutsceneCamera;
+    private bool _hasCameraBackup;
+    private Rect _originalCameraRect;
+    private CameraClearFlags _originalClearFlags;
+    private Color _originalBackgroundColor;
+    private bool _originalRenderPostProcessing;
+
+    private void Awake()
+    {
+        // Volumes persistentes (criados em DontDestroyOnLoad) não devem
+        // escurecer/distorcer o vídeo da cutscene.
+        GraphicsSettingsService.SuppressCameraPostProcessing = true;
+    }
+
+    private void OnDestroy()
+    {
+        GraphicsSettingsService.SuppressCameraPostProcessing = false;
+
+        if (_cutsceneCamera == null || !_hasCameraBackup)
+        {
+            return;
+        }
+
+        _cutsceneCamera.rect = _originalCameraRect;
+        _cutsceneCamera.clearFlags = _originalClearFlags;
+        _cutsceneCamera.backgroundColor = _originalBackgroundColor;
+
+        var cameraData = _cutsceneCamera.GetComponent<UniversalAdditionalCameraData>();
+        if (cameraData != null)
+        {
+            cameraData.renderPostProcessing = _originalRenderPostProcessing;
+        }
+    }
 
     private void Start()
     {
@@ -32,6 +66,8 @@ public class IntroCutscenePlayer : MonoBehaviour
             targetCamera.clearFlags = CameraClearFlags.SolidColor;
             targetCamera.backgroundColor = Color.black;
         }
+
+        PrepareCutsceneCamera(targetCamera);
 
         BuildUi();
 
@@ -54,7 +90,9 @@ public class IntroCutscenePlayer : MonoBehaviour
         _player.clip = clip;
         _player.renderMode = VideoRenderMode.CameraFarPlane;
         _player.targetCamera = targetCamera;
-        _player.aspectRatio = VideoAspectRatio.FitInside;
+        // FitOutside preenche a tela inteira (recortando o excedente) em vez
+        // de criar faixas pretas em cima/embaixo quando o aspecto não bate.
+        _player.aspectRatio = VideoAspectRatio.FitOutside;
         _player.audioOutputMode = VideoAudioOutputMode.AudioSource;
         _player.EnableAudioTrack(0, true);
         _player.SetTargetAudioSource(0, audioSource);
@@ -67,6 +105,28 @@ public class IntroCutscenePlayer : MonoBehaviour
 
         if (clip == null) { Finish(); return; }
         _player.Play();
+    }
+
+    private void PrepareCutsceneCamera(Camera targetCamera)
+    {
+        _cutsceneCamera = targetCamera;
+        _originalCameraRect = targetCamera.rect;
+        _originalClearFlags = targetCamera.clearFlags;
+        _originalBackgroundColor = targetCamera.backgroundColor;
+        _hasCameraBackup = true;
+
+        targetCamera.rect = new Rect(0f, 0f, 1f, 1f);
+        targetCamera.clearFlags = CameraClearFlags.SolidColor;
+        targetCamera.backgroundColor = Color.black;
+
+        var cameraData = targetCamera.GetComponent<UniversalAdditionalCameraData>();
+        if (cameraData == null)
+        {
+            cameraData = targetCamera.gameObject.AddComponent<UniversalAdditionalCameraData>();
+        }
+
+        _originalRenderPostProcessing = cameraData.renderPostProcessing;
+        cameraData.renderPostProcessing = false;
     }
 
     private void Update()
