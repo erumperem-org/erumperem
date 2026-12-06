@@ -24,10 +24,10 @@ public class UnitTest1
     [InlineData(33, 1)]
     [InlineData(65, 1)]
     [InlineData(66, 2)]
-    [InlineData(98, 2)]
-    [InlineData(99, 3)]
-    [InlineData(198, 3)]
-    [InlineData(199, 4)]
+    [InlineData(99, 2)]
+    [InlineData(100, 3)]
+    [InlineData(199, 3)]
+    [InlineData(200, 4)]
     [InlineData(400, 4)]
     public void CorruptionTierCalculator_MatchesThresholds(double corruption, int expectedTier)
     {

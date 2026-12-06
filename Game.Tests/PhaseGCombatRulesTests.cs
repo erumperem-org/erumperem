@@ -106,12 +106,14 @@ public sealed class PhaseGCombatRulesTests
     }
 
     [Fact]
-    public void PresentedCorruptionSlider_ClampsAboveOneHundred_WhileRealValueCanExceedTwoHundred()
+    public void PresentedCorruptionSlider_ClampsAboveTwoHundred_WhileRealValueCanExceedIt()
     {
         Assert.Equal(100, CorruptionPresentation.ClampToPresentedSliderValue(100));
-        Assert.Equal(100, CorruptionPresentation.ClampToPresentedSliderValue(250));
+        Assert.Equal(200, CorruptionPresentation.ClampToPresentedSliderValue(250));
         Assert.Equal(4, CorruptionTierCalculator.GetTier(250));
-        Assert.Equal(1f, CorruptionPresentation.ToPresentedSliderNormalizedValue(199));
+        Assert.Equal(0.165f, CorruptionPresentation.ToPresentedSliderNormalizedValue(33), 5);
+        Assert.Equal(0.5f, CorruptionPresentation.ToPresentedSliderNormalizedValue(100));
+        Assert.Equal(1f, CorruptionPresentation.ToPresentedSliderNormalizedValue(250));
 
         var hoverMarkup = CorruptionPresentation.BuildTierHoverAuthoredMarkup(
             4,

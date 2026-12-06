@@ -37,6 +37,9 @@ namespace Erumperem.Combat
         /// <summary>Limite de espera pela câmara antes de mostrar o resultado (o painel nunca pode ficar preso nela).</summary>
         private const float MaxOutcomeCameraReturnSeconds = 5f;
 
+        /// <summary>Limite de espera (fora da pausa) pela última ação/morte antes de mostrar o resultado.</summary>
+        private const float MaxOutcomePresentationSeconds = 20f;
+
         [Header("Sessão (eventos)")]
         [Tooltip("Opcional: emite apresentação e hooks de turno. Use CombatSceneViewBinder na cena para ligar UI.")]
         [SerializeField] private CombatSessionHub _sessionHub;
@@ -718,6 +721,9 @@ namespace Erumperem.Combat
             // Stats de combate escritos na iniciativa deslocam o HP atual; reaplica o HP salvo do overworld.
             CombatExplorationBridge.Instance?.ReapplyCombatStartHitPoints(_runtime.State);
 
+            // Depois da iniciativa: CombatCharacterStatsRuntime reescreve os stats nesse evento.
+            CombatConsumableItems.ApplyPendingItems(_runtime.State);
+
             _turnAdvanceDriver.BeginRound(_runtime);
             _isBattleReady = true;
             _sessionHub?.RaiseCombatSessionReadyForUi(this);
@@ -850,8 +856,16 @@ namespace Erumperem.Combat
         private IEnumerator EndBattleWhenPresentationSettlesRoutine()
         {
             // Wait for the last action/death presentation to finish and for the camera to return.
+            var presentationWaitSeconds = 0f;
             while (_runtime != null && (_runtime.PresentationBusy || _runtime.DeathPresentationPending.Count > 0))
             {
+                if (presentationWaitSeconds >= MaxOutcomePresentationSeconds)
+                {
+                    Debug.LogWarning("[Combat] Apresentação final não terminou a tempo — mostrando o resultado mesmo assim.", this);
+                    break;
+                }
+
+                presentationWaitSeconds += PauseTimeController.IsPaused ? 0f : Time.unscaledDeltaTime;
                 yield return null;
             }
 

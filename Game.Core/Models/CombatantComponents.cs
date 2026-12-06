@@ -208,4 +208,7 @@ public sealed class Combatant
     /// Overworld Main maps to Leader, Companion to Companion. Enemies and summons stay None.
     /// </summary>
     public CombatantPartyRole PartyRole { get; set; } = CombatantPartyRole.None;
+
+    /// <summary>Fraction of the damage dealt by this combatant's skills that heals it (0.1 = 10%). Set by consumable items.</summary>
+    public double LifeStealFraction { get; set; }
 }

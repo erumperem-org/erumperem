@@ -15,8 +15,6 @@ public sealed class PhaseEBuckKitTests
     private const int CatalogRevolverDamageMinimum = 8;
     private const int CatalogRevolverDamageMaximum = 13;
     private const double TreeAccuracyBonus = 0.15;
-    private const double CorruptionTier1AccuracyPenalty = -0.05;
-    private const double CorruptionTier1CritChanceBonus = 0.03;
     private const double LeaderCritDamagePerCrit = 0.5;
 
     [Fact]
@@ -162,23 +160,6 @@ public sealed class PhaseEBuckKitTests
         ResolveSkillWithoutCrit(battle, revolverShot, companion, battle.Enemies[0]);
         Assert.Equal(2, companion.Tokens.GetStacks(TokenType.LuckyShot));
         Assert.Equal(0, leader.Tokens.GetStacks(TokenType.LuckyShot));
-    }
-
-    [Fact]
-    public void CorruptionTier1_AppliesAccuracyPenaltyAndCritChanceBonus()
-    {
-        var smack = CreateFixedDamageSkill("phase_e_corruption_smack", 10);
-        var passives = LoadBuckPassives("buck_corruption_tier1_passive1");
-        var battle = CreateBuckBattle(
-            [smack],
-            allySkillIds: [smack.Id],
-            passivesById: passives,
-            unlockPassiveIds: ["buck_corruption_tier1_passive1"],
-            corruptionValue: CorruptionRules.Tier0UpperInclusive + 1);
-        var buck = battle.Allies[0];
-        var modifiers = PassiveDataDrivenEngine.GetPermanentStatModifiers(battle, buck, battle.Enemies[0], smack);
-        Assert.Equal(CorruptionTier1AccuracyPenalty, modifiers.AccuracyAdditive, 5);
-        Assert.Equal(CorruptionTier1CritChanceBonus, modifiers.CritChanceAdditive, 5);
     }
 
     [Fact]

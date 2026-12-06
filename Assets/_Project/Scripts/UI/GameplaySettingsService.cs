@@ -27,6 +27,8 @@ public sealed class GameplaySettingsService : MonoBehaviour
     private const string CombatBottomPanelName = "BottonPanel";
     private const string CombatSkillsHudName = "Skills";
     private const string TorchThreatCanvasName = "TorchThreatCanvas";
+    private const string OverworldCheatKeysName = "OverworldCheatHUDkeys";
+    private const string CombatCheatKeysName = "CombatCheatHUDkeys";
     private const float DefaultExplorationFieldOfView = 60f;
     private const float DefaultCombatFieldOfView = 50f;
     public const float MinimumExplorationFieldOfView = 30f;
@@ -44,6 +46,8 @@ public sealed class GameplaySettingsService : MonoBehaviour
     private int _trackedSceneHandle = -1;
     private int _gameplayPanelSetupSceneHandle = -1;
     private bool _warnedMissingCombatSkillsHud;
+    private int _cheatKeysSceneHandle = -1;
+    private GameObject _cheatKeysPanel;
 
     public static float ExplorationFieldOfView => Mathf.Clamp(
         PlayerPrefs.GetFloat(ExplorationFieldOfViewPreferenceKey, DefaultExplorationFieldOfView),
@@ -122,6 +126,7 @@ public sealed class GameplaySettingsService : MonoBehaviour
         _trackedSceneHandle = scene.handle;
         _gameplayPanelSetupSceneHandle = -1;
         _warnedMissingCombatSkillsHud = false;
+        _cheatKeysSceneHandle = -1;
         _refreshAt = 0f;
         RefreshSettings();
     }
@@ -131,7 +136,57 @@ public sealed class GameplaySettingsService : MonoBehaviour
         EnsureGameplaySettingsPanel();
         ApplyFieldOfView();
         ApplyHudVisibility();
+        ApplyCheatKeysVisibility();
     }
+
+    /// <summary>Shows on the HUD only the cheat shortcuts enabled in the settings. Runs after the hide-HUD pass.</summary>
+    private void ApplyCheatKeysVisibility()
+    {
+        Scene activeScene = SceneManager.GetActiveScene();
+        if (_cheatKeysSceneHandle != activeScene.handle)
+        {
+            _cheatKeysSceneHandle = activeScene.handle;
+            string panelName = activeScene.name == ExplorationSceneName ? OverworldCheatKeysName
+                : activeScene.name == CombatSceneName ? CombatCheatKeysName
+                : null;
+            _cheatKeysPanel = panelName == null ? null : FindSceneObject(activeScene, panelName);
+            if (panelName != null && _cheatKeysPanel == null)
+                Debug.LogWarning($"{nameof(GameplaySettingsService)} could not find '{panelName}' in scene '{activeScene.name}'.");
+        }
+
+        if (_cheatKeysPanel == null)
+            return;
+
+        Transform content = FindDescendant(_cheatKeysPanel.transform, "content");
+        if (content == null)
+            return;
+
+        bool anyRowVisible = false;
+        foreach (Transform row in content)
+        {
+            bool rowVisible = IsCheatKeyRowEnabled(row.name);
+            anyRowVisible |= rowVisible;
+            if (row.gameObject.activeSelf != rowVisible)
+                row.gameObject.SetActive(rowVisible);
+        }
+
+        bool panelVisible = anyRowVisible && !HideHudEnabled;
+        if (_cheatKeysPanel.activeSelf != panelVisible)
+            _cheatKeysPanel.SetActive(panelVisible);
+    }
+
+    /// <summary>Maps the row names of the cheat-keys prefabs to their settings.</summary>
+    private static bool IsCheatKeyRowEnabled(string rowName) => rowName switch
+    {
+        "ChangeScene" => SceneChangeCheatEnabled,
+        "KillAllEnemies" => WinCombatCheatEnabled,
+        "KillAllAllies" => LoseCombatCheatEnabled,
+        "InstaKillHover" => InstakillHoveredCheatEnabled,
+        "InfiniteAllyHealth" => InfiniteAllyHealthEnabled,
+        "DoubleAllyDamage" => DoubleAllyDamageEnabled,
+        // Reset Save (F5) has no setting: the shortcut is always available.
+        _ => true,
+    };
 
     private void EnsureGameplaySettingsPanel()
     {

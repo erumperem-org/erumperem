@@ -5,12 +5,12 @@ using System.Text;
 namespace Game.Core.Config;
 
 /// <summary>
-/// Player-facing corruption presentation. The real value may exceed 200; the slider is shown as 0–100.
-/// Thresholds stay in <see cref="CorruptionRules"/> (off-by-one vs the GDD, locked).
+/// Player-facing corruption presentation. The real value may exceed 200; the slider is shown as 0–200 (tier 4 starts at its end).
+/// Thresholds stay in <see cref="CorruptionRules"/>.
 /// </summary>
 public static class CorruptionPresentation
 {
-    public const double PresentedSliderMaximum = 100;
+    public const double PresentedSliderMaximum = 200;
 
     public static double ClampToPresentedSliderValue(double worldCorruptionValue) =>
         Math.Clamp(
@@ -45,7 +45,6 @@ public static class CorruptionPresentation
 
         if (corruptionTier <= 3)
         {
-            markupBuilder.Append("\nHero corruption passives active");
             return markupBuilder.ToString();
         }
 
@@ -56,7 +55,6 @@ public static class CorruptionPresentation
         markupBuilder.Append("\nEnemy crits ×");
         markupBuilder.Append(
             tierModifiers.EnemyCritDamageMultiplierAgainstPlayer.ToString("0.##", CultureInfo.InvariantCulture));
-        markupBuilder.Append("\nHero passives capped at tier 3");
         return markupBuilder.ToString();
     }
 

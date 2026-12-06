@@ -95,6 +95,36 @@ public sealed class CombatExplorationBridge : MonoBehaviour
     public static bool IsHorseBossInstanceDefeated(string horseBossInstanceId) =>
         !string.IsNullOrEmpty(horseBossInstanceId) && DefeatedHorseBossInstanceIds.Contains(horseBossInstanceId);
 
+    /// <summary>Esquece bosses derrotados e combates pendentes da sessão (New Game / Reset Save).</summary>
+    public static void ResetSessionState()
+    {
+        DefeatedHorseBossInstanceIds.Clear();
+        ForgetBossEncounter();
+        ClearPendingHorseBossEncounter();
+        _staticPendingBossArchetypeId = DefaultBossArchetypeId;
+        _staticHorseBossCombatReentryBlockedUntil = 0f;
+        _cachedPendingCombatAllyCharacterNames = null;
+
+        if (Instance != null)
+        {
+            Instance.ClearPendingReturn();
+            Instance._combatEntryPrepareCompleted = false;
+            Instance._requiresCombatEntryZoneClearance = false;
+            Instance._lastCombatWasFromStaticContact = false;
+            Instance._seededStartHitPointsByCharacter.Clear();
+        }
+    }
+
+    private static void ForgetBossEncounter()
+    {
+        _staticPendingHorseBossInstanceId = null;
+        _staticEnteredCombatFromHorseBoss = false;
+        if (Instance != null)
+        {
+            Instance._enteredCombatFromHorseBoss = false;
+        }
+    }
+
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -244,6 +274,8 @@ public sealed class CombatExplorationBridge : MonoBehaviour
             return true;
         }
 
+        // Combate normal: se o jogador abandonou uma luta de boss antes, esta vitória não pode contar para aquele boss.
+        ForgetBossEncounter();
         return false;
     }
 
@@ -614,17 +646,16 @@ public sealed class CombatExplorationBridge : MonoBehaviour
             if (alliesWon && !string.IsNullOrEmpty(_staticPendingHorseBossInstanceId))
             {
                 DefeatedHorseBossInstanceIds.Add(_staticPendingHorseBossInstanceId);
+                BossInteractable.SaveDefeated(_staticPendingHorseBossInstanceId);
 
                 LoggerService.PrintLogMessage(LogLevel.Debug,
                     $"[COMBAT-BRIDGE] Horse Boss '{_staticPendingHorseBossInstanceId}' derrotado — removido do overworld.",
                     LogCategory.Player);
             }
 
-            _staticPendingHorseBossInstanceId = null;
             BlockHorseBossCombatReentry(HorseBossCombatReentryBlockSeconds);
             // Limpa aqui, não em TryCompleteReturnToExploration
-            _enteredCombatFromHorseBoss = false;
-            _staticEnteredCombatFromHorseBoss = false;
+            ForgetBossEncounter();
         }
 
         var loadContext = ExplorationLoadContext.Instance;
@@ -691,7 +722,7 @@ public sealed class CombatExplorationBridge : MonoBehaviour
                 "[COMBAT-BRIDGE] ExplorationLoadContext ausente — retorno sem restaurar estado.",
                 LogCategory.Player);
             ClearPendingReturn();
-            ScenesManager.Instance.LoadSceneByName(targetSceneName);
+            SceneTransitionHandler.LoadScene(targetSceneName);
             return true;
         }
 

@@ -12,7 +12,7 @@ Contrato de runtime: `Assets/StreamingAssets/Data/` (`skills.json`, `passives.js
 | `wulfric_innate_active3` | Iron Maiden |
 | `wulfric_innate_active4` | Raise Shield |
 
-Também no catálogo: `wulfric_leader_passive1`, `wulfric_companion_passive1`, `wulfric_corruption_tier1..3_passive1`.
+Também no catálogo: `wulfric_leader_passive1`, `wulfric_companion_passive1`.
 
 ## Árvore 1 — Unstable Slasher
 

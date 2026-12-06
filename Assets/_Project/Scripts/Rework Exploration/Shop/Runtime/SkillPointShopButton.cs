@@ -11,9 +11,9 @@ namespace Core.Shop
     /// Vende níveis de skill compartilhado seguindo uma progressão de preço
     /// global: consome completamente a faixa de preços de uma moeda antes de
     /// passar para a próxima, na ordem configurada em <see cref="_priceTiers"/>.
-    /// Fica permanentemente indisponível quando todos os tiers de todas as
-    /// moedas forem vendidos. Possui estado persistente (o índice de tier
-    /// atual), exposto para ser salvo/restaurado por um sistema externo.
+    /// Fica indisponível quando o nível chega ao máximo ou os preços acabam.
+    /// Não guarda nível próprio: o nível exibido, o preço atual e o limite vêm
+    /// sempre do <see cref="PlayerProgressionService"/>, que também os persiste.
     /// </summary>
     public sealed class SkillLevelUpShopButton : MonoBehaviour
     {
@@ -43,17 +43,26 @@ namespace Core.Shop
         [Tooltip("Multiplicador de pontos concedidos por nível comprado (equivale ao antigo 'pointsTogive').")]
         [SerializeField] private int _pointsPerLevel = 1;
 
-        // ── Persistent state ─────────────────────────────────────────
-        [SerializeField, HideInInspector] private int _globalTierIndex;
-
         public event Action OnPurchaseSucceeded;
         public event Action OnPurchaseFailed;
         public event Action OnExhausted;
 
-        public bool IsExhausted => _globalTierIndex >= TotalTierCount;
-        public int GlobalTierIndex => _globalTierIndex; // exposto para o sistema de save
-        public int CurrentLevel => _globalTierIndex;    // mantém a semântica antiga (nível == índice global)
-        public int MaxLevel => TotalTierCount;
+        /// <summary>
+        /// O singleton vem primeiro: ao voltar do combate, a cópia da cena (a referência
+        /// serializada) é destruída porque já existe uma em DontDestroyOnLoad.
+        /// </summary>
+        public PlayerProgressionService Progression =>
+            PlayerProgressionService.Instance != null ? PlayerProgressionService.Instance : _playerProgression;
+
+        /// <summary>Nível compartilhado atual dos personagens.</summary>
+        public int CurrentLevel => Progression != null ? Progression.GetSharedSkillLevel() : 0;
+        public int MaxLevel => Progression != null ? Progression.MaxSkillPoints : 0;
+        public bool IsExhausted => CurrentLevel >= MaxLevel || GlobalTierIndex >= TotalTierCount;
+
+        /// <summary>Quantos níveis já foram ganhos acima do inicial; define o preço atual.</summary>
+        public int GlobalTierIndex => Progression != null
+            ? Mathf.Max(0, CurrentLevel - Progression.InitialSharedSkillLevel) / Mathf.Max(1, _pointsPerLevel)
+            : 0;
 
         private int TotalTierCount
         {
@@ -64,10 +73,6 @@ namespace Core.Shop
                 return total;
             }
         }
-
-        /// <summary>Usado pelo sistema de save para restaurar o índice sem passar pelo fluxo de compra.</summary>
-        public void RestoreState(int globalTierIndex) =>
-            _globalTierIndex = Mathf.Clamp(globalTierIndex, 0, TotalTierCount);
 
         public bool TryGetCurrentTier(out ICoin currency, out int price) => TryResolveCurrentTier(out currency, out price);
 
@@ -91,9 +96,7 @@ namespace Core.Shop
                 return false;
             }
 
-            _globalTierIndex++;
-
-            GrantLevelUp(_globalTierIndex);
+            Progression.GiveProgressionPoints(_pointsPerLevel);
 
             OnPurchaseSucceeded?.Invoke();
 
@@ -103,14 +106,9 @@ namespace Core.Shop
             return true;
         }
 
-        private void GrantLevelUp(int level)
-        {
-            _playerProgression.TrySetSharedSkillLevel(_playerProgression.InitialSharedSkillLevel + level * _pointsPerLevel);
-        }
-
         private bool TryResolveCurrentTier(out ICoin currency, out int price)
         {
-            int index = _globalTierIndex;
+            int index = GlobalTierIndex;
 
             foreach (var tier in _priceTiers)
             {

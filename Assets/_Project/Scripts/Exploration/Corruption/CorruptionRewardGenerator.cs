@@ -80,7 +80,7 @@ public sealed class CorruptionRewardGenerator : MonoBehaviour
 
         Log(LogLevel.Debug,
             $"[GenerateRewards] Tier resolvido: {ResolvedTier} " +
-            $"(corrupção {corruption:F2} | faixas: 0=≤32 / 1=≤65 / 2=≤98 / 3=≤198 / 4=>198)");
+            $"(corrupção {corruption:F2} | faixas: 0=≤32 / 1=≤65 / 2=≤99 / 3=≤199 / 4=≥200)");
 
         LootTable table = GetTableForTier(ResolvedTier);
 

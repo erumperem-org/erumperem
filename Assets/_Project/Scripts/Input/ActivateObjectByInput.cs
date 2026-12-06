@@ -843,7 +843,9 @@ namespace Erumperem.Input
                     continue;
                 }
 
-                PanelBinding existingBinding = FindBinding(panel);
+                // Um painel só pode ter um binding entre todas as instâncias da cena (ex.: Canvas e SaveCanvas).
+                // Com dois, um fecha deslizando a raiz e o outro reabre sem restaurá-la, deixando o painel fora da tela.
+                PanelBinding existingBinding = FindBindingInAnyInstance(panel);
                 if (existingBinding != null)
                 {
                     ConfigureExistingAutomaticPanel(existingBinding);
@@ -1412,6 +1414,8 @@ namespace Erumperem.Input
 
                     ClosePanel(binding);
                 }
+
+                CloseAutomaticPanelsOfOtherInstances(targetBinding.panelObject);
             }
 
             if (targetBinding.panelsToDisable == null)
@@ -1427,6 +1431,35 @@ namespace Erumperem.Input
                 }
 
                 ClosePanelObject(extraPanel);
+            }
+        }
+
+        /// <summary>
+        /// Painéis animados automaticamente pertencem a uma única instância, mas continuam
+        /// exclusivos entre si mesmo quando o painel aberto pertence a outra.
+        /// </summary>
+        private void CloseAutomaticPanelsOfOtherInstances(GameObject openingPanel)
+        {
+            foreach (ActivateObjectByInput instance in Instances)
+            {
+                if (instance == null || instance == this || instance.gameObject.scene != gameObject.scene)
+                {
+                    continue;
+                }
+
+                foreach (PanelBinding binding in instance._panelBindings)
+                {
+                    if (binding == null || binding.panelObject == null || binding.panelObject == openingPanel)
+                    {
+                        continue;
+                    }
+
+                    string panelName = binding.panelObject.name;
+                    if (AutomaticallyAnimatedPanelNames.Contains(panelName) || panelName == SkillTreeMirroredPanelName)
+                    {
+                        instance.ClosePanel(binding);
+                    }
+                }
             }
         }
 

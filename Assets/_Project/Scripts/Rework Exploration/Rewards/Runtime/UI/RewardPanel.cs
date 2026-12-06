@@ -3,8 +3,9 @@ using UnityEngine;
 namespace Core.Rewards.UI
 {
     /// <summary>
-    /// Put this on the reward panel. Every time the panel is enabled it reads
+    /// Put this on the reward panel. The first time the panel is enabled it reads
     /// the corruption value and runs the reward pipeline (roll, deliver, save, UI).
+    /// Reopening the panel in the same battle never grants again.
     /// </summary>
     public sealed class RewardPanel : MonoBehaviour
     {
@@ -14,9 +15,12 @@ namespace Core.Rewards.UI
         [SerializeField] private MonoBehaviour _corruptionProvider;
 
         private int _runId;
+        private bool _granted;
 
         private async void OnEnable()
         {
+            if (_granted) return;
+
             var provider = _corruptionProvider as ICorruptionProvider;
             if (_flow == null || provider == null)
             {
@@ -30,6 +34,7 @@ namespace Core.Rewards.UI
             // Panel was closed (or reopened) while reading: don't grant twice / while hidden.
             if (this == null || !isActiveAndEnabled || myRun != _runId) return;
 
+            _granted = true;
             _flow.Run(corruption);
         }
 

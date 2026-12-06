@@ -19,6 +19,9 @@ namespace Core.Inventory.UI
 
         private readonly List<InventorySlotView> _slotViews = new();
 
+        /// <summary>Sets which inventory to show. Call while the view is still inactive.</summary>
+        public void Bind(InventorySystem inventory) => _inventory = inventory;
+
         private void OnEnable()
         {
             if (_inventory == null)

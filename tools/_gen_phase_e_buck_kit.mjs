@@ -291,12 +291,6 @@ function buildPassivesJson() {
     jsonPassive("buck_leader_passive1", [jsonCond("UponCriticalStrike")], [jsonEffect("CharacterStatChange", { magnitude: 0.5, characterStat: "CriticalDamage", statChangeTarget: "Self" })], { role: "Leader" }),
     jsonPassive("buck_companion_passive1", [jsonCond("UponHittingTargetWithStatus", BASIC)], [jsonEffect("TokenManipulation", { token: "LuckyShot", stacks: 2, chance: 0.5, statChangeTarget: "Self" })], { role: "Companion" }),
   ];
-  for (const [tier, acc, crit] of [[1, -0.05, 0.03], [2, -0.08, 0.05], [3, -0.10, 0.08]]) {
-    passives.push(jsonPassive(`buck_corruption_tier${tier}_passive1`, [jsonCond("Permanent")], [
-      jsonEffect("CharacterStatChange", { magnitude: acc, characterStat: "Accuracy" }),
-      jsonEffect("CharacterStatChange", { magnitude: crit, characterStat: "CriticalChance" }),
-    ], { corruptionMin: tier }));
-  }
   const tree = (treeIndex, tier, index, conditions, effects, extra) => {
     passives.push(jsonPassive(`buck_tree${treeIndex}_tier${tier}_passive${index}`, conditions, effects, extra));
   };
@@ -360,9 +354,6 @@ function buildPassiveAssets() {
   const assets = [];
   addPassive(assets, "buck_leader_passive1", "Leader: crit damage per crit this battle", 2, 1, 1, 1, condYaml(UponCriticalStrike), effectYaml({ operation: CharacterStatChange, magnitude: 0.5, characterStat: CriticalDamage, target: Self }), LeaderRole);
   addPassive(assets, "buck_companion_passive1", "Companion: basic attacks grant Lucky Shot", 3, 1, 1, 1, condYaml(UponHittingTargetWithStatus, BASIC), effectYaml({ operation: TokenManipulation, hasToken: 1, token: LuckyShot, stacks: 2, chance: 0.5, target: Self }), CompanionRole);
-  for (const [tier, acc, crit] of [[1, -0.05, 0.03], [2, -0.08, 0.05], [3, -0.10, 0.08]]) {
-    addPassive(assets, `buck_corruption_tier${tier}_passive1`, `Corruption T${tier}: accuracy and crit`, 4, 1, 1, 1, condYaml(Permanent), effectYaml({ operation: CharacterStatChange, magnitude: acc, characterStat: Accuracy }) + effectYaml({ operation: CharacterStatChange, magnitude: crit, characterStat: CriticalChance }), 0, tier);
-  }
   addPassive(assets, "buck_tree1_tier1_passive1", "Accuracy +15%", 1, 1, 1, 1, condYaml(Permanent), effectYaml({ operation: CharacterStatChange, magnitude: 0.15, characterStat: Accuracy }));
   addPassive(assets, "buck_tree1_tier1_passive2", "Revolver attacks +2 damage", 1, 1, 1, 2, condYaml(Permanent), skillStatEffects(REVOLVER, SkillDamage, 2));
   addPassive(assets, "buck_tree1_tier1_passive3", "Unload Ammo +1 bullet", 1, 1, 1, 3, condYaml(Permanent), skillStatEffects(["buck_innate_active3"], SkillHitCount, 1));
@@ -464,7 +455,6 @@ for (const [abilityId, yamlText] of [...buildActives(), ...buildPassiveAssets()]
 const preferred = [
   "buck_innate_active1", "buck_innate_active2", "buck_innate_active3", "buck_innate_active4",
   "buck_leader_passive1", "buck_companion_passive1",
-  "buck_corruption_tier1_passive1", "buck_corruption_tier2_passive1", "buck_corruption_tier3_passive1",
 ];
 const rest = orderedIds.filter((id) => !preferred.includes(id)).sort();
 const kitLines = [

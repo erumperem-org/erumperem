@@ -1,4 +1,5 @@
 using System;
+using System.Globalization;
 using DG.Tweening;
 using Game.Core.Config;
 using TMPro;
@@ -11,7 +12,7 @@ namespace Erumperem.Combat
     /// <summary>
     /// UI do slider de corrupção: não altera layout do <see cref="Slider.fillRect"/> (evita conflito com stretch do Slider).
     /// Anima só <see cref="Slider.value"/> + piscar de cor no fill (DOTween).
-    /// Presentation is 0–100; the real world value may exceed 200.
+    /// Presentation is 0–200; the real world value may exceed 200.
     /// The tier icon beside the bar explains the current tier, and each skull mark along the bar (<c>Lvl1</c>–<c>Lvl4</c>)
     /// explains what its tier does — both only while the mouse is over them.
     /// Expõe <see cref="PresentedCorruptionTier"/> e o evento <see cref="TierPresented"/> para quem reage ao tier atual.
@@ -27,6 +28,8 @@ namespace Erumperem.Combat
         private const string RuntimeTierIconObjectName = "CorruptionTierIcon";
         private const string RuntimeTierHoverPanelObjectName = "CorruptionTierHoverPanel";
         private const string RuntimeTierHoverTextObjectName = "CorruptionTierHoverText";
+        private const string RuntimeValueHoverTextObjectName = "CorruptionValueHoverText";
+        private const string HoverValueFormat = "0.#";
         private const float TierIconSizePixels = 36f;
         private const float TierIconGapFromBarPixels = 8f;
 
@@ -35,7 +38,7 @@ namespace Erumperem.Combat
         [Tooltip("Opcional: se vazio, tenta o componente na cena.")]
         [SerializeField] private CombatSessionHub combatSessionHub;
 
-        [Tooltip("Ignored at runtime. Presentation is always 0–100 (real corruption may exceed 200).")]
+        [Tooltip("Ignored at runtime. Presentation is always 0–200 (real corruption may exceed 200).")]
         [SerializeField] private float maxCorruptionForSliderNormalization = 100f;
 
         [Header("Fill (piscar durante o movimento — só cor, sem escala/layout)")]
@@ -64,6 +67,7 @@ namespace Erumperem.Combat
         private RectTransform[] _tierMarkHoverPanels;
         private RectTransform _shownTierMarkHoverPanel;
         private bool _tierMarkHoverViewsCreated;
+        private TextMeshProUGUI _valueHoverLabel;
 
         /// <summary>Tier de corrupção atualmente apresentado (-1 até a primeira atualização).</summary>
         public int PresentedCorruptionTier => _presentedCorruptionTier;
@@ -106,6 +110,7 @@ namespace Erumperem.Combat
             EnsureFillGraphicBaselineCaptured();
             SubscribeCorruptionEventsIfNeeded();
             RefreshSliderFromCurrentCorruptionWithoutTween();
+            EnsureValueHoverCreated();
             RefreshTierHoverCopy(); // GARANTE A ATUALIZAÇÃO DO TEXTO AO HABILITAR
         }
 
@@ -126,6 +131,7 @@ namespace Erumperem.Combat
             RestoreFillGraphicColorBaseline();
             HideTierHoverPanel();
             HideTierMarkHoverPanel();
+            HideValueHover();
 
             if (global::InputDeviceModeManager.Instance != null)
             {
@@ -140,6 +146,79 @@ namespace Erumperem.Combat
             {
                 HideTierHoverPanel();
                 HideTierMarkHoverPanel();
+                HideValueHover();
+            }
+        }
+
+        /// <summary>
+        /// Valor atual da corrupção sobre a própria barra, só com o mouse em cima dela.
+        /// Fica dentro da barra para não disputar espaço com os balões de tier, que abrem abaixo.
+        /// </summary>
+        private void EnsureValueHoverCreated()
+        {
+            if (_valueHoverLabel != null)
+            {
+                return;
+            }
+
+            var labelObject = new GameObject(RuntimeValueHoverTextObjectName, typeof(RectTransform), typeof(TextMeshProUGUI));
+            labelObject.layer = gameObject.layer;
+            labelObject.transform.SetParent(transform, false);
+            var labelRect = (RectTransform)labelObject.transform;
+            labelRect.anchorMin = Vector2.zero;
+            labelRect.anchorMax = Vector2.one;
+            labelRect.offsetMin = Vector2.zero;
+            labelRect.offsetMax = Vector2.zero;
+
+            _valueHoverLabel = labelObject.GetComponent<TextMeshProUGUI>();
+            if (corruptionTierHoverLabel != null)
+            {
+                _valueHoverLabel.font = corruptionTierHoverLabel.font;
+            }
+
+            _valueHoverLabel.fontSize = TooltipFontSize;
+            _valueHoverLabel.fontStyle = FontStyles.Bold;
+            _valueHoverLabel.color = Color.white;
+            _valueHoverLabel.alignment = TextAlignmentOptions.Center;
+            _valueHoverLabel.enableWordWrapping = false;
+            _valueHoverLabel.overflowMode = TextOverflowModes.Overflow;
+            _valueHoverLabel.raycastTarget = false;
+            labelObject.SetActive(false);
+
+            // O enter/exit dos filhos (fundo, preenchimento, caveiras) sobe até a raiz da barra.
+            if (!TryGetComponent<CorruptionHoverRelay>(out var relay))
+            {
+                relay = gameObject.AddComponent<CorruptionHoverRelay>();
+            }
+
+            relay.Bind(ShowValueHover, HideValueHover);
+        }
+
+        private void ShowValueHover()
+        {
+            if (_valueHoverLabel == null)
+            {
+                return;
+            }
+
+            RefreshValueHoverCopy(ResolveCurrentWorldCorruption());
+            _valueHoverLabel.gameObject.SetActive(true);
+        }
+
+        private void HideValueHover()
+        {
+            if (_valueHoverLabel != null)
+            {
+                _valueHoverLabel.gameObject.SetActive(false);
+            }
+        }
+
+        private void RefreshValueHoverCopy(double worldCorruption)
+        {
+            if (_valueHoverLabel != null)
+            {
+                var value = worldCorruption.ToString(HoverValueFormat, CultureInfo.InvariantCulture);
+                _valueHoverLabel.text = $"{value} / {CorruptionPresentation.PresentedSliderMaximum:0}";
             }
         }
 
@@ -196,10 +275,29 @@ namespace Erumperem.Combat
 
             HideTierMarkHoverPanel();
             var markBottomWorld = mark.TransformPoint(new Vector3(mark.rect.center.x, mark.rect.yMin, 0f));
-            hoverRoot.localPosition = transform.InverseTransformPoint(markBottomWorld) + new Vector3(0f, -6f, 0f);
+            var panelPosition = transform.InverseTransformPoint(markBottomWorld) + new Vector3(0f, -6f, 0f);
+            panelPosition.x = ClampPanelXInsideCanvas(hoverRoot, panelPosition.x);
+            hoverRoot.localPosition = panelPosition;
             hoverRoot.SetAsLastSibling();
             ShowHoverRoot(hoverRoot);
             _shownTierMarkHoverPanel = hoverRoot;
+        }
+
+        /// <summary>As caveiras dos tiers 3 e 4 ficam no fim da barra: o balão não pode sair pela lateral da tela.</summary>
+        private float ClampPanelXInsideCanvas(RectTransform panel, float panelX)
+        {
+            var parentCanvas = GetComponentInParent<Canvas>();
+            if (parentCanvas == null)
+            {
+                return panelX;
+            }
+
+            var canvasRect = (RectTransform)parentCanvas.rootCanvas.transform;
+            var canvasLeft = transform.InverseTransformPoint(canvasRect.TransformPoint(new Vector3(canvasRect.rect.xMin, 0f, 0f))).x;
+            var canvasRight = transform.InverseTransformPoint(canvasRect.TransformPoint(new Vector3(canvasRect.rect.xMax, 0f, 0f))).x;
+            var minX = canvasLeft - panel.rect.xMin;
+            var maxX = canvasRight - panel.rect.xMax;
+            return minX <= maxX ? Mathf.Clamp(panelX, minX, maxX) : panelX;
         }
 
         private void HideTierMarkHoverPanel()
@@ -614,6 +712,7 @@ namespace Erumperem.Combat
             RestoreFillGraphicColorBaseline();
             RefreshFillGraphicBaselineFromCurrent();
             RefreshTierIcon(CorruptionTierCalculator.GetTier(worldCorruption));
+            RefreshValueHoverCopy(worldCorruption);
 
             var targetSliderValue = MapWorldCorruptionToSliderValue(worldCorruption);
             var peakBrightColor = _fillGraphic != null

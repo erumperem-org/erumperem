@@ -1,3 +1,4 @@
+using System;
 using Core.Economy.Currency;
 using Core.Exploration.Items;
 using Core.Rewards.Distribution;
@@ -10,8 +11,8 @@ namespace Core.Rewards.UI
 {
     /// <summary>
     /// One reward element on screen: icon + amount. Display only — it never
-    /// touches wallet or inventory. Turns red when part (or all) of the
-    /// reward could not be stored.
+    /// touches wallet or inventory, it just reports clicks. Turns red when part
+    /// (or all) of the reward cannot be stored.
     /// </summary>
     public sealed class RewardView : MonoBehaviour
     {
@@ -26,8 +27,12 @@ namespace Core.Rewards.UI
 
         private Color[] _originalColors;
 
+        private Action _onClick;
+
         private void Awake()
         {
+            if (_originalColors != null) return; // Show already captured them before activation
+
             if (_tintTargets == null || _tintTargets.Length == 0)
                 _tintTargets = GetComponentsInChildren<Graphic>(true);
 
@@ -57,6 +62,15 @@ namespace Core.Rewards.UI
                 else
                     _nameText.text = line.Storageable.GetType().Name;
             ApplyTint(line.HasRejection);
+        }
+
+        /// <summary>Makes the whole element clickable (and reachable by keyboard navigation).</summary>
+        public void SetClickHandler(Action onClick)
+        {
+            _onClick = onClick;
+            if (TryGetComponent<Button>(out _)) return;
+
+            gameObject.AddComponent<Button>().onClick.AddListener(() => _onClick?.Invoke());
         }
 
         private void ApplyTint(bool rejected)

@@ -1241,8 +1241,9 @@ public sealed class ExplorationLoadContext : MonoBehaviour
         if (ScenesManager.Instance == null)
         {
             LoggerService.PrintLogMessage(LogLevel.Warning,
-                "[LOAD] ScenesManager ausente — retorno de combate abortado.",
+                "[LOAD] ScenesManager ausente — retorno de combate carregado direto pela transição.",
                 LogCategory.Player);
+            SceneTransitionHandler.LoadScene(sceneName);
             yield break;
         }
 

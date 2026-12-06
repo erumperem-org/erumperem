@@ -251,9 +251,6 @@ Não criar `wulfric_innate_passive1` etc.
 | `wulfricRaiseShield` | `wulfric_innate_active4` |
 | — | `wulfric_leader_passive1` |
 | — | `wulfric_companion_passive1` |
-| — | `wulfric_corruption_tier1_passive1` |
-| — | `wulfric_corruption_tier2_passive1` |
-| — | `wulfric_corruption_tier3_passive1` |
 | `w_us_t1_p1..p3` | `wulfric_tree1_tier1_passive1..3` |
 | `wulfricUnstable` | `wulfric_tree1_tier1_active` |
 | `w_us_t2_p1..p3` | `wulfric_tree1_tier2_passive1..3` |
@@ -286,7 +283,6 @@ Apagar: `wulfric_innate_cleave`, `wulfric_innate_shove`, `wulfric_innate_guard`.
 | `buckRevolver` | `buck_innate_active3` |
 | `buckRifle` | `buck_innate_active4` |
 | — | `buck_leader_passive1` / `buck_companion_passive1` |
-| — | `buck_corruption_tier1..3_passive1` |
 | `b_ar_t*_p*` / `buckSpiderHands` / `buckAllGuns` / `buckJuggle` | `buck_tree1_tier*_passive*` / `_active` |
 | `b_sn_*` / `buckSnakeVision` / `buckSnakeBite` / `buckSnakeTail` | `buck_tree2_...` |
 | `b_du_*` / `buckMark` / `buckPistolHeadShot` / `buckLuckManipulation` | `buck_tree3_...` |
@@ -302,7 +298,6 @@ Apagar: `wulfric_innate_cleave`, `wulfric_innate_shove`, `wulfric_innate_guard`.
 | `matsudaScreamAttack` | `matsuda_innate_active3` |
 | `matsudaDamageBuff` | `matsuda_innate_active4` |
 | — | `matsuda_leader_passive1` / `matsuda_companion_passive1` |
-| — | `matsuda_corruption_tier1..3_passive1` |
 | `m_lf_*` / `matsudaEchoHeal` / `matsudaCleanse` / `matsudaResurrection` | `matsuda_tree1_...` |
 | `m_bh_*` / `matsudaChanceBuff` / `matsudaDefenseBuff` / `matsudaShow` | `matsuda_tree2_...` |
 | `m_ds_*` / `matsudaScreechNoise` / `matsudaPiercingYell` / `matsudaChaosMelody` | `matsuda_tree3_...` |

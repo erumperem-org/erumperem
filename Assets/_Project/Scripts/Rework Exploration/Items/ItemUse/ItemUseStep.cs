@@ -10,6 +10,9 @@ namespace Core.Inventory.UI.ItemUse
         SelectingTarget,
 
         /// <summary>Everything needed is in the context; waiting for confirm or cancel.</summary>
-        AwaitingConfirmation
+        AwaitingConfirmation,
+
+        /// <summary>The item was used (or refused); showing what happened until the player closes the panel.</summary>
+        ShowingResult
     }
 }

@@ -377,11 +377,12 @@ public sealed class BattleSimulator
             _effectApplicator.ApplyPostSkillPassiveExtras(state, actor, lastSuccessfulHitTarget, skill);
         }
 
-        if (skill.HealDamageDealtFraction > 0 && totalDamageDealt > 0 && !actor.Health.IsDead)
+        var healDamageDealtFraction = skill.HealDamageDealtFraction + actor.LifeStealFraction;
+        if (healDamageDealtFraction > 0 && totalDamageDealt > 0 && !actor.Health.IsDead)
         {
             var healed = CombatHealUnlock.ApplyHealHpToRecipient(
                 actor,
-                (int)Math.Round(totalDamageDealt * skill.HealDamageDealtFraction));
+                (int)Math.Round(totalDamageDealt * healDamageDealtFraction));
             if (healed > 0)
             {
                 state.PassiveBus.RaiseHealingDealt(state, actor, actor, skill, healed);

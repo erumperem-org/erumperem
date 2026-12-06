@@ -77,11 +77,11 @@ Delivery is split by SRP into small pieces:
 | `Distribution/RewardLine.cs` | Result of one entry: `Requested`, `Accepted`, `Rejected`, `HasRejection`. Pure data. |
 | `Distribution/IRewardReceiver.cs` | Destination contract: `CanReceive`, `Receive`, `Commit` (persist once per batch). Add new destinations without touching the service. |
 | `Distribution/WalletRewardReceiver.cs` | `ICoin` -> `WalletSystem.Deposit`; saves via `WalletSaveSystem`. |
-| `Distribution/InventoryRewardReceiver.cs` | `IIITem` -> losable if the whole amount fits; else permanent if it fits; else fills what it can (losable, then permanent) and rejects the leftover. Saves only inventories that changed. |
+| `Distribution/PendingItemRewards.cs` | Holds `IIITem` rewards until the player moves them. `TransferTo` sends as much as fits to an inventory, `TakeBack` returns a slot to the rewards. What is left when the scene closes is lost. |
 | `Distribution/RewardDistributionService.cs` | Plain C#: picks the first receiver per entry, then `Commit()`s all receivers. |
-| `UI/RewardView.cs` | One element (icon + amount). Tints red when `HasRejection`. |
-| `UI/RewardListView.cs` | Clears and spawns one `RewardView` per line. |
-| `RewardGrantor.cs` | Inspector wiring: builds receivers, calls the service, feeds the UI. Entry point: `Grant(rewards)`. |
+| `UI/RewardView.cs` | One element (icon + amount), optionally clickable. Tints red when `HasRejection`. |
+| `UI/RewardListView.cs` | One `RewardView` per line; `SetItem` updates, adds or removes one item row. |
+| `RewardGrantor.cs` | Inspector wiring: coins go straight to the wallet, items stay pending; a click on a reward moves it to the losable inventory and a click on an inventory slot moves it back. Entry point: `Grant(rewards)`. |
 | `CorruptionRewardFlow.cs` | Glue: `Run(corruption)` = dispenser roll + `Grant`. |
 
 Assumptions: `IIITem` derives from `InterfaceStorageable` and exposes `Sprite`.
