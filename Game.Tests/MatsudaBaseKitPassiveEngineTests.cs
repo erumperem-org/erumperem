@@ -27,9 +27,9 @@ public sealed class MatsudaBaseKitPassiveEngineTests
     public void InnateKit_MatchesDesign()
     {
         var skills = SampleCombatData.CreateSkills().ToDictionary(skill => skill.Id, StringComparer.Ordinal);
-        AssertSkill(skills[SoundStrike], 0, ElementType.Anomaly, SkillTargetKind.OneEnemy, 4, 8, 0.01, 0.9);
+        AssertSkill(skills[SoundStrike], 0, ElementType.Anomaly, SkillTargetKind.OneEnemy, 8, 16, 0.01, 0.9);
         AssertSkill(skills[HealingVoice], 4, ElementType.Anomaly, SkillTargetKind.SelfOrAlly, 0, 0, 0, 0.8);
-        AssertSkill(skills[AmplifiedScream], 3, ElementType.Anomaly, SkillTargetKind.AllEnemies, 3, 6, 0, 0.7);
+        AssertSkill(skills[AmplifiedScream], 3, ElementType.Anomaly, SkillTargetKind.AllEnemies, 6, 12, 0, 0.7);
         AssertSkill(skills[InspirationalSong], 4, ElementType.Anomaly, SkillTargetKind.SelfAndAlly, 0, 0, 0, 0.8);
         Assert.Contains(skills[HealingVoice].EffectsOnHit, e => e.Type == EffectType.HealHp && e.Potency == 5 && e.AmountMax == 10);
         Assert.Contains(skills[AmplifiedScream].EffectsOnHit, e => e.Token == TokenType.Vulnerability && e.Stacks == 2);

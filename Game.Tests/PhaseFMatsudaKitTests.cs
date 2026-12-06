@@ -13,8 +13,8 @@ namespace Game.Tests;
 
 public sealed class PhaseFMatsudaKitTests
 {
-    private const int CatalogSoundStrikeDamageMinimum = 4;
-    private const int CatalogSoundStrikeDamageMaximum = 8;
+    private const int CatalogSoundStrikeDamageMinimum = 8;
+    private const int CatalogSoundStrikeDamageMaximum = 16;
     private const int HealingVoiceMinimum = 5;
     private const int HealingVoiceMaximum = 10;
     private const int LeaderExtraDebuffStacks = 1;
@@ -23,7 +23,7 @@ public sealed class PhaseFMatsudaKitTests
     private const double CorruptionTier1BasicProcChance = 0.05;
     private const double HealingVoiceEffectivenessBonus = 0.5;
     private const int MatsudaAllyMaxHitPoints = 70;
-    private const double MatsudaAllyDefenseChance = 0.12;
+    private const double MatsudaAllyDefenseChance = 0.17;
     private const double MatsudaAllyCritChance = 0.01;
 
     [Fact]

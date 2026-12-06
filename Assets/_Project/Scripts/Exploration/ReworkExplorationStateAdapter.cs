@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using BarSystem.Bars.Corruption;
+using Core.CharacterStats;
 using UnityEngine;
 
 /// <summary>
@@ -36,7 +37,9 @@ public static class ReworkExplorationStateAdapter
             }
 
             var characterName = playableCharacter.CharacterId;
-            var maxHealth = resolveMaxHealth(characterName);
+            var maxHealth = playableCharacter.info != null
+                ? CharacterStatsRepository.GetEffectiveStat(playableCharacter.info, StatType.Health)
+                : resolveMaxHealth(characterName);
             var currentHealth = maxHealth;
 
             if (playableCharacter.HealthBar?.Model != null)

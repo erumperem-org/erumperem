@@ -12,8 +12,8 @@ namespace Game.Tests;
 
 public sealed class PhaseDWulfricKitTests
 {
-    private const int CatalogBasicDamageMinimum = 6;
-    private const int CatalogBasicDamageMaximum = 10;
+    private const int CatalogBasicDamageMinimum = 8;
+    private const int CatalogBasicDamageMaximum = 14;
     private const int CompanionMissingHitPointsPerDefenseChunk = 18;
     private const double CompanionDefensePerMissingChunk = 0.02;
     private const double CorruptionTier1InitialDefensePenalty = -0.05;

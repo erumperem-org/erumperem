@@ -5,6 +5,7 @@ using System.Threading.Tasks;
 using UnityEngine;
 using Core.CharacterStats;
 using Erumperem.Characters;
+using Erumperem.Progression;
 using InteractionSystem.Concrete;
 
 /// <summary>
@@ -38,14 +39,52 @@ public class PlayableCharacterController : MonoBehaviour
     public event Action OnStateRestored;
     public bool IsLoadingState { get; private set; } = true;
 
+    private PlayerProgressionService progressionService;
+
     private void Start()
     {
+        progressionService = PlayerProgressionService.Instance;
+        if (progressionService != null)
+        {
+            progressionService.OnUnlockedNodesChanged += HandleProgressionChanged;
+        }
+
         // Ponto de entrada do carregamento automático do save. async void é
         // intencional: este é um entry point de ciclo de vida do Unity, não
         // algo aguardado por outro código. Um wrapper futuro de save-game
         // (ex: um menu de "Continuar") pode chamar este mesmo método em vez
         // de depender do Start automático.
         LoadAndApplyCharactersAsync();
+    }
+
+    private void OnDestroy()
+    {
+        if (progressionService != null)
+        {
+            progressionService.OnUnlockedNodesChanged -= HandleProgressionChanged;
+        }
+    }
+
+    /// <summary>O HP máximo depende do nível: ao subir de nível, aumenta a barra e concede o HP ganho.</summary>
+    private void HandleProgressionChanged(string _)
+    {
+        if (IsLoadingState)
+        {
+            return;
+        }
+
+        foreach (var character in characters)
+        {
+            if (character == null || character.info == null || character.HealthBar?.Model == null)
+            {
+                continue;
+            }
+
+            var model = character.HealthBar.Model;
+            float newMax = CharacterStatsRepository.GetEffectiveStat(character.info, StatType.Health);
+            float gained = Mathf.Max(0f, newMax - model.Max);
+            character.HealthBar.LoadState(newMax, model.Current + gained);
+        }
     }
 
     public PlayableCharacters GetCharacter(string id)
@@ -140,7 +179,7 @@ public class PlayableCharacterController : MonoBehaviour
 
     /// <summary>
     /// Aplica a vida de cada personagem do roster: combina o stat efetivo
-    /// (base + modificadores de item, via CharacterEffectiveStatResolver) com
+    /// (base + nível + modificadores de item, via CharacterStatsRepository) com
     /// a porcentagem salva de vitalidade. Roda independente de ApplyLoadedData/
     /// ApplyInitialRolesWithoutSave, porque a vitalidade vive num arquivo
     /// separado do de posição/papel.
@@ -149,12 +188,12 @@ public class PlayableCharacterController : MonoBehaviour
     {
         foreach (var character in characters)
         {
-            if (character.HealthBar == null)
+            if (character.HealthBar == null || character.info == null)
             {
                 continue;
             }
 
-            float effectiveMax = CharacterEffectiveStatResolver.GetEffectiveStat(character.CharacterId, StatType.Health);
+            float effectiveMax = CharacterStatsRepository.GetEffectiveStat(character.info, StatType.Health);
 
             CharacterVitalsRecord record = vitalsData != null
                 ? CharacterVitalsPersistenceService.GetRecordForCharacter(vitalsData, character.CharacterId)
@@ -308,7 +347,9 @@ public class PlayableCharacterController : MonoBehaviour
 
             if (playableCharacter.HealthBar != null)
             {
-                var maxHealth = resolveMaxHealth(playableCharacter.CharacterId);
+                var maxHealth = playableCharacter.info != null
+                    ? CharacterStatsRepository.GetEffectiveStat(playableCharacter.info, StatType.Health)
+                    : resolveMaxHealth(playableCharacter.CharacterId);
                 playableCharacter.HealthBar.LoadState(
                     maxHealth,
                     Mathf.Clamp(snapshot.CurrentHealth, 0f, maxHealth));
