@@ -1,5 +1,6 @@
 using UnityEngine;
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Erumperem.Characters;
 public class EndGamePanel : MonoBehaviour
@@ -20,7 +21,24 @@ public class EndGamePanel : MonoBehaviour
         if(playableCharacterController == null)
         {
             Debug.LogError($"[{nameof(EndGamePanel)}] 'playableCharacterController' não atribuído em '{name}'.", this);
-            FindAnyObjectByType<PlayableCharacterController>(FindObjectsInactive.Include);
+            playableCharacterController = FindAnyObjectByType<PlayableCharacterController>(FindObjectsInactive.Include);
+            if (playableCharacterController == null) return;
+        }
+
+        StartCoroutine(ShowPanelWhenCharacterIsReady());
+    }
+
+    // O painel abre no Start do overworld, antes de o save assíncrono definir o personagem em jogo.
+    private IEnumerator ShowPanelWhenCharacterIsReady()
+    {
+        foreach (var panelCharacter in panels)
+        {
+            panelCharacter.panel.SetActive(false);
+        }
+
+        while (playableCharacterController.IsLoadingState || playableCharacterController.InGameCharacter == null)
+        {
+            yield return null;
         }
 
         string characterID = playableCharacterController.InGameCharacter.CharacterId;
