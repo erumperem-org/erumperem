@@ -41,6 +41,14 @@ public sealed class GraphicsSettingsService : MonoBehaviour
 
     private static GraphicsSettingsService _instance;
 
+    /// <summary>
+    /// Quando verdadeiro, o serviço para de tocar no pós-processamento de
+    /// <see cref="Camera.main"/>. Usado por cutscenes em vídeo de tela cheia,
+    /// para que volumes persistentes (DontDestroyOnLoad) não escureçam ou
+    /// distorçam a imagem.
+    /// </summary>
+    public static bool SuppressCameraPostProcessing { get; set; }
+
     private readonly Dictionary<ParticleSystem, ParticleSystemState> _particleSystemStates =
         new Dictionary<ParticleSystem, ParticleSystemState>();
     private readonly Dictionary<Light, LightShadows> _originalLightShadowTypes =
@@ -106,6 +114,7 @@ public sealed class GraphicsSettingsService : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     private static void Bootstrap()
     {
+        SuppressCameraPostProcessing = false;
         EnsureInstance();
     }
 
@@ -557,6 +566,12 @@ public sealed class GraphicsSettingsService : MonoBehaviour
 
     private void UpdateMainCameraPostProcessing()
     {
+        if (SuppressCameraPostProcessing)
+        {
+            RestoreManagedCameraPostProcessing();
+            return;
+        }
+
         Camera mainCamera = Camera.main;
         if (mainCamera != _managedCamera)
         {

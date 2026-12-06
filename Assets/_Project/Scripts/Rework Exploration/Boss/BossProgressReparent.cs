@@ -1,50 +1,56 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 /// <summary>
-/// Troca o parent de um objeto conforme o progresso do <see cref="BossProgressManager"/>:
-/// com a condição atendida ("ativado") o objeto vai para <c>parentWhenActive</c>;
-/// caso contrário ("não ativado") vai para <c>parentWhenInactive</c>.
+/// Mostra ou oculta um GameObject conforme o progresso do <see cref="BossProgressManager"/>.
+/// (O nome da classe é histórico: ela não troca mais o parent, só controla a visibilidade.)
 ///
-/// Limiar: todos os bosses derrotados (<c>requireAllBosses</c>) ou, se desligado,
-/// pelo menos <c>requiredDefeatedCount</c> derrotados. Sem nenhum boss na lista do manager,
-/// o limiar nunca é atingido.
+/// Limiar: todos os bosses derrotados (<c>requireAllBosses</c>, exige pelo menos um boss no manager)
+/// ou, se desligado, pelo menos <c>requiredDefeatedCount</c> derrotados (0 = sempre atingido).
+/// ATENÇÃO: com <c>requireAllBosses</c> ligado o <c>requiredDefeatedCount</c> é IGNORADO.
 ///
-/// <c>visibleAtHigherCounts</c> define de que lado do limiar o estado "ativado" vale:
-/// ligado = ativado quando o limiar é atingido (mais bosses derrotados);
-/// desligado = ativado enquanto o limiar NÃO foi atingido (menos bosses derrotados).
+/// Os dois bools definem em que lados do limiar o objeto fica VISÍVEL:
+/// <c>visibleAtHigherCounts</c> = visível quando o limiar é atingido (derrotados IGUAL ou MAIOR que o limiar);
+/// <c>visibleAtLowerCounts</c> = visível enquanto o limiar NÃO foi atingido (derrotados MENOR que o limiar).
+/// Os dois ligados = sempre visível; os dois desligados = nunca visível.
 ///
 /// Reage ao evento <see cref="BossProgressManager.DefeatedCountChanged"/>, então atualiza
 /// sozinho quando um boss é derrotado e depois da contagem inicial do manager.
+///
+/// A assinatura é feita no Awake e só removida no OnDestroy (e não no OnDisable) de propósito: se este
+/// script estiver no próprio objeto controlado, ao ocultá-lo ele ainda precisa receber o evento para
+/// reaparecer. Por isso o script precisa estar em um objeto ATIVO quando a cena carrega (o Awake não roda
+/// em objetos inativos): o mais seguro é colocá-lo em um objeto sempre ativo e apontar o objeto
+/// controlado em <c>target</c>.
 /// </summary>
 public class BossProgressReparent : MonoBehaviour
 {
     [Header("Progresso")]
     [SerializeField] private BossProgressManager progress;
 
-    [Tooltip("Se ligado, a condição exige TODOS os bosses do manager derrotados. Se desligado, usa 'Required Defeated Count'.")]
+    [Tooltip("Se ligado, o limiar é o TOTAL de bosses do manager e 'Required Defeated Count' é IGNORADO. " +
+             "Desligue para usar uma quantidade específica.")]
     [SerializeField] private bool requireAllBosses = true;
 
-    [Min(1)]
+    [Tooltip("Quantidade de derrotados que forma o limiar. Só vale com 'Require All Bosses' DESLIGADO. Pode ser 0.")]
+    [Min(0)]
     [SerializeField] private int requiredDefeatedCount = 1;
 
-    [Tooltip("Ligado: o estado 'ativado' (Parent When Active) vale em quantidades MAIORES de derrotados (limiar atingido). " +
-             "Desligado: vale em quantidades MENORES (limiar ainda não atingido).")]
-    [SerializeField] private bool visibleAtHigherCounts = true;
+    [Tooltip("Ligado: o objeto fica VISÍVEL quando os derrotados são MENORES que o limiar.")]
+    [SerializeField] private bool visibleAtLowerCounts = false;
 
-    [Header("Objeto e parents")]
-    [Tooltip("Objeto que muda de parent. Se vazio, usa este próprio GameObject.")]
-    [SerializeField] private Transform objectToMove;
+    [Tooltip("Ligado: o objeto continua VISÍVEL quando os derrotados são MAIORES que o limiar.")]
+    [SerializeField] private bool visibleAtGreaterCounts = false;
 
-    [Tooltip("Novo parent quando a condição é atendida.")]
-    [SerializeField] private Transform parentWhenActive;
+    [Header("Objeto")]
+    [Tooltip("Objeto mostrado/ocultado. Só ele é afetado.")]
+    [FormerlySerializedAs("objectToMove")]
+    [SerializeField] private GameObject target;
 
-    [Tooltip("Novo parent quando a condição NÃO é atendida.")]
-    [SerializeField] private Transform parentWhenInactive;
+    [Header("Debug")]
+    [SerializeField] private bool logDecisions = false;
 
-    [Tooltip("Se ligado, mantém a posição/rotação/escala de mundo ao trocar de parent.")]
-    [SerializeField] private bool worldPositionStays = false;
-
-    private void OnEnable()
+    private void Awake()
     {
         if (progress == null)
         {
@@ -52,14 +58,42 @@ public class BossProgressReparent : MonoBehaviour
             return;
         }
 
+        if (target == null)
+        {
+            Debug.LogError($"[{nameof(BossProgressReparent)}] 'target' não atribuído em '{name}'.", this);
+            return;
+        }
+
+        progress.DefeatedCountChanged -= HandleCountChanged;
         progress.DefeatedCountChanged += HandleCountChanged;
 
-        // Se o manager já contou (nosso OnEnable veio depois do Start dele), aplica agora;
-        // senão o evento chega assim que ele contar.
         Apply(progress.DefeatedCount, progress.TotalCount);
     }
 
-    private void OnDisable()
+    private void Apply(int defeated, int total)
+    {
+        if (target == null) return;
+
+        int threshold = requireAllBosses ? total : requiredDefeatedCount;
+
+        bool visible;
+        if (defeated < threshold) visible = visibleAtLowerCounts;
+        else if (defeated == threshold) visible = true;   // igual: sempre visível
+        else visible = visibleAtGreaterCounts;
+
+        if (logDecisions)
+        {
+            Debug.Log($"[{nameof(BossProgressReparent)}] '{name}': derrotados={defeated}, total={total}, " +
+                      $"limiar={threshold}, visível={visible}", this);
+        }
+
+        if (target.activeSelf != visible)
+        {
+            target.SetActive(visible);
+        }
+    }
+
+    private void OnDestroy()
     {
         if (progress != null)
         {
@@ -70,28 +104,5 @@ public class BossProgressReparent : MonoBehaviour
     private void HandleCountChanged(int defeated, int total)
     {
         Apply(defeated, total);
-    }
-
-    private void Apply(int defeated, int total)
-    {
-        bool thresholdReached = total > 0 &&
-                                (requireAllBosses ? defeated >= total : defeated >= requiredDefeatedCount);
-
-        bool conditionMet = visibleAtHigherCounts ? thresholdReached : !thresholdReached;
-
-        Transform newParent = conditionMet ? parentWhenActive : parentWhenInactive;
-        if (newParent == null)
-        {
-            Debug.LogWarning($"[{nameof(BossProgressReparent)}] Parent de destino não atribuído em '{name}' " +
-                             $"({(conditionMet ? nameof(parentWhenActive) : nameof(parentWhenInactive))}).", this);
-            return;
-        }
-
-        Transform moving = objectToMove != null ? objectToMove : transform;
-
-        if (moving.parent != newParent)
-        {
-            moving.SetParent(newParent, worldPositionStays);
-        }
     }
 }
