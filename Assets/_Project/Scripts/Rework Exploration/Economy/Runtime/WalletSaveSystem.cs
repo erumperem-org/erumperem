@@ -104,6 +104,21 @@ namespace Core.Economy.Currency
             }
         }
 
+        /// <summary>Cheat: raises every registered coin to at least <paramref name="targetBalance"/> and saves.</summary>
+        public void FillAllCoins(int targetBalance)
+        {
+            if (!Validate()) return;
+
+            foreach (var asset in _coinRegistry.Coins)
+            {
+                // Deposit ignores amounts <= 0, so a richer wallet is left untouched.
+                if (asset is ICoin coin)
+                    _wallet.Deposit(coin, targetBalance - _wallet.GetBalance(coin));
+            }
+
+            SaveAsync();
+        }
+
         private bool Validate()
         {
             if (_wallet == null) { Log(LogLevel.Error, "WalletSystem not assigned."); return false; }
