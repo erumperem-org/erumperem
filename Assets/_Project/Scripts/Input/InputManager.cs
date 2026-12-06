@@ -16,6 +16,8 @@ public sealed class InputManager : MonoBehaviour
     public event Action OnRightClickPressed;
     public event Action<int> OnSkillSlotPressed;
     public event Action<int> OnSceneCheatPressed;
+    /// <summary>Cheat de boss: 0 = Cavalo (tecla 8), 1 = Chimera (tecla 9), 2 = Ankoku (tecla 0).</summary>
+    public event Action<int> OnBossCheatPressed;
 
     /// <summary>F5: apaga o save de exploração e restaura o estado padrão (mesmo que o botão Reset Save).</summary>
     public event Action OnExplorationCheatResetSavePressed;
@@ -127,6 +129,9 @@ public sealed class InputManager : MonoBehaviour
         gameplay.SceneCheat2.performed += OnSceneCheat2Performed;
         gameplay.SceneCheat3.performed += OnSceneCheat3Performed;
         gameplay.SceneCheat4.performed += OnSceneCheat4Performed;
+        gameplay.BossCheat1.performed += OnBossCheat1Performed;
+        gameplay.BossCheat2.performed += OnBossCheat2Performed;
+        gameplay.BossCheat3.performed += OnBossCheat3Performed;
         gameplay.ExplorationCheatResetSave.performed += OnExplorationCheatResetSavePerformed;
         gameplay.CombatCheatKillAllEnemies.performed += OnCombatCheatKillAllEnemiesPerformed;
         gameplay.CombatCheatKillAllAllies.performed += OnCombatCheatKillAllAlliesPerformed;
@@ -155,6 +160,9 @@ public sealed class InputManager : MonoBehaviour
         gameplay.SceneCheat2.performed -= OnSceneCheat2Performed;
         gameplay.SceneCheat3.performed -= OnSceneCheat3Performed;
         gameplay.SceneCheat4.performed -= OnSceneCheat4Performed;
+        gameplay.BossCheat1.performed -= OnBossCheat1Performed;
+        gameplay.BossCheat2.performed -= OnBossCheat2Performed;
+        gameplay.BossCheat3.performed -= OnBossCheat3Performed;
         gameplay.ExplorationCheatResetSave.performed -= OnExplorationCheatResetSavePerformed;
         gameplay.CombatCheatKillAllEnemies.performed -= OnCombatCheatKillAllEnemiesPerformed;
         gameplay.CombatCheatKillAllAllies.performed -= OnCombatCheatKillAllAlliesPerformed;
@@ -190,6 +198,9 @@ public sealed class InputManager : MonoBehaviour
     private void OnSceneCheat2Performed(InputAction.CallbackContext callbackContext) => OnSceneCheatPressed?.Invoke(1);
     private void OnSceneCheat3Performed(InputAction.CallbackContext callbackContext) => OnSceneCheatPressed?.Invoke(2);
     private void OnSceneCheat4Performed(InputAction.CallbackContext callbackContext) => OnSceneCheatPressed?.Invoke(3);
+    private void OnBossCheat1Performed(InputAction.CallbackContext callbackContext) => OnBossCheatPressed?.Invoke(0);
+    private void OnBossCheat2Performed(InputAction.CallbackContext callbackContext) => OnBossCheatPressed?.Invoke(1);
+    private void OnBossCheat3Performed(InputAction.CallbackContext callbackContext) => OnBossCheatPressed?.Invoke(2);
     private void OnExplorationCheatResetSavePerformed(InputAction.CallbackContext callbackContext) =>
         OnExplorationCheatResetSavePressed?.Invoke();
 

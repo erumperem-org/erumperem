@@ -29,13 +29,23 @@ public class SaveSlotManager : MonoBehaviour
     [SerializeField]
     private string slotFolderPrefix = "Slot ";
 
-    [Tooltip("If checked, a slot is automatically selected on this component's Awake.")]
+    [Tooltip("If checked, Awake re-selects the slot already chosen in this session, or the default slot if none was chosen yet.")]
     [SerializeField]
     private bool selectSlotOnAwake = false;
 
-    [Tooltip("Slot used automatically if 'Select slot on Awake' is checked.")]
+    [Tooltip("Slot used by 'Select slot on Awake' when no slot was chosen yet in this session.")]
     [SerializeField]
     private int defaultSlotIndex = 0;
+
+    private const int NoSlot = -1;
+
+    // Static because every scene has its own SaveSlotManager: the player's choice must outlive scene loads.
+    // CurrentSlotData can't be used for this check, since its asset may carry a stale serialized slot.
+    private static int sessionSlotIndex = NoSlot;
+
+    // Domain Reload is disabled in this project, so statics must be reset by hand on each run.
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetSession() => sessionSlotIndex = NoSlot;
 
     /// <summary>Root path where all slots are stored on this platform.</summary>
     public string SlotsRootPath => Application.persistentDataPath;
@@ -50,9 +60,30 @@ public class SaveSlotManager : MonoBehaviour
 
         if (selectSlotOnAwake)
         {
-            SelectSlot(defaultSlotIndex);
+            SelectSlot(sessionSlotIndex != NoSlot ? sessionSlotIndex : defaultSlotIndex);
         }
+
+#if UNITY_EDITOR
+        lastValidatedDefaultSlotIndex = defaultSlotIndex;
+#endif
     }
+
+#if UNITY_EDITOR
+    private int? lastValidatedDefaultSlotIndex;
+
+    // Editing "Default Slot Index" in Play Mode switches the slot for real, so it survives the next scene reload
+    // (Inspector edits on scene objects are discarded when the scene reloads).
+    private void OnValidate()
+    {
+        if (!Application.isPlaying || lastValidatedDefaultSlotIndex == null || lastValidatedDefaultSlotIndex == defaultSlotIndex)
+        {
+            return;
+        }
+
+        lastValidatedDefaultSlotIndex = defaultSlotIndex;
+        SelectSlot(defaultSlotIndex);
+    }
+#endif
 
     /// <summary>
     /// Selects the session's active slot: builds the path
@@ -77,6 +108,7 @@ public class SaveSlotManager : MonoBehaviour
         string fullPath = GetSlotPath(slotIndex);
         EnsureDirectoryExists(fullPath);
 
+        sessionSlotIndex = slotIndex;
         currentSlotData.SetSlot(slotIndex, fullPath);
 
         Debug.Log($"[{nameof(SaveSlotManager)}] Slot {slotIndex} selected. Directory: {fullPath}");
@@ -114,6 +146,9 @@ public class SaveSlotManager : MonoBehaviour
             Directory.Delete(path, recursive: true);
             Debug.Log($"[{nameof(SaveSlotManager)}] Slot {slotIndex} deleted ({path}).");
         }
+
+        // sessionSlotIndex is kept on purpose: deleting wipes the slot's contents, not the player's choice,
+        // so the next scene's Awake re-selects (and recreates) this same slot instead of the default one.
 
         if (currentSlotData != null && currentSlotData.SlotIndex == slotIndex)
         {

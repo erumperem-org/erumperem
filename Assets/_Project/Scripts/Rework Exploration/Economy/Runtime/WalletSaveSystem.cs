@@ -126,6 +126,24 @@ namespace Core.Economy.Currency
             }
         }
 
+        /// <summary>Penalty for dying or giving up: empties every wallet in the loaded scene and its save file.</summary>
+        public static void ClearSceneWallets()
+        {
+            foreach (var saveSystem in FindObjectsByType<WalletSaveSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                saveSystem.ClearWallet();
+            }
+        }
+
+        private void ClearWallet()
+        {
+            if (!Validate()) return;
+
+            _loaded = true; // the empty wallet is intentional: a pending load must not bring the coins back
+            _wallet.RestoreState(null);
+            SaveAsync();
+        }
+
         /// <summary>Cheat: raises every registered coin to at least <paramref name="targetBalance"/> and saves.</summary>
         public void FillAllCoins(int targetBalance)
         {
