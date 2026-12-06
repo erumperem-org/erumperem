@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using UnityEngine;
@@ -22,6 +21,13 @@ namespace SceneAllocation
     /// so subsequent rounds never place a new object on top of one that's
     /// already there. Call <see cref="ResetOccupancy"/> when those positions
     /// become free again (e.g. scene teardown, pool recycling).
+    ///
+    /// Overlap protection: a position is RESERVED in <see cref="occupiedPositions"/>
+    /// at the moment <see cref="AllocateObjectsAsync"/> filters its input, before
+    /// anything is instantiated. This guarantees that duplicates in the input list
+    /// and concurrent calls on the same instance (which interleave at the
+    /// "await Task.Yield()") can never target the same position twice. Reserved
+    /// positions that end up unused (skipped, cancelled or faulted) are released.
     ///
     /// The public entry point, <see cref="AllocateObjectsAsync"/>, is an async
     /// Task so that a centralized orchestration service can "await" it and
@@ -52,10 +58,10 @@ namespace SceneAllocation
         // lifetime of this system instance. Drives the balancing weights.
         private readonly Dictionary<PlaceableObjectData, int> usageCounts = new Dictionary<PlaceableObjectData, int>();
 
-        // Tracks which positions have already received an instance, across all
-        // calls to AllocateObjectsAsync (not just within a single call). This is
-        // what prevents a later round from allocating on top of a position that
-        // was already filled by an earlier round.
+        // Tracks which positions are occupied OR reserved by an allocation in
+        // progress, across all calls to AllocateObjectsAsync (not just within a
+        // single call). This is what prevents a later (or concurrent) round from
+        // allocating on top of a position that is already filled or being filled.
         private readonly HashSet<Transform> occupiedPositions = new HashSet<Transform>();
 
         // A dedicated RNG instance (instead of UnityEngine.Random) so that weighted
@@ -82,6 +88,8 @@ namespace SceneAllocation
         /// when the previously allocated instances have been removed/destroyed and
         /// their positions are free to receive new objects again (e.g. scene reset,
         /// pool recycling). Does not affect balancing statistics.
+        /// Do not call it while an allocation is still running: its reserved
+        /// positions would be released too.
         /// </summary>
         public void ResetOccupancy()
         {
@@ -92,6 +100,7 @@ namespace SceneAllocation
         /// Marks a specific position as free again, without affecting any other
         /// occupied position. Useful when only a single instance was removed
         /// (e.g. destroyed by gameplay) and its slot should become available.
+        /// Call it only when the instance in that slot no longer exists.
         /// </summary>
         public void ReleasePosition(Transform position)
         {
@@ -114,9 +123,11 @@ namespace SceneAllocation
         /// Allocates objects from <paramref name="objectPool"/> into the given
         /// <paramref name="availablePositions"/>.
         ///
-        /// Positions already marked as occupied (from this or any previous call)
-        /// are skipped entirely — they are filtered out before allocation starts,
-        /// so an already-filled position can never receive a second object.
+        /// Positions already marked as occupied or reserved (from this or any
+        /// previous/concurrent call) are skipped entirely, and duplicates inside
+        /// <paramref name="availablePositions"/> are collapsed to a single entry.
+        /// Each surviving position is reserved up front, so it can never receive
+        /// a second object.
         ///
         /// For each remaining position: an object definition is chosen via
         /// balanced-random weighted selection, instantiated, randomized
@@ -153,10 +164,17 @@ namespace SceneAllocation
             }
 
             // Work on a private copy so remaining positions can be freely consumed
-            // without mutating the caller's list. Null transforms and positions
-            // already occupied by a previous round are filtered out up front.
-            var remainingPositions = new List<Transform>(
-                availablePositions.Where(p => p != null && !occupiedPositions.Contains(p)));
+            // without mutating the caller's list. Each position is RESERVED here:
+            // HashSet.Add returns false when the position is already occupied,
+            // already reserved by another call, or duplicated in the input list.
+            var remainingPositions = new List<Transform>(availablePositions.Count);
+            foreach (var position in availablePositions)
+            {
+                if (position != null && occupiedPositions.Add(position))
+                {
+                    remainingPositions.Add(position);
+                }
+            }
 
             if (remainingPositions.Count == 0)
             {
@@ -167,40 +185,54 @@ namespace SceneAllocation
 
             int placedSinceLastYield = 0;
 
-            while (remainingPositions.Count > 0)
+            try
             {
-                cancellationToken.ThrowIfCancellationRequested();
-
-                // 1. Randomly pick one of the still-available positions.
-                int positionIndex = rng.Next(remainingPositions.Count);
-                Transform targetPosition = remainingPositions[positionIndex];
-                remainingPositions.RemoveAt(positionIndex);
-
-                // 2. Pick which object type to place using balanced weighted selection.
-                PlaceableObjectData chosenData = ChooseBalancedObject(objectPool);
-                if (chosenData == null || chosenData.Prefab == null)
+                while (remainingPositions.Count > 0)
                 {
-                    Debug.LogWarning("[SceneObjectAllocationSystem] Skipped a position: " +
-                                      "selected PlaceableObjectData has no prefab assigned.");
-                    continue;
+                    cancellationToken.ThrowIfCancellationRequested();
+
+                    // 1. Randomly pick one of the still-available positions.
+                    int positionIndex = rng.Next(remainingPositions.Count);
+                    Transform targetPosition = remainingPositions[positionIndex];
+                    remainingPositions.RemoveAt(positionIndex);
+
+                    // 2. Pick which object type to place using balanced weighted selection.
+                    PlaceableObjectData chosenData = ChooseBalancedObject(objectPool);
+                    if (chosenData == null || chosenData.Prefab == null)
+                    {
+                        Debug.LogWarning("[SceneObjectAllocationSystem] Skipped a position: " +
+                                          "selected PlaceableObjectData has no prefab assigned.");
+
+                        // Nothing was placed here, so the reservation is given back.
+                        occupiedPositions.Remove(targetPosition);
+                        continue;
+                    }
+
+                    // 3. Instantiate and randomize the instance at the target position.
+                    GameObject instance = InstantiateAt(chosenData, targetPosition, instancesParent);
+
+                    // 4. Register usage for future balancing and record the outcome.
+                    //    The position is already marked as occupied (reserved above).
+                    RegisterUsage(chosenData);
+                    result.PlacedObjects.Add(new PlacedObjectInfo(instance, chosenData, targetPosition));
+
+                    // 5. Optionally yield to spread instantiation cost across frames while
+                    //    keeping the overall call awaitable/ordered for the caller.
+                    placedSinceLastYield++;
+                    if (spreadAcrossFrames && placedSinceLastYield >= placementsPerFrame)
+                    {
+                        placedSinceLastYield = 0;
+                        await Task.Yield();
+                    }
                 }
-
-                // 3. Instantiate and randomize the instance at the target position.
-                GameObject instance = InstantiateAt(chosenData, targetPosition, instancesParent);
-
-                // 4. Register usage for future balancing, mark the position as
-                //    occupied so future calls skip it, and record the outcome.
-                RegisterUsage(chosenData);
-                occupiedPositions.Add(targetPosition);
-                result.PlacedObjects.Add(new PlacedObjectInfo(instance, chosenData, targetPosition));
-
-                // 5. Optionally yield to spread instantiation cost across frames while
-                //    keeping the overall call awaitable/ordered for the caller.
-                placedSinceLastYield++;
-                if (spreadAcrossFrames && placedSinceLastYield >= placementsPerFrame)
+            }
+            finally
+            {
+                // Cancellation or an exception in the middle: positions that were
+                // reserved but never received an instance become free again.
+                foreach (var unusedPosition in remainingPositions)
                 {
-                    placedSinceLastYield = 0;
-                    await Task.Yield();
+                    occupiedPositions.Remove(unusedPosition);
                 }
             }
 
@@ -222,7 +254,7 @@ namespace SceneAllocation
                 data.Prefab,
                 targetPosition.position,
                 data.GetRandomRotation(),
-                instancesParent != null ? instancesParent : null);
+                instancesParent);
 
             instance.transform.localScale = data.GetRandomScale();
             instance.name = $"{data.Prefab.name} (Allocated)";

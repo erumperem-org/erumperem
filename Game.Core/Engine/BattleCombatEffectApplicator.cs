@@ -34,7 +34,7 @@ internal sealed class BattleCombatEffectApplicator
                 continue;
             }
 
-            if (!isDefaultScope && !includeNonDefaultScopedEffects)
+            if (!isDefaultScope && !includeNonDefaultScopedEffects && !effect.PerHit)
             {
                 continue;
             }
@@ -48,7 +48,8 @@ internal sealed class BattleCombatEffectApplicator
                 state,
                 actor,
                 target,
-                effect.EffectScope);
+                effect.EffectScope,
+                allowDeadPrimaryTarget: skill.CanTargetDeadAllies);
 
             ApplyEffectToRecipients(state, actor, skill, effect, effectRecipients);
         }
@@ -169,6 +170,35 @@ internal sealed class BattleCombatEffectApplicator
 
                 break;
             }
+            case EffectType.ApplyRandomToken:
+            {
+                if (!effect.TokenPool.HasValue)
+                {
+                    return;
+                }
+
+                var pool = TokenPoolRules.Resolve(effect.TokenPool.Value);
+                var randomStacks = Math.Max(1, effect.Stacks);
+
+                IReadOnlyList<Combatant> tokenRecipients = effectRecipients;
+                if (effect.PickRandomLivingAlly)
+                {
+                    var livingSameSide = state.GetAllCombatants()
+                        .Where(combatant => !combatant.Health.IsDead && combatant.Position.Side == actor.Position.Side)
+                        .ToList();
+                    tokenRecipients = livingSameSide.Count == 0
+                        ? []
+                        : [livingSameSide[_random.Next(0, livingSameSide.Count)]];
+                }
+
+                foreach (var recipient in tokenRecipients)
+                {
+                    var chosenToken = pool[_random.Next(0, pool.Count)];
+                    ApplyTokenToCombatant(state, actor, recipient, skill, chosenToken, randomStacks);
+                }
+
+                break;
+            }
             case EffectType.Push:
                 foreach (var recipient in effectRecipients)
                 {
@@ -235,6 +265,20 @@ internal sealed class BattleCombatEffectApplicator
                 }
 
                 break;
+            case EffectType.SummonEnemy:
+                TrySummonEnemy(state, actor, effect);
+                break;
+            case EffectType.AdjustCorruption:
+                BossRules.ChangeCorruption(state, _eventEmitter, effect.Potency, actor.Identity.Id, skill.Id);
+                break;
+            case EffectType.SetCorruption:
+                BossRules.ChangeCorruption(
+                    state,
+                    _eventEmitter,
+                    effect.Potency - state.CorruptionValue,
+                    actor.Identity.Id,
+                    skill.Id);
+                break;
             case EffectType.ApplyBonusAction:
                 foreach (var recipient in effectRecipients)
                 {
@@ -244,6 +288,40 @@ internal sealed class BattleCombatEffectApplicator
 
                 break;
         }
+    }
+
+    private void TrySummonEnemy(BattleState state, Combatant actor, EffectSpec effect)
+    {
+        if (effect.SummonEnemyIds.Count == 0)
+        {
+            return;
+        }
+
+        var archetypeId = effect.SummonEnemyIds[_random.Next(0, effect.SummonEnemyIds.Count)];
+        if (!string.IsNullOrEmpty(effect.SummonReplacementWhenAlive) &&
+            BossRules.AnyLivingAllyWithArchetype(state, actor, effect.SummonEnemyIds[0]))
+        {
+            archetypeId = effect.SummonReplacementWhenAlive;
+        }
+
+        if (!EnemySpawnHelper.TrySpawnEnemyInDeadSlot(
+                state,
+                archetypeId,
+                BattleFactory.DefaultEnemySkillIds,
+                _random,
+                out var spawned,
+                out var rankUsed))
+        {
+            return;
+        }
+
+        _eventEmitter.Emit(
+            state,
+            BattleEventType.CombatantSpawned,
+            actorId: actor.Identity.Id,
+            targetId: spawned.Identity.Id,
+            skillId: archetypeId,
+            passiveAuxInt: rankUsed);
     }
 
     private void ApplyHealHpEffect(
@@ -456,7 +534,8 @@ internal sealed class BattleCombatEffectApplicator
         TokenType tokenType,
         int stacks)
     {
-        recipient.Tokens.Add(tokenType, stacks);
+        stacks = ApplyAppliedStackMultiplier(state, actor, tokenType, stacks);
+        recipient.Tokens.Add(tokenType, stacks, actor.Identity.Id);
         if (tokenType == TokenType.Hypnosis)
         {
             CombatHypnosisRules.CaptureLockFromLastResolvedSkill(recipient);
@@ -477,6 +556,25 @@ internal sealed class BattleCombatEffectApplicator
             skillId: skill.Id,
             tokenType: tokenType.ToString(),
             tokenDelta: stacks);
+    }
+
+    private static int ApplyAppliedStackMultiplier(BattleState state, Combatant actor, TokenType tokenType, int stacks)
+    {
+        if (stacks <= 0 ||
+            !(CombatStatusRules.IsBuffToken(tokenType) || CombatStatusRules.IsDebuffToken(tokenType)))
+        {
+            return stacks;
+        }
+
+        foreach (var passive in PassiveRuleApplier.EnumerateActivePassives(actor, state))
+        {
+            if (passive.EffectKind == PassiveEffectKind.TokenStacksAppliedMultiplier && passive.Additive > 0)
+            {
+                return (int)Math.Ceiling(stacks * passive.Additive);
+            }
+        }
+
+        return stacks;
     }
 
     private void TryApplyDotToCombatant(
@@ -557,7 +655,7 @@ internal sealed class BattleCombatEffectApplicator
         {
             DotType.Burn => target.Resistances.BurnRes,
             DotType.Blight => target.Resistances.BlightRes,
-            DotType.Bleed => target.Resistances.BlightRes,
+            DotType.Bleed => target.Resistances.BleedRes,
             _ => 0,
         };
         return _random.NextDouble() >= resistance;

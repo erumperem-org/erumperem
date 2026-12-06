@@ -12,10 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b44943d9163abe44f9b051236841ffdf, type: 3}
   m_Name: FairyGhostVisualDefinition
   m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Combat.EnemyVisualDefinition
-  tier: 0
+  tier: 1
   elementType: 1
-  spawnWeight: 1
+  spawnWeight: 8
   battlePrefab: {fileID: 28199718563720750, guid: 1c7298b681f33bc4e930b8d702e90abb, type: 3}
-  enemySkillIds: []
-  enemyPassiveIds: []
-  characterStatId: 
+  enemySkillIds:
+  - fairy_ghost_weak
+  - fairy_ghost_strong
+  - fairy_ghost_weak_special
+  - fairy_ghost_strong_special
+  enemyPassiveIds:
+  - fairy_passive_perma_strength
+  characterStatId: fairy_ghost

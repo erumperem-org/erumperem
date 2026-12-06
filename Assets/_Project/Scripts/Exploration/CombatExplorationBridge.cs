@@ -15,6 +15,8 @@ public sealed class CombatExplorationBridge : MonoBehaviour
 {
     private const float CombatReentryBlockSeconds = 3f;
     private const float HorseBossCombatReentryBlockSeconds = 3f;
+    // enemy_2 é o slot mais à direita na CombatScene (maior z no CombatSceneCore).
+    private const int HorseBossRightmostEnemySlotIndex = 1;
     private const float PostCombatMonsterSpawnBlockSeconds = 3f;
     private const float ExplorationSceneCombatContactActivationDelaySeconds = 3f;
     private const float VictoryReturnSeparationFromCombatEntry = 6f;
@@ -61,12 +63,37 @@ public sealed class CombatExplorationBridge : MonoBehaviour
     private int _pendingHorseBossEnemySlotIndex = -1;
     private string _explorationSceneNameAtCombatEntry;
     private bool _combatEntryPrepareCompleted;
+    private readonly Dictionary<string, int> _seededStartHitPointsByCharacter =
+        new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);
 
     private static bool _hasStaticPendingHorseBossEncounter;
     private static int _staticPendingHorseBossEnemySlotIndex = -1;
     private static float _staticHorseBossCombatReentryBlockedUntil;
     private static bool _staticEnteredCombatFromHorseBoss;
     private static IReadOnlyList<string> _cachedPendingCombatAllyCharacterNames;
+    private static string _staticPendingHorseBossInstanceId;
+
+    /// <summary>Boss do overworld a spawnar (engine id: mutated_steed, chimera, ankoku_matsuda).</summary>
+    public const string DefaultBossArchetypeId = "mutated_steed";
+
+    private static string _staticPendingBossArchetypeId = DefaultBossArchetypeId;
+
+    /// <summary>Lê e repõe o arquétipo de boss registado pelo contacto do overworld.</summary>
+    public static string ConsumePendingBossArchetypeId()
+    {
+        var bossArchetypeId = ResolveBossArchetypeId(_staticPendingBossArchetypeId);
+        _staticPendingBossArchetypeId = DefaultBossArchetypeId;
+        return bossArchetypeId;
+    }
+
+    /// <summary>Blank ids fall back to the default boss; others are trimmed.</summary>
+    private static string ResolveBossArchetypeId(string bossArchetypeId) =>
+        string.IsNullOrWhiteSpace(bossArchetypeId) ? DefaultBossArchetypeId : bossArchetypeId.Trim();
+    private static readonly HashSet<string> DefeatedHorseBossInstanceIds = new HashSet<string>(StringComparer.Ordinal);
+
+    /// <summary>Indica se a instância de Horse Boss do overworld já foi derrotada nesta sessão.</summary>
+    public static bool IsHorseBossInstanceDefeated(string horseBossInstanceId) =>
+        !string.IsNullOrEmpty(horseBossInstanceId) && DefeatedHorseBossInstanceIds.Contains(horseBossInstanceId);
 
     private void Awake()
     {
@@ -149,8 +176,14 @@ public sealed class CombatExplorationBridge : MonoBehaviour
     /// <summary>
     /// Regista encounter Horse Boss vindo do overworld (estático + bridge quando existir).
     /// </summary>
-    public static void RegisterHorseBossOverworldEncounter(int enemyRosterSize = DefaultCombatEnemyRosterSize)
+    public static void RegisterHorseBossOverworldEncounter(
+        string horseBossInstanceId,
+        int enemyRosterSize = DefaultCombatEnemyRosterSize,
+        string bossArchetypeId = DefaultBossArchetypeId)
     {
+        _staticPendingHorseBossInstanceId = horseBossInstanceId;
+        _staticPendingBossArchetypeId = ResolveBossArchetypeId(bossArchetypeId);
+
         if (Instance != null)
         {
             Instance.NotifyEnteringHorseBossCombat(enemyRosterSize);
@@ -158,7 +191,7 @@ public sealed class CombatExplorationBridge : MonoBehaviour
         }
 
         var clampedRosterSize = Mathf.Max(1, enemyRosterSize);
-        var horseBossEnemySlotIndex = UnityEngine.Random.Range(0, clampedRosterSize);
+        var horseBossEnemySlotIndex = HorseBossRightmostEnemySlotIndex;
         RememberPendingHorseBossEncounter(horseBossEnemySlotIndex);
         _staticEnteredCombatFromHorseBoss = true;
 
@@ -173,7 +206,7 @@ public sealed class CombatExplorationBridge : MonoBehaviour
     public void NotifyEnteringHorseBossCombat(int enemyRosterSize = DefaultCombatEnemyRosterSize)
     {
         var clampedRosterSize = Mathf.Max(1, enemyRosterSize);
-        var horseBossEnemySlotIndex = UnityEngine.Random.Range(0, clampedRosterSize);
+        var horseBossEnemySlotIndex = HorseBossRightmostEnemySlotIndex;
         RememberPendingHorseBossEncounter(horseBossEnemySlotIndex);
         _enteredCombatFromHorseBoss = true;
         _staticEnteredCombatFromHorseBoss = true;
@@ -462,8 +495,10 @@ public sealed class CombatExplorationBridge : MonoBehaviour
             var hitPointsBeforeSeed = ally.Health.CurrentHp;
             var maxHitPointsBeforeSeed = ally.Health.MaxHp;
 
-            int maxHitPoints = Mathf.RoundToInt(allyHealth.MaxHealth);
-            int currentHitPoints = Mathf.Clamp(Mathf.RoundToInt(allyHealth.CurrentHealth), 0, maxHitPoints);
+            // O máximo de combate (stats + deltas) já foi escrito pelo catálogo; o overworld só define o atual.
+            int maxHitPoints = maxHitPointsBeforeSeed;
+            int currentHitPoints = CombatHitPointCarryover.ResolveStartHitPoints(allyHealth.CurrentHealth, maxHitPoints);
+            _seededStartHitPointsByCharacter[characterName] = currentHitPoints;
 
             ally.Health = new HealthComponent
             {
@@ -497,9 +532,42 @@ public sealed class CombatExplorationBridge : MonoBehaviour
             LogCategory.Player);
     }
 
+    /// <summary>
+    /// Reaplica o HP inicial salvo depois de os stats de combate serem escritos (escrever um
+    /// máximo novo desloca o HP atual). Chamar após o início de iniciativa.
+    /// </summary>
+    public void ReapplyCombatStartHitPoints(BattleState battleState)
+    {
+        if (battleState == null)
+        {
+            return;
+        }
+
+        var allies = battleState.Allies;
+        var combatAllyCharacterNames = CombatPartyResolver.GetCombatAllyCharacterNames();
+        for (int allyIndex = 0; allyIndex < allies.Count && allyIndex < combatAllyCharacterNames.Count; allyIndex++)
+        {
+            if (!_seededStartHitPointsByCharacter.TryGetValue(combatAllyCharacterNames[allyIndex], out var savedHitPoints))
+            {
+                continue;
+            }
+
+            var ally = allies[allyIndex];
+            var currentHitPoints = CombatHitPointCarryover.ResolveStartHitPoints(savedHitPoints, ally.Health.MaxHp);
+            ally.Health = new HealthComponent
+            {
+                MaxHp = ally.Health.MaxHp,
+                CurrentHp = currentHitPoints,
+                IsDead = currentHitPoints <= 0,
+                IsDeathblowPending = false,
+            };
+        }
+    }
+
     /// <summary>Regista o resultado do combate, persiste HP/corrupção e bloqueia spawn temporário.</summary>
     public void NotifyCombatEnded(BattleState battleState, bool alliesWon)
     {
+        _seededStartHitPointsByCharacter.Clear();
         _combatEntryPrepareCompleted = false;
         _cachedPendingCombatAllyCharacterNames = null;
         CombatEntrySnapshotCache.Clear();
@@ -515,6 +583,16 @@ public sealed class CombatExplorationBridge : MonoBehaviour
         // TryCompleteReturnToExploration → evita perda do estado em retry.
         if (_enteredCombatFromHorseBoss || _staticEnteredCombatFromHorseBoss)
         {
+            if (alliesWon && !string.IsNullOrEmpty(_staticPendingHorseBossInstanceId))
+            {
+                DefeatedHorseBossInstanceIds.Add(_staticPendingHorseBossInstanceId);
+
+                LoggerService.PrintLogMessage(LogLevel.Debug,
+                    $"[COMBAT-BRIDGE] Horse Boss '{_staticPendingHorseBossInstanceId}' derrotado — removido do overworld.",
+                    LogCategory.Player);
+            }
+
+            _staticPendingHorseBossInstanceId = null;
             BlockHorseBossCombatReentry(HorseBossCombatReentryBlockSeconds);
             // Limpa aqui, não em TryCompleteReturnToExploration
             _enteredCombatFromHorseBoss = false;
@@ -534,7 +612,8 @@ public sealed class CombatExplorationBridge : MonoBehaviour
             battleState,
             CombatPartyResolver.GetCombatAllyCharacterNames(),
             ResolvePostCombatCorruptionValue(battleState),
-            persistToDisk: true);
+            persistToDisk: true,
+            alliesWon: alliesWon);
 
         LoggerService.PrintLogMessage(LogLevel.Debug,
             "[COMBAT-BRIDGE] HP e corrupção pós-combate persistidos.",

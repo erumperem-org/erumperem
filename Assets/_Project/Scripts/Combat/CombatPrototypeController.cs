@@ -92,6 +92,11 @@ namespace Erumperem.Combat
         [SerializeField] private float enemyAttackClipMarginSeconds = 0.5f;
         [SerializeField] private float enemyDeathClipMarginSeconds = 1f;
 
+        [Tooltip("Action Shot: tempo máximo que a câmera segura no alvo esperando a animação de morte.")]
+        [SerializeField, Min(0f)] private float actionShotDeathHoldCapSeconds = 1.5f;
+        [Tooltip("Tempo que o Target Focus segura quando um herói morre numa ação (fim da animação de morte).")]
+        [SerializeField, Min(0f)] private float heroDeathHoldSeconds = 1.5f;
+
         [Header("Feedback de dano (DOTween)")]
         [SerializeField] private Vector3 damagePunchScale = new(0.18f, 0.28f, 0.18f);
         [SerializeField] private float damagePunchDuration = 0.32f;
@@ -106,12 +111,6 @@ namespace Erumperem.Combat
         [SerializeField] private float corruptionPulseDuration = 0.32f;
         [SerializeField] private int corruptionPulseVibrato = 10;
         [SerializeField] private float corruptionPulseElasticity = 0.45f;
-
-        [Header("Actor a agir (balanço frente–trás)")]
-        [Tooltip("Força do DOPunchPosition em espaço local (ex.: Z = profundidade / frente do boneco).")]
-        [SerializeField] private Vector3 actorActionRockPunch = new(0f, 0f, 0.14f);
-        [SerializeField] private int actorActionRockVibrato = 12;
-        [SerializeField] private float actorActionRockElasticity = 0.32f;
 
         private readonly CombatSessionRuntime _runtime = new();
         private readonly CombatBattleOutcomeMonitor _battleOutcomeMonitor = new();
@@ -284,11 +283,30 @@ namespace Erumperem.Combat
             PublishPlayerSkillHelpForAlly(_runtime.PendingPlayerActor, FindAllyIndex(_runtime.PendingPlayerActor));
         }
 
-        public void DebugKillAllEnemiesInstantly() =>
-            _debugCheats?.DebugKillAllEnemiesInstantly(() => _playerTargetSelection?.ClearSkillBarSelection());
+        public void DebugKillAllEnemiesInstantly()
+        {
+            if (GameplaySettingsService.WinCombatCheatEnabled)
+                _debugCheats?.DebugKillAllEnemiesInstantly(() => _playerTargetSelection?.ClearSkillBarSelection());
+        }
 
-        public void DebugKillAllAlliesInstantly() =>
-            _debugCheats?.DebugKillAllAlliesInstantly(() => _playerTargetSelection?.ClearSkillBarSelection());
+        public void DebugKillAllAlliesInstantly()
+        {
+            if (GameplaySettingsService.LoseCombatCheatEnabled)
+                _debugCheats?.DebugKillAllAlliesInstantly(() => _playerTargetSelection?.ClearSkillBarSelection());
+        }
+
+        /// <summary>Applies persistent gameplay cheat preferences to the active battle.</summary>
+        public void ApplyGameplayCheatPreferences(bool infiniteAllyHealthEnabled, bool doubleAllyDamageEnabled)
+        {
+            if (_runtime.State == null || _runtime.BattleEnded)
+                return;
+
+            EnsureCollaboratorsCreated();
+            if (_runtime.IsInfiniteAllyHealthCheatActive != infiniteAllyHealthEnabled)
+                _debugCheats.ToggleInfiniteAllyHealthCheat();
+            if (_runtime.IsDoubleAllyDamageCheatActive != doubleAllyDamageEnabled)
+                _debugCheats.ToggleDoubleAllyDamageCheat();
+        }
 
         private void Awake()
         {
@@ -548,6 +566,8 @@ namespace Erumperem.Combat
                 SkillTimings = skillTimings,
                 EnemyAttackClipMarginSeconds = enemyAttackClipMarginSeconds,
                 EnemyDeathClipMarginSeconds = enemyDeathClipMarginSeconds,
+                ActionShotDeathHoldCapSeconds = actionShotDeathHoldCapSeconds,
+                HeroDeathHoldSeconds = heroDeathHoldSeconds,
                 DamagePunchScale = damagePunchScale,
                 DamagePunchDuration = damagePunchDuration,
                 DamagePunchVibrato = damagePunchVibrato,
@@ -559,9 +579,6 @@ namespace Erumperem.Combat
                 CorruptionPulseDuration = corruptionPulseDuration,
                 CorruptionPulseVibrato = corruptionPulseVibrato,
                 CorruptionPulseElasticity = corruptionPulseElasticity,
-                ActorActionRockPunch = actorActionRockPunch,
-                ActorActionRockVibrato = actorActionRockVibrato,
-                ActorActionRockElasticity = actorActionRockElasticity,
             };
 
         private CombatSceneUnitVisualBinderSettings BuildSceneUnitVisualBinderSettings() =>
@@ -683,6 +700,9 @@ namespace Erumperem.Combat
             while (SceneTransitionHandler.IsTransitioning)
                 yield return null;
 
+            ApplyGameplayCheatPreferences(
+                GameplaySettingsService.InfiniteAllyHealthEnabled,
+                GameplaySettingsService.DoubleAllyDamageEnabled);
             _runtime.Simulator.EmitBattleStarted(_runtime.State);
             _battleOutcomeMonitor.Begin(_runtime.State, _runtime.EventCollector, EndBattle);
             EnsurePhaseGHudPresenters();
@@ -691,6 +711,9 @@ namespace Erumperem.Combat
             {
                 _sessionHub?.RaiseBattleInitiativeResolved(_runtime.State.Initiative.FirstActingSide);
             }
+
+            // Stats de combate escritos na iniciativa deslocam o HP atual; reaplica o HP salvo do overworld.
+            CombatExplorationBridge.Instance?.ReapplyCombatStartHitPoints(_runtime.State);
 
             _turnAdvanceDriver.BeginRound(_runtime);
             _isBattleReady = true;
@@ -704,7 +727,8 @@ namespace Erumperem.Combat
 
         private void Update()
         {
-            if (!_isBattleReady || SceneTransitionHandler.IsTransitioning || _runtime.BattleEnded || _runtime.State == null)
+            if (!_isBattleReady || SceneTransitionHandler.IsTransitioning || _runtime.BattleEnded || _runtime.State == null
+                || PauseTimeController.IsPaused)
             {
                 ConsumeFrameInputFlags();
                 return;
@@ -738,7 +762,8 @@ namespace Erumperem.Combat
                 _runtime.FindCombatantById,
                 enemyDeathClipMarginSeconds,
                 syncHpAsVerticalScale,
-                _runtime.DamageFeedbackBusy);
+                _runtime.DamageFeedbackBusy,
+                _runtime.DeathPresentationPending);
             ConsumeFrameInputFlags();
         }
 
@@ -798,18 +823,67 @@ namespace Erumperem.Combat
             _isWaitingForEnemyRoundPause = false;
         }
 
+        private bool _battleOutcomePending;
+
         private void EndBattle()
         {
             CancelEnemyRoundPause();
-            if (_runtime.BattleEnded)
+            if (_runtime.BattleEnded || _battleOutcomePending)
             {
                 return;
+            }
+
+            _battleOutcomePending = true;
+            StartCoroutine(EndBattleWhenPresentationSettlesRoutine());
+        }
+
+        private IEnumerator EndBattleWhenPresentationSettlesRoutine()
+        {
+            // Wait for the last action/death presentation to finish and for the camera to return.
+            while (_runtime != null && (_runtime.PresentationBusy || _runtime.DeathPresentationPending.Count > 0))
+            {
+                yield return null;
+            }
+
+            var brain = Camera.main != null ? Camera.main.GetComponent<CinemachineBrain>() : null;
+            var wideBattleCamera = ResolveWideBattleCamera();
+            while (brain != null && brain.isActiveAndEnabled &&
+                   (brain.IsBlending || (wideBattleCamera != null && wideBattleCamera.isActiveAndEnabled &&
+                                         !ReferenceEquals(brain.ActiveVirtualCamera, wideBattleCamera))))
+            {
+                yield return null;
+            }
+
+            _battleOutcomePending = false;
+
+            if (_runtime == null || _runtime.BattleEnded)
+            {
+                yield break;
             }
 
             _battleOutcomeMonitor.End();
             _battleOutcomePresenter.EndBattle(
                 _debugCheats.ClearAllCombatCheats,
                 () => _playerTargetSelection?.ClearSkillBarSelection());
+        }
+
+        private CinemachineCamera ResolveWideBattleCamera()
+        {
+            if (_wideBattleCamera != null)
+            {
+                return _wideBattleCamera;
+            }
+
+            foreach (var camera in FindObjectsByType<CinemachineCamera>(FindObjectsSortMode.None))
+            {
+                if (string.Equals(camera.name, "WideBattle_CinemachineCamera", StringComparison.OrdinalIgnoreCase))
+                {
+                    _wideBattleCamera = camera;
+                    return _wideBattleCamera;
+                }
+            }
+
+            return null;
         }
 
         private void SubscribeToInputEvents()
@@ -826,6 +900,7 @@ namespace Erumperem.Combat
             InputManager.Instance.OnCombatCheatKillAllAlliesPressed += OnCombatCheatKillAllAlliesPressed;
             InputManager.Instance.OnCombatCheatInfiniteAllyHealthPressed += OnCombatCheatInfiniteAllyHealthPressed;
             InputManager.Instance.OnCombatCheatDoubleAllyDamagePressed += OnCombatCheatDoubleAllyDamagePressed;
+            InputManager.Instance.OnCombatCheatInstakillHoveredPressed += OnCombatCheatInstakillHoveredPressed;
         }
 
         private void UnsubscribeFromInputEvents()
@@ -842,6 +917,7 @@ namespace Erumperem.Combat
             InputManager.Instance.OnCombatCheatKillAllAlliesPressed -= OnCombatCheatKillAllAlliesPressed;
             InputManager.Instance.OnCombatCheatInfiniteAllyHealthPressed -= OnCombatCheatInfiniteAllyHealthPressed;
             InputManager.Instance.OnCombatCheatDoubleAllyDamagePressed -= OnCombatCheatDoubleAllyDamagePressed;
+            InputManager.Instance.OnCombatCheatInstakillHoveredPressed -= OnCombatCheatInstakillHoveredPressed;
         }
 
         private void OnPointerPositionChanged(Vector2 pointerScreenPosition)
@@ -850,12 +926,81 @@ namespace Erumperem.Combat
             _hasPointerScreenPosition = true;
         }
 
-        private void OnLeftClickPressed() => _leftClickPressedThisFrame = true;
-        private void OnRightClickPressed() => _rightClickPressedThisFrame = true;
+        private void OnLeftClickPressed()
+        {
+            if (!PauseTimeController.IsPaused)
+            {
+                _leftClickPressedThisFrame = true;
+            }
+        }
+
+        private void OnRightClickPressed()
+        {
+            if (!PauseTimeController.IsPaused)
+            {
+                _rightClickPressedThisFrame = true;
+            }
+        }
         private void OnCombatCheatKillAllEnemiesPressed() => DebugKillAllEnemiesInstantly();
         private void OnCombatCheatKillAllAlliesPressed() => DebugKillAllAlliesInstantly();
         private void OnCombatCheatInfiniteAllyHealthPressed() => _debugCheats?.ToggleInfiniteAllyHealthCheat();
         private void OnCombatCheatDoubleAllyDamagePressed() => _debugCheats?.ToggleDoubleAllyDamageCheat();
+
+        private void OnCombatCheatInstakillHoveredPressed()
+        {
+            if (!GameplaySettingsService.InstakillHoveredCheatEnabled
+                || _debugCheats == null || _pointerRaycast == null || PauseTimeController.IsPaused)
+            {
+                return;
+            }
+
+            if (!_pointerRaycast.TryRaycastCombatCapsuleTagFromInputManager(out var capsuleTag))
+            {
+                Debug.Log("Cheat I ignorado: nenhuma entidade sob o cursor.");
+                return;
+            }
+
+            var target = FindCombatantById(capsuleTag.combatantId);
+            if (_debugCheats.DebugKillCombatantInstantly(
+                    target,
+                    () => _playerTargetSelection?.ClearSkillBarSelection()))
+            {
+                if (_instakillFocusRoutine != null)
+                {
+                    StopCoroutine(_instakillFocusRoutine);
+                }
+
+                _instakillFocusRoutine = StartCoroutine(InstakillCameraFocusRoutine(target));
+            }
+        }
+
+        private Coroutine _instakillFocusRoutine;
+
+        // Mesmo zoom do Action Shot: foca a vítima do cheat I durante a animação de morte e volta ao plano geral.
+        private IEnumerator InstakillCameraFocusRoutine(Combatant target)
+        {
+            if (_sessionHub == null
+                || !_runtime.UnitVisualRootsByCombatantId.TryGetValue(target.Identity.Id, out var visualRoot)
+                || visualRoot == null)
+            {
+                _instakillFocusRoutine = null;
+                yield break;
+            }
+
+            _sessionHub.RaiseActionShotActorFocus(visualRoot, target.Identity.Faction == Faction.Enemy);
+
+            var holdSeconds = 1f;
+            if (_unitVisualSynchronizer.TryGetAnimationController(target.Identity.Id, out var animationController))
+            {
+                holdSeconds = Mathf.Max(
+                    holdSeconds,
+                    animationController.ComputeDeathVisualSequenceTotalSeconds(enemyDeathClipMarginSeconds));
+            }
+
+            yield return new WaitForSeconds(holdSeconds);
+            _sessionHub.RaiseCinemachineFocusEnded();
+            _instakillFocusRoutine = null;
+        }
 
         private void ConsumeFrameInputFlags()
         {

@@ -319,7 +319,8 @@ public sealed class CombatPassiveEventBus
         Combatant recipient,
         SkillDefinition? skill,
         TokenType tokenType,
-        int delta)
+        int delta,
+        bool grantedByPassive = false)
     {
         var contextBase = new CombatPassiveEventContext
         {
@@ -339,6 +340,10 @@ public sealed class CombatPassiveEventBus
                 selfApply ? PassiveTrigger.TokenAppliedToSelf : PassiveTrigger.TokenAppliedToOther,
                 state,
                 contextBase);
+            if (grantedByPassive)
+            {
+                return; // passive-granted tokens never retrigger apply/receive passives (no feedback loops)
+            }
 
             PassiveDataDrivenEngine.HandleActivation(
                 state,
@@ -358,6 +363,29 @@ public sealed class CombatPassiveEventBus
                 sourceActor,
                 PassiveActivationKind.UponApplyingStatus,
                 applierContext);
+
+            foreach (var observer in state.GetAllCombatants().ToList())
+            {
+                if (observer.Health.IsDead || ReferenceEquals(observer, recipient))
+                {
+                    continue;
+                }
+
+                PassiveDataDrivenEngine.HandleActivation(
+                    state,
+                    observer,
+                    observer.Position.Side == recipient.Position.Side
+                        ? PassiveActivationKind.UponAllyReceivingStatus
+                        : PassiveActivationKind.UponOpponentReceivingStatus,
+                    new CombatPassiveEventContext
+                    {
+                        Self = observer,
+                        Other = recipient,
+                        Skill = skill,
+                        TokenType = tokenType,
+                        TokenDelta = delta,
+                    });
+            }
         }
     }
 

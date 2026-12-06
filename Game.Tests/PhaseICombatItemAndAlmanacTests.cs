@@ -19,8 +19,7 @@ public sealed class PhaseICombatItemAndAlmanacTests
 
         Assert.Contains(catalog, item => item.Id == "health_potion_small" && item.Rarity == CombatItemRarity.Common);
         Assert.Contains(catalog, item => item.Id == "paladin_extreme" && item.Rarity == CombatItemRarity.Legendary);
-        Assert.Contains(catalog, item => item.Id == "reset_skill_tree_maria" && item.UtilityKind == CombatItemUtilityKind.ResetMariaSkillTree);
-        Assert.DoesNotContain(catalog, item => item.Id.Contains("matsuda", StringComparison.OrdinalIgnoreCase));
+        Assert.Contains(catalog, item => item.Id == "reset_skill_tree_matsuda" && item.UtilityKind == CombatItemUtilityKind.ResetMatsudaSkillTree);
     }
 
     [Fact]
@@ -81,35 +80,30 @@ public sealed class PhaseICombatItemAndAlmanacTests
     }
 
     [Fact]
-    public void MariaTreeReset_TargetsCharacterIdMaria_NotMatsuda()
+    public void MatsudaTreeReset_TargetsCharacterIdMatsuda()
     {
-        var resetMariaItem = CombatItemCatalogFactory.CreateDefaultCatalogById()["reset_skill_tree_maria"];
-        Assert.Equal(CombatItemUtilityKind.ResetMariaSkillTree, resetMariaItem.UtilityKind);
-        Assert.Equal(["maria"], SkillTreeResetRules.ResolveCharacterIdsToReset(resetMariaItem.UtilityKind));
-        Assert.DoesNotContain(
-            SkillTreeResetRules.ResolveCharacterIdsToReset(resetMariaItem.UtilityKind),
-            characterId => characterId.Contains("matsuda", StringComparison.OrdinalIgnoreCase));
+        var resetMatsudaItem = CombatItemCatalogFactory.CreateDefaultCatalogById()["reset_skill_tree_matsuda"];
+        Assert.Equal(CombatItemUtilityKind.ResetMatsudaSkillTree, resetMatsudaItem.UtilityKind);
+        Assert.Equal(["matsuda"], SkillTreeResetRules.ResolveCharacterIdsToReset(resetMatsudaItem.UtilityKind));
 
         var unlockedNodes = new Dictionary<string, Dictionary<string, bool>>(StringComparer.OrdinalIgnoreCase)
         {
             ["wulfric"] = new Dictionary<string, bool> { ["wulfric_tree1_tier1_active"] = true },
             ["buck"] = new Dictionary<string, bool> { ["buck_tree1_tier1_active"] = true },
-            ["maria"] = new Dictionary<string, bool> { ["maria_tree1_tier1_active"] = true },
-            ["matsuda"] = new Dictionary<string, bool> { ["should_not_be_a_combat_kit"] = true },
+            ["matsuda"] = new Dictionary<string, bool> { ["matsuda_tree1_tier1_active"] = true },
         };
 
-        var afterReset = SkillTreeResetRules.ResetUnlockedNodes(unlockedNodes, resetMariaItem.UtilityKind);
-        Assert.False(afterReset.ContainsKey("maria"));
+        var afterReset = SkillTreeResetRules.ResetUnlockedNodes(unlockedNodes, resetMatsudaItem.UtilityKind);
+        Assert.False(afterReset.ContainsKey("matsuda"));
         Assert.True(afterReset["wulfric"]["wulfric_tree1_tier1_active"]);
         Assert.True(afterReset["buck"]["buck_tree1_tier1_active"]);
-        Assert.True(afterReset["matsuda"]["should_not_be_a_combat_kit"]);
     }
 
     [Fact]
     public void Almanac_HidesUnusedEnemySkill_UntilRecordedAsUsed()
     {
         var enemies = CombatDataLoader.LoadEnemies(CombatDataLoader.ResolveDefaultEnemiesPath());
-        var horseBoss = Assert.Single(enemies, enemy => enemy.Id == "horse_boss");
+        var horseBoss = Assert.Single(enemies, enemy => enemy.Id == "mutated_steed");
         var skillsById = CombatDataLoader.LoadSkills(CombatDataLoader.ResolveDefaultSkillsPath())
             .ToDictionary(skill => skill.Id, StringComparer.Ordinal);
         var passivesById = CombatDataLoader.LoadPassives(CombatDataLoader.ResolveDefaultPassivesPath())
@@ -124,12 +118,12 @@ public sealed class PhaseICombatItemAndAlmanacTests
             skillsById,
             passivesById);
 
-        var hiddenBite = Assert.Single(hiddenEntry.ActiveSkills, skill => skill.SkillId == "horse_boss_painful_bite");
+        var hiddenBite = Assert.Single(hiddenEntry.ActiveSkills, skill => skill.SkillId == "mutated_steed_skill1");
         Assert.False(hiddenBite.IsRevealed);
         Assert.Equal(EnemyAlmanacEntry.HiddenSkillDisplayName, hiddenBite.DisplayName);
-        Assert.Contains(hiddenEntry.PassiveSummaries, summary => summary.Contains("horse_boss_summon_fairy_on_hp_tier"));
+        Assert.Contains(hiddenEntry.PassiveSummaries, summary => summary.Contains("Strength"));
 
-        progress.RecordActiveSkillUsed(horseBoss.Id, "horse_boss_painful_bite");
+        progress.RecordActiveSkillUsed(horseBoss.Id, "mutated_steed_skill1");
         var revealedEntry = EnemyAlmanacEntryBuilder.Build(
             horseBoss.Id,
             progress,
@@ -137,11 +131,11 @@ public sealed class PhaseICombatItemAndAlmanacTests
             liveCombatant: null,
             skillsById,
             passivesById);
-        var revealedBite = Assert.Single(revealedEntry.ActiveSkills, skill => skill.SkillId == "horse_boss_painful_bite");
+        var revealedBite = Assert.Single(revealedEntry.ActiveSkills, skill => skill.SkillId == "mutated_steed_skill1");
         Assert.True(revealedBite.IsRevealed);
-        Assert.Contains("Painful Bite", revealedBite.FullDescription, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("Mordida", revealedBite.FullDescription, StringComparison.OrdinalIgnoreCase);
 
-        var stillHiddenClaws = Assert.Single(revealedEntry.ActiveSkills, skill => skill.SkillId == "horse_boss_sharp_claws");
+        var stillHiddenClaws = Assert.Single(revealedEntry.ActiveSkills, skill => skill.SkillId == "mutated_steed_skill2");
         Assert.False(stillHiddenClaws.IsRevealed);
     }
 
@@ -149,14 +143,14 @@ public sealed class PhaseICombatItemAndAlmanacTests
     public void BattleSimulator_RecordsEnemyAlmanacWhenArchetypeUsesSkill()
     {
         var skills = CombatDataLoader.LoadSkills(CombatDataLoader.ResolveDefaultSkillsPath());
-        var bite = skills.First(skill => skill.Id == "horse_boss_painful_bite");
+        var bite = skills.First(skill => skill.Id == "mutated_steed_skill1");
         var battle = BattleFactory.CreateSampleBattle(
             [bite],
             allyCount: 1,
             enemyCount: 1,
             allySkillIds: [bite.Id],
             enemySkillIds: [bite.Id]);
-        EnemyCatalogIdentity.AssignArchetypeTag(battle.Enemies[0], "horse_boss");
+        EnemyCatalogIdentity.AssignArchetypeTag(battle.Enemies[0], "mutated_steed");
         var simulator = new BattleSimulator(new Game.Core.Abstractions.SeededRandomSource(1), new Game.Core.Analytics.CombatEventCollector());
 
         simulator.ResolveChosenAction(
@@ -169,8 +163,8 @@ public sealed class PhaseICombatItemAndAlmanacTests
                 ActionType = ActionType.Skill,
             });
 
-        Assert.True(battle.EnemyAlmanac.HasRevealedActiveSkill("horse_boss", "horse_boss_painful_bite"));
-        Assert.False(battle.EnemyAlmanac.HasRevealedActiveSkill("horse_boss", "horse_boss_sharp_claws"));
+        Assert.True(battle.EnemyAlmanac.HasRevealedActiveSkill("mutated_steed", "mutated_steed_skill1"));
+        Assert.False(battle.EnemyAlmanac.HasRevealedActiveSkill("mutated_steed", "mutated_steed_skill2"));
     }
 
     private static Combatant CreateAllyWithBaseStats(int maxHp, double defenseChance, double critChance)

@@ -12,10 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b44943d9163abe44f9b051236841ffdf, type: 3}
   m_Name: FairyPlantVisualDefinition
   m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Combat.EnemyVisualDefinition
-  tier: 0
+  tier: 1
   elementType: 1
-  spawnWeight: 1
+  spawnWeight: 8
   battlePrefab: {fileID: 3699314557824090624, guid: deebb17deba0d2247a2b7d28389b4dc4, type: 3}
-  enemySkillIds: []
-  enemyPassiveIds: []
-  characterStatId: 
+  enemySkillIds:
+  - fairy_plant_weak
+  - fairy_plant_strong
+  - fairy_plant_weak_special
+  - fairy_plant_strong_special
+  enemyPassiveIds:
+  - fairy_passive_perma_strength
+  characterStatId: fairy_plant

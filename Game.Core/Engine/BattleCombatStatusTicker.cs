@@ -294,7 +294,8 @@ internal static class BattleCombatStatusTicker
 
         if (markDeath &&
             target.Health.CurrentHp <= 0 &&
-            !target.Health.IsDead)
+            !target.Health.IsDead &&
+            !BossRules.TryReviveBySacrifice(state, target, eventEmitter))
         {
             target.Health.IsDead = true;
             eventEmitter?.Emit(state, BattleEventType.CombatantDied, targetId: target.Identity.Id);

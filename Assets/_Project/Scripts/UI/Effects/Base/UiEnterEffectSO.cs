@@ -13,6 +13,7 @@ public abstract class UiEffectSO : ScriptableObject
 
     protected static Tween LinkTweenToContext(MonoBehaviour context, Tween tween)
     {
-        return tween.SetLink(context.gameObject);
+        // Efeitos de UI rodam em tempo real para continuarem funcionando com o jogo pausado (Time.timeScale = 0).
+        return tween.SetLink(context.gameObject).SetUpdate(true);
     }
 }

@@ -7,6 +7,7 @@ using Game.Core.Analytics;
 using Game.Core.Domain;
 using Game.Core.Engine;
 using Game.Core.Models;
+using Game.Core.Presentation;
 using UnityEngine;
 
 namespace Erumperem.Combat.Runtime
@@ -16,6 +17,7 @@ namespace Erumperem.Combat.Runtime
         private const string ActionRockTweenId = "CombatActionRock";
         private const float MultiHitDamageStaggerSeconds = 0.12f;
         private const string CorruptionPulseTweenId = "CombatCorruptionPulse";
+        private const float DeathHoldSafetySeconds = 0.5f;
 
         private readonly MonoBehaviour _coroutineHost;
         private readonly CombatSessionRuntime _session;
@@ -96,21 +98,30 @@ namespace Erumperem.Combat.Runtime
             sequence.OnComplete(() => _session.DamageFeedbackBusy.Remove(targetCombatantId));
         }
 
+        /// <summary>
+        /// Action Shot: Actor Focus (zoom + ataque) → Target Focus no Impact (snap + reações) → Return.
+        /// A simulação resolve no início, mas todo o feedback fica segurado até o Impact.
+        /// </summary>
         private IEnumerator PresentActionRoutine(ChosenAction action, Action onStepComplete)
         {
             float speedMultiplier = Mathf.Max(0.2f, CombatSpeedSettings.SpeedMultiplier);
+            CombatAttackImpactRelay impactRelay = null;
+            ActionShotPlan plan = null;
+            var impactReceived = false;
+            void HandleImpact() => impactReceived = true;
 
             try
             {
                 StopActorActionRock();
-                _sessionHub?.RaiseCinemachineFocusEnded();
                 GetTimingForSkill(action.Skill.Id, out var playSeconds, out var postPauseSeconds);
 
                 EnemyAnimationController enemyActorVisual = null;
                 if (action.Actor.Identity.Faction == Faction.Enemy &&
                     _unitVisualSynchronizer.TryGetAnimationController(action.Actor.Identity.Id, out enemyActorVisual))
                 {
-                    var attackHoldSeconds = enemyActorVisual.ComputeAttackPresentationDurationSeconds(_settings.EnemyAttackClipMarginSeconds);
+                    var attackHoldSeconds = enemyActorVisual.ComputeAttackPresentationDurationSeconds(
+                        _settings.EnemyAttackClipMarginSeconds,
+                        action.Skill?.Role ?? SkillRole.None);
                     playSeconds = Mathf.Max(playSeconds, attackHoldSeconds);
                 }
 
@@ -124,114 +135,101 @@ namespace Erumperem.Combat.Runtime
                     if (_currentActingAnimator != null)
                     {
                         _currentActingAnimator.speed = speedMultiplier;
+                        if (!_currentActingAnimator.TryGetComponent(out impactRelay))
+                        {
+                            impactRelay = _currentActingAnimator.gameObject.AddComponent<CombatAttackImpactRelay>();
+                        }
+
+                        impactRelay.Impacted += HandleImpact;
                     }
                 }
 
                 _sessionHub?.RaiseActionPresentationStarted();
                 _session.OngoingPresentationActorCombatantId = action.Actor.Identity.Id;
                 _session.OngoingPresentationTargetCombatantId = action.Target.Identity.Id;
+
+                // Passo 1: zoom no ator.
+                if (actorVisual != null)
+                {
+                    _sessionHub?.RaiseActionShotActorFocus(actorVisual, action.Actor.Identity.Faction == Faction.Enemy);
+                }
+
+                // Passo 2: animação de ataque.
                 _sessionHub?.RaiseCombatSkillExecutionPresentationStarted(
                     _session.OngoingPresentationActorCombatantId,
                     _session.OngoingPresentationTargetCombatantId,
                     action.Skill?.Id ?? string.Empty);
-
-                enemyActorVisual?.NotifyAttackPresentationBegin(playSeconds, speedMultiplier);
-                var rockDuration = Mathf.Max(0f, playSeconds + postPauseSeconds);
+                enemyActorVisual?.NotifyAttackPresentationBegin(
+                    playSeconds,
+                    speedMultiplier,
+                    action.Skill?.Role ?? SkillRole.None);
 
                 var startEventIndex = _session.EventCollector.Events.Count;
                 _session.Simulator.ResolveChosenAction(_session.State, action);
-                var endEventIndex = _session.EventCollector.Events.Count;
-                var eventCount = endEventIndex - startEventIndex;
-
-                if (eventCount > 0)
+                var eventSlice = _session.EventCollector.Events.GetRange(
+                    startEventIndex,
+                    _session.EventCollector.Events.Count - startEventIndex);
+                plan = ActionShotPlan.Build(action.Actor.Identity.Id, action.Target.Identity.Id, eventSlice);
+                // A morte só pode tocar quando a câmera chegar no alvo (Impact), não no frame da resolução.
+                foreach (var diedCombatantId in plan.DiedCombatantIds)
                 {
-                    var eventSlice = _session.EventCollector.Events.GetRange(startEventIndex, eventCount);
-                    var narrativeLines = CombatNarrativeFormatter.BuildLines(_session.State, action, eventSlice).ToList();
-                    if (narrativeLines.Count > 0)
-                    {
-                        _sessionHub?.RaiseNarrativeLines(narrativeLines);
-                    }
-
-                    var damageFeedbackEventCount = 0;
-                    foreach (var combatEvent in eventSlice)
-                    {
-                        if (combatEvent.EventType == BattleEventType.CorruptionAdjusted)
-                        {
-                            PublishCorruptionPresentation(combatEvent);
-                        }
-
-                        if (combatEvent.EventType == BattleEventType.CombatantDied && !string.IsNullOrEmpty(combatEvent.TargetId))
-                        {
-                            _sessionHub?.RaiseCombatantPresentationDeath(combatEvent.TargetId);
-                            if (_unitVisualSynchronizer.TryGetAnimationController(combatEvent.TargetId, out var deadEnemyVisual))
-                            {
-                                deadEnemyVisual.EnsureDeathVisualSequenceStarted(_settings.EnemyDeathClipMarginSeconds, speedMultiplier);
-                            }
-                        }
-
-                        if (combatEvent.EventType == BattleEventType.DamageApplied && combatEvent.DamageAmount > 0)
-                        {
-                            damageFeedbackEventCount++;
-                            PlayDamageVisualFeedback(
-                                combatEvent.TargetId,
-                                (damageFeedbackEventCount - 1) * MultiHitDamageStaggerSeconds);
-
-                            if (_unitVisualSynchronizer.TryGetAnimationController(combatEvent.TargetId, out var hitEnemyAnimationController))
-                            {
-                                hitEnemyAnimationController.NotifyHitTakenPresentationBegin(
-                                    hitEnemyAnimationController.ComputeHitTakenPresentationDurationSeconds(0f) / speedMultiplier,
-                                    speedMultiplier);
-                            }
-                        }
-                    }
-
-                    LogLastCombatEvent();
-
-                    if (damageFeedbackEventCount > 1)
-                    {
-                        playSeconds = Mathf.Max(
-                            playSeconds,
-                            ((damageFeedbackEventCount - 1) * MultiHitDamageStaggerSeconds + _settings.DamagePunchDuration) /
-                            speedMultiplier);
-                    }
+                    _session.DeathPresentationPending.Add(diedCombatantId);
                 }
 
-                var actorAfter = _session.FindCombatantById(action.Actor.Identity.Id);
-                if (actorAfter != null && !actorAfter.Health.IsDead &&
-                    _session.UnitVisualRootsByCombatantId.TryGetValue(action.Actor.Identity.Id, out var actorVisualRoot))
+                var secondsUntilImpact = 0f;
+                while (!impactReceived && secondsUntilImpact < playSeconds)
                 {
-                    _session.UnitVisualRootsByCombatantId.TryGetValue(action.Target.Identity.Id, out var targetVisualRoot);
-                    _sessionHub?.RaiseCinemachineFocusBegan(actorVisualRoot, targetVisualRoot);
+                    secondsUntilImpact += Time.deltaTime;
+                    yield return null;
                 }
 
-                if (actorAfter != null && !actorAfter.Health.IsDead && rockDuration > 0.02f)
+                // Passo 3: snap para todos os afetados.
+                if (plan.HasTargetFocus)
                 {
-                    BeginActorActionRock(action, rockDuration);
+                    _sessionHub?.RaiseActionShotTargetFocus(ResolveVisualRoots(plan.AffectedCombatantIds));
                 }
 
-                if (playSeconds > 0f)
+                // Passo 4: reações (HitTaken, dano, morte, narrativa).
+                var targetHoldSeconds = Mathf.Max(postPauseSeconds, ApplyImpactFeedback(action, eventSlice, speedMultiplier));
+                // Herói não tem EnemyAnimationController: a morte dele segura o foco por um tempo fixo.
+                if (plan.DiedCombatantIds.Any(diedId => !_unitVisualSynchronizer.TryGetAnimationController(diedId, out _)))
                 {
-                    yield return new WaitForSeconds(playSeconds);
+                    targetHoldSeconds = Mathf.Max(targetHoldSeconds, _settings.HeroDeathHoldSeconds / speedMultiplier);
                 }
 
-                if (_session.BattleEnded)
+                var deathHoldCapSeconds = Mathf.Max(
+                    _settings.ActionShotDeathHoldCapSeconds,
+                    ComputeLongestDeathVisualSeconds(plan.DiedCombatantIds) + DeathHoldSafetySeconds) / speedMultiplier;
+                var heldSeconds = 0f;
+                while (heldSeconds < targetHoldSeconds ||
+                       (heldSeconds < deathHoldCapSeconds && AnyDeathVisualPending(plan.DiedCombatantIds)))
                 {
-                    yield break;
-                }
-
-                if (postPauseSeconds > 0f)
-                {
-                    yield return new WaitForSeconds(postPauseSeconds);
+                    heldSeconds += Time.deltaTime;
+                    yield return null;
                 }
             }
             finally
             {
+                if (impactRelay != null)
+                {
+                    impactRelay.Impacted -= HandleImpact;
+                }
+
                 if (_currentActingAnimator != null)
                 {
                     _currentActingAnimator.speed = 1f;
                     _currentActingAnimator = null;
                 }
 
+                if (plan != null)
+                {
+                    foreach (var diedCombatantId in plan.DiedCombatantIds)
+                    {
+                        _session.DeathPresentationPending.Remove(diedCombatantId);
+                    }
+                }
+
+                // Passo 5: Return. O próximo turno pode começar durante o blend.
                 _sessionHub?.RaiseCinemachineFocusEnded();
                 StopActorActionRock();
                 _session.OngoingPresentationActorCombatantId = string.Empty;
@@ -243,39 +241,123 @@ namespace Erumperem.Combat.Runtime
             }
         }
 
+        /// <summary>Publica o feedback segurado até o Impact. Retorna quanto tempo a câmera precisa ficar no alvo.</summary>
+        private float ApplyImpactFeedback(ChosenAction action, IReadOnlyList<CombatEvent> eventSlice, float speedMultiplier)
+        {
+            if (eventSlice.Count == 0)
+            {
+                return 0f;
+            }
+
+            var narrativeLines = CombatNarrativeFormatter.BuildLines(_session.State, action, eventSlice).ToList();
+            if (narrativeLines.Count > 0)
+            {
+                _sessionHub?.RaiseNarrativeLines(narrativeLines);
+            }
+
+            var requiredHoldSeconds = 0f;
+            var damageFeedbackEventCount = 0;
+            foreach (var combatEvent in eventSlice)
+            {
+                if (combatEvent.EventType == BattleEventType.CorruptionAdjusted)
+                {
+                    PublishCorruptionPresentation(combatEvent);
+                }
+
+                if (combatEvent.EventType == BattleEventType.CombatantDied && !string.IsNullOrEmpty(combatEvent.TargetId))
+                {
+                    _sessionHub?.RaiseCombatantPresentationDeath(combatEvent.TargetId);
+                    if (_unitVisualSynchronizer.TryGetAnimationController(combatEvent.TargetId, out var deadEnemyVisual))
+                    {
+                        deadEnemyVisual.EnsureDeathVisualSequenceStarted(_settings.EnemyDeathClipMarginSeconds, speedMultiplier);
+                    }
+                }
+
+                if (combatEvent.EventType == BattleEventType.DamageApplied && combatEvent.DamageAmount > 0)
+                {
+                    damageFeedbackEventCount++;
+                    var hitDelaySeconds = (damageFeedbackEventCount - 1) * MultiHitDamageStaggerSeconds;
+                    PlayDamageVisualFeedback(combatEvent.TargetId, hitDelaySeconds);
+
+                    var hitCombatantId = combatEvent.TargetId;
+                    var hitTakenSeconds = 0f;
+                    _unitVisualSynchronizer.TryGetAnimationController(hitCombatantId, out var hitEnemyAnimationController);
+                    if (hitEnemyAnimationController != null)
+                    {
+                        hitTakenSeconds = hitEnemyAnimationController.ComputeHitTakenPresentationDurationSeconds(0f) / speedMultiplier;
+                    }
+
+                    var scaledHitDelaySeconds = hitDelaySeconds / speedMultiplier;
+                    DOVirtual.DelayedCall(scaledHitDelaySeconds, () =>
+                    {
+                        _sessionHub?.RaiseCombatantPresentationHitTaken(hitCombatantId);
+                        if (hitEnemyAnimationController != null)
+                        {
+                            hitEnemyAnimationController.NotifyHitTakenPresentationBegin(hitTakenSeconds, speedMultiplier);
+                        }
+                    });
+
+                    requiredHoldSeconds = Mathf.Max(
+                        requiredHoldSeconds,
+                        scaledHitDelaySeconds + Mathf.Max(hitTakenSeconds, _settings.DamagePunchDuration / speedMultiplier));
+                }
+            }
+
+            LogLastCombatEvent();
+            return requiredHoldSeconds;
+        }
+
+        private List<Transform> ResolveVisualRoots(IReadOnlyList<string> combatantIds)
+        {
+            var visualRoots = new List<Transform>(combatantIds.Count);
+            foreach (var combatantId in combatantIds)
+            {
+                if (_session.UnitVisualRootsByCombatantId.TryGetValue(combatantId, out var visualRoot) && visualRoot != null)
+                {
+                    visualRoots.Add(visualRoot);
+                }
+            }
+
+            return visualRoots;
+        }
+
+        private float ComputeLongestDeathVisualSeconds(IReadOnlyList<string> diedCombatantIds)
+        {
+            var longestSeconds = 0f;
+            foreach (var combatantId in diedCombatantIds)
+            {
+                if (_unitVisualSynchronizer.TryGetAnimationController(combatantId, out var enemyVisual))
+                {
+                    longestSeconds = Mathf.Max(
+                        longestSeconds,
+                        enemyVisual.ComputeDeathVisualSequenceTotalSeconds(_settings.EnemyDeathClipMarginSeconds));
+                }
+            }
+
+            return longestSeconds;
+        }
+
+        private bool AnyDeathVisualPending(IReadOnlyList<string> diedCombatantIds)
+        {
+            foreach (var combatantId in diedCombatantIds)
+            {
+                if (_unitVisualSynchronizer.TryGetAnimationController(combatantId, out var enemyVisual) &&
+                    !enemyVisual.IsDeathVisualSequenceFinished)
+                {
+                    return true;
+                }
+            }
+
+            return false;
+        }
+
         private IEnumerator NotifyPresentationEndedDeferred()
         {
             yield return null;
             _sessionHub?.RaiseActionPresentationEnded();
         }
 
-        private void BeginActorActionRock(ChosenAction action, float totalDurationSeconds)
-        {
-            StopActorActionRock();
-            if (totalDurationSeconds <= 0.02f)
-            {
-                return;
-            }
-
-            if (!_session.UnitVisualRootsByCombatantId.TryGetValue(action.Actor.Identity.Id, out var actorRoot) || actorRoot == null)
-            {
-                return;
-            }
-
-            _actionRockTransform = actorRoot;
-            _actionRockBaseLocalPosition = actorRoot.localPosition;
-            actorRoot.DOPunchPosition(
-                    _settings.ActorActionRockPunch,
-                    totalDurationSeconds,
-                    _settings.ActorActionRockVibrato,
-                    _settings.ActorActionRockElasticity)
-                .SetRelative(true)
-                .SetId(ActionRockTweenId)
-                .SetTarget(actorRoot)
-                .OnKill(RestoreActorActionRockLocal)
-                .OnComplete(RestoreActorActionRockLocal);
-        }
-
+        // O balanço do ator (Actor Action Rock) está desligado: heróis e inimigos não balançam ao atacar.
         private void RestoreActorActionRockLocal()
         {
             if (_actionRockTransform == null)
@@ -368,6 +450,8 @@ namespace Erumperem.Combat.Runtime
         public CombatSkillPresentationTiming[] SkillTimings { get; set; }
         public float EnemyAttackClipMarginSeconds { get; set; }
         public float EnemyDeathClipMarginSeconds { get; set; }
+        public float ActionShotDeathHoldCapSeconds { get; set; }
+        public float HeroDeathHoldSeconds { get; set; }
         public Vector3 DamagePunchScale { get; set; }
         public float DamagePunchDuration { get; set; }
         public int DamagePunchVibrato { get; set; }
@@ -379,8 +463,5 @@ namespace Erumperem.Combat.Runtime
         public float CorruptionPulseDuration { get; set; }
         public int CorruptionPulseVibrato { get; set; }
         public float CorruptionPulseElasticity { get; set; }
-        public Vector3 ActorActionRockPunch { get; set; }
-        public int ActorActionRockVibrato { get; set; }
-        public float ActorActionRockElasticity { get; set; }
     }
 }

@@ -66,6 +66,15 @@ namespace InteractionSystem.Concrete
             Reevaluate();
         }
 
+        /// <summary>NPC jogável cuja interação disparou por último (usado pelo painel de seleção).</summary>
+        public static PlayableNpcInteractable LastInteracted { get; private set; }
+
+        protected override void OnInteractionStarted(IInteractionContext context)
+        {
+            LastInteracted = this;
+            base.OnInteractionStarted(context);
+        }
+
         protected override void OnDisable()
         {
             base.OnDisable();

@@ -14,6 +14,9 @@ public class ChangePanelButtonController : UiButtonController<ChangePanelButtonM
 
     [SerializeField] private bool useCloseTransition = true;
 
+    [Tooltip("Optional scene object name used when the target panel is not assigned directly.")]
+    [SerializeField] private string panelToOpenName;
+
     private bool isChangingPanel;
     private Button unityButton;
 
@@ -61,6 +64,27 @@ public class ChangePanelButtonController : UiButtonController<ChangePanelButtonM
 
         return panelToHide.GetComponentInChildren<PanelTransition>(true) ??
                GetComponentInParent<PanelTransition>(true);
+    }
+
+    private GameObject ResolvePanelToOpen()
+    {
+        if (string.IsNullOrWhiteSpace(panelToOpenName))
+            return null;
+
+        var activeScene = gameObject.scene;
+        if (!activeScene.IsValid())
+            return null;
+
+        foreach (GameObject sceneRoot in activeScene.GetRootGameObjects())
+        {
+            foreach (Transform candidate in sceneRoot.GetComponentsInChildren<Transform>(true))
+            {
+                if (candidate.name == panelToOpenName)
+                    return candidate.gameObject;
+            }
+        }
+
+        return null;
     }
 
     private bool IsBackButton()
@@ -116,29 +140,44 @@ public class ChangePanelButtonController : UiButtonController<ChangePanelButtonM
                 return;
             }
 
-            if (ShouldUseCloseTransition())
-            {
-                panelTransition ??= ResolvePanelTransition();
+            bool panelHandledByController = false;
 
-                if (panelTransition != null)
+            if (uiButtonModel.panelToHide != null)
+            {
+                // Route through ActivateObjectByInput when the panel is bound there, so Close/Continue/Back
+                // use the same close animation and timing as the keyboard toggle (including Pause with timeScale 0).
+                panelHandledByController = Erumperem.Input.ActivateObjectByInput.TryClosePanel(uiButtonModel.panelToHide);
+
+                if (!panelHandledByController && ShouldUseCloseTransition())
                 {
-                    await panelTransition.CloseAsync();
+                    panelTransition ??= ResolvePanelTransition();
+
+                    if (panelTransition != null)
+                    {
+                        await panelTransition.CloseAsync();
+                    }
+                    else
+                    {
+                        Debug.LogWarning(
+                            $"{nameof(ChangePanelButtonController)} on '{name}' could not find a " +
+                            $"{nameof(PanelTransition)} in its parent hierarchy. The panel will close without animation.",
+                            this
+                        );
+                    }
                 }
-                else
+
+                if (!panelHandledByController)
                 {
-                    Debug.LogWarning(
-                        $"{nameof(ChangePanelButtonController)} on '{name}' could not find a " +
-                        $"{nameof(PanelTransition)} in its parent hierarchy. The panel will close without animation.",
-                        this
-                    );
+                    uiManager.ClosePanel(uiButtonModel.panelToHide);
                 }
             }
 
-            if (uiButtonModel.panelToHide != null)
-                uiManager.ClosePanel(uiButtonModel.panelToHide);
+            GameObject panelToOpen = uiButtonModel.panelToOpen != null
+                ? uiButtonModel.panelToOpen
+                : ResolvePanelToOpen();
 
-            if (uiButtonModel.panelToOpen != null)
-                uiManager.OpenPanel(uiButtonModel.panelToOpen);
+            if (panelToOpen != null)
+                uiManager.OpenPanel(panelToOpen);
         }
         catch (Exception exception)
         {

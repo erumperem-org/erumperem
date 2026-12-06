@@ -528,6 +528,7 @@ GameObject:
   - component: {fileID: 5907153451203896658}
   - component: {fileID: 7700542460838205557}
   - component: {fileID: 2777626403241208905}
+  - component: {fileID: 7699524593870339958}
   m_Layer: 5
   m_Name: Back
   m_TagString: Untagged
@@ -1464,3 +1465,18 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 5268562699755003637, guid: d83d158cebb84c74fbdb19c7e94eaaea, type: 3}
   m_PrefabInstance: {fileID: 8629384268218147968}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &7699524593870339958
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4553351339184097118}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe77452b858b7964a8d0913d3e8dc450, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIElementSound
+  hoverSound: Hover
+  clickSound: Press
+  dragTickInterval: 0.1

@@ -19,6 +19,31 @@ public sealed class SkillTreeCatalogDescriptionTests
     }
 
     [Fact]
+    public void HudEssentialsLine_KeepsEffectsAndDropsStatsTheHudAlreadyShows()
+    {
+        var focusedInstability = LoadSkill("wulfric_tree1_tier1_active");
+
+        var essentials = SkillPlayerDescriptionBuilder.BuildHudEssentialsLine(focusedInstability);
+
+        Assert.Contains("Controlled Instability", essentials, StringComparison.Ordinal);
+        Assert.DoesNotContain("Focused Instability", essentials, StringComparison.Ordinal);
+        Assert.DoesNotContain("corruption", essentials, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("damage", essentials, StringComparison.OrdinalIgnoreCase);
+        Assert.True(essentials.Length < SkillPlayerDescriptionBuilder.BuildSummaryLine(focusedInstability).Length);
+    }
+
+    [Fact]
+    public void HudEssentialsLine_StartsWithDamageForDamagingSkills()
+    {
+        var swordCleave = LoadSkill("wulfric_innate_active1");
+
+        var essentials = SkillPlayerDescriptionBuilder.BuildHudEssentialsLine(swordCleave);
+
+        Assert.StartsWith("6–10 damage", essentials, StringComparison.Ordinal);
+        Assert.DoesNotContain("Sword cleave", essentials, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public void ReStabilization_DescribesConsumeHeal()
     {
         var reStabilization = LoadSkill("wulfric_tree1_tier2_active");
@@ -177,7 +202,7 @@ public sealed class SkillTreeCatalogDescriptionTests
         var summary = SkillPlayerDescriptionBuilder.BuildSummaryLine(skill);
 
         Assert.Contains("extra turn for self and ally", summary, StringComparison.Ordinal);
-        Assert.Contains("20%", summary, StringComparison.Ordinal);
+        Assert.Contains("10% hit chance per living enemy", summary, StringComparison.Ordinal);
     }
 
     [Fact]
@@ -210,6 +235,36 @@ public sealed class SkillTreeCatalogDescriptionTests
         var summary = SkillPlayerDescriptionBuilder.BuildSummaryLine(skill);
 
         Assert.Contains("75% chance of extra turn", summary, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void MatsudaTreeNodes_AllHaveCatalogEntriesWithDescriptions()
+    {
+        var skillsById = LoadSkillsById();
+        var passivesById = CombatDataLoader.LoadPassives(CombatDataLoader.ResolveDefaultPassivesPath())
+            .ToDictionary(passive => passive.Id, StringComparer.Ordinal);
+        var treesJson = File.ReadAllText(CombatDataLoader.ResolveDefaultSkillTreesPath());
+        var nodeIds = System.Text.RegularExpressions.Regex
+            .Matches(treesJson, "\"id\":\\s*\"(matsuda_tree\\d_tier\\d_(?:active|passive\\d))\"")
+            .Select(match => match.Groups[1].Value)
+            .Distinct(StringComparer.Ordinal)
+            .ToList();
+
+        Assert.Equal(36, nodeIds.Count);
+        foreach (var nodeId in nodeIds)
+        {
+            if (nodeId.EndsWith("_active", StringComparison.Ordinal))
+            {
+                Assert.True(skillsById.TryGetValue(nodeId, out var skill), $"missing skill {nodeId}");
+                Assert.False(string.IsNullOrWhiteSpace(skill!.Name), $"skill {nodeId} has no name");
+                Assert.False(string.IsNullOrWhiteSpace(SkillPlayerDescriptionBuilder.BuildSummaryLine(skill)));
+            }
+            else
+            {
+                Assert.True(passivesById.TryGetValue(nodeId, out var passive), $"missing passive {nodeId}");
+                Assert.False(string.IsNullOrWhiteSpace(PassivePlayerDescriptionBuilder.BuildSummaryLine(passive!, skillsById)));
+            }
+        }
     }
 
     private static SkillDefinition LoadSkill(string skillId)

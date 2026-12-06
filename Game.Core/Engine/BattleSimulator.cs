@@ -150,6 +150,13 @@ public sealed class BattleSimulator
             return false;
         }
 
+        // Multi-action bosses: extra actions ride on the existing BonusAction retention (both turn drivers consume one per extra action).
+        var actionsPerTurn = actor.AI?.ActionsPerTurn ?? 1;
+        if (actionsPerTurn > 1)
+        {
+            actor.Tokens.Add(TokenType.BonusAction, actionsPerTurn - 1);
+        }
+
         return true;
     }
 
@@ -225,7 +232,10 @@ public sealed class BattleSimulator
                 actor.Dots.ActiveDots.Add(dot);
             }
 
-            if (actor.Health.CurrentHp <= 0 && !actor.Health.IsDead && !IsAllyInfiniteHealthProtected(state, actor))
+            if (actor.Health.CurrentHp <= 0 &&
+                !actor.Health.IsDead &&
+                !IsAllyInfiniteHealthProtected(state, actor) &&
+                !BossRules.TryReviveBySacrifice(state, actor, _eventEmitter))
             {
                 actor.Health.IsDead = true;
                 _eventEmitter.Emit(state, BattleEventType.CombatantDied, targetId: actor.Identity.Id);
@@ -312,7 +322,11 @@ public sealed class BattleSimulator
         var hasDirectDamage = skill.BaseDamage.Min != 0 ||
                               skill.BaseDamage.Max != 0 ||
                               skill.ComputeFromDebuffTypesOnTarget ||
-                              skill.BonusDamagePerOwnToken.HasValue;
+                              skill.BonusDamagePerOwnToken.HasValue ||
+                              skill.BonusDamagePerTargetToken.HasValue ||
+                              // Enemy roster rule: damageless skills aimed at heroes still roll ACC.
+                              (skill.Role != SkillRole.None &&
+                               SkillTargetKindRules.DirectsPrimaryDamageAtEnemies(skill.TargetKind));
         var hasAppliedSkillWideEffects = false;
         Combatant? lastSuccessfulHitTarget = null;
         var actorModifiers = PassiveDataDrivenEngine.GetPermanentStatModifiers(
@@ -321,6 +335,7 @@ public sealed class BattleSimulator
             selectedTarget,
             skill);
         var hitCount = Math.Max(1, skill.HitCount + actorModifiers.SkillHitCountAdditive);
+        var totalDamageDealt = 0;
 
         for (var hitIndex = 0; hitIndex < hitCount; hitIndex++)
         {
@@ -336,6 +351,7 @@ public sealed class BattleSimulator
                     : new ResolveActionResult { IsHit = true, IsCrit = false, DamageApplied = 0 };
 
                 EmitHitResolved(state, actor, primaryTarget, skill, result);
+                totalDamageDealt += result.DamageApplied;
                 if (!result.IsHit)
                 {
                     continue;
@@ -361,9 +377,37 @@ public sealed class BattleSimulator
             _effectApplicator.ApplyPostSkillPassiveExtras(state, actor, lastSuccessfulHitTarget, skill);
         }
 
+        if (skill.HealDamageDealtFraction > 0 && totalDamageDealt > 0 && !actor.Health.IsDead)
+        {
+            var healed = CombatHealUnlock.ApplyHealHpToRecipient(
+                actor,
+                (int)Math.Round(totalDamageDealt * skill.HealDamageDealtFraction));
+            if (healed > 0)
+            {
+                state.PassiveBus.RaiseHealingDealt(state, actor, actor, skill, healed);
+            }
+        }
+
         FlushPendingCastSkills(state, actor, selectedTarget);
 
         actor.PassiveRuntime.LastResolvedSkillId = skill.Id;
+        CombatHypnosisRules.CaptureLockFromLastResolvedSkill(actor);
+        if (!isFollowUpInvocation)
+        {
+            actor.PassiveRuntime.ActionsTakenThisTurn++;
+            if (skill.MandatoryEachTurn)
+            {
+                actor.PassiveRuntime.MandatorySkillUsedThisTurn = true;
+            }
+
+            BossRules.RecordSkillUsed(state, actor, skill);
+            if (skill.ConsumesAllActions)
+            {
+                actor.Tokens.ConsumeAllStacks(TokenType.BonusAction);
+            }
+        }
+
+        BossRules.DrainPendingCorruption(state, _eventEmitter, actor.Identity.Id);
 
         if (!isFollowUpInvocation &&
             skill.FollowUpSkillIds is { Count: > 0 })
@@ -682,7 +726,10 @@ public sealed class BattleSimulator
                 hpPercentAfterDamage);
         }
 
-        if (target.Health.CurrentHp <= 0 && !target.Health.IsDead && !IsAllyInfiniteHealthProtected(state, target))
+        if (target.Health.CurrentHp <= 0 &&
+            !target.Health.IsDead &&
+            !IsAllyInfiniteHealthProtected(state, target) &&
+            !BossRules.TryReviveBySacrifice(state, target, _eventEmitter))
         {
             target.Health.IsDead = true;
             _eventEmitter.Emit(state, BattleEventType.CombatantDied, targetId: target.Identity.Id);

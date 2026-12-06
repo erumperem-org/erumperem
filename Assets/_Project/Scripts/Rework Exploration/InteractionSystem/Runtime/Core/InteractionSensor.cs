@@ -48,11 +48,20 @@ namespace InteractionSystem
         [SerializeField] private Color gizmoColor = new Color(0.2f, 0.8f, 1f, 0.35f);
         [SerializeField] private Color gizmoTargetColor = new Color(0.2f, 1f, 0.3f, 0.6f);
 
+        private static readonly List<InteractionSensor> s_activeSensors = new List<InteractionSensor>();
+
         private IInstigatorProvider _instigatorProvider;
         private SphereCollider _triggerCollider;
         private Rigidbody _rigidbody;
         private readonly HashSet<IInteractable> _candidates = new HashSet<IInteractable>();
         private float _nextReevaluateTime;
+        // Menu aberto ao fim do frame anterior. Cobre o frame em que um menu
+        // fechou (ex: Submit confirma o herói e fecha o painel no mesmo frame
+        // em que Interact chegaria), pois o fechamento já zera IsAnyUiMenuOpen.
+        private bool _uiWasOpenLastFrame;
+
+        /// <summary>Sensores atualmente habilitados na cena (somente leitura).</summary>
+        public static IReadOnlyList<InteractionSensor> ActiveSensors => s_activeSensors;
 
         public IInteractable CurrentTarget { get; private set; }
 
@@ -82,6 +91,9 @@ namespace InteractionSystem
 
         private void OnEnable()
         {
+            if (!s_activeSensors.Contains(this))
+                s_activeSensors.Add(this);
+
             if (interactActionReference == null || interactActionReference.action == null)
             {
                 Debug.LogError($"{nameof(InteractionSensor)}: interactActionReference não atribuído.", this);
@@ -106,6 +118,8 @@ namespace InteractionSystem
 
             _candidates.Clear();
             SetTarget(null);
+
+            s_activeSensors.Remove(this);
         }
 
         private void HandleInteractPerformed(InputAction.CallbackContext context) => TryInteract();
@@ -227,12 +241,27 @@ namespace InteractionSystem
         public bool TryInteract()
         {
             if (CurrentTarget == null || _instigatorProvider?.Current == null) return false;
+            if (IsInteractionBlockedByUi()) return false;
 
             bool success = CurrentTarget.TryInteract(_instigatorProvider.Current, out var context);
             if (success)
                 InteractionPerformed?.Invoke(context);
 
             return success;
+        }
+
+        /// <summary>
+        /// Interact não deve atravessar a UI: bloqueado enquanto algum menu estiver
+        /// aberto e no frame em que um menu fechou (ver <see cref="_uiWasOpenLastFrame"/>).
+        /// </summary>
+        private bool IsInteractionBlockedByUi()
+        {
+            return GlobalUiKeyboardNavigation.IsAnyUiMenuOpen || _uiWasOpenLastFrame;
+        }
+
+        private void LateUpdate()
+        {
+            _uiWasOpenLastFrame = GlobalUiKeyboardNavigation.IsAnyUiMenuOpen;
         }
 
         private void OnValidate()

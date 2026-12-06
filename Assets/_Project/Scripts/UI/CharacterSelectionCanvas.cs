@@ -84,7 +84,9 @@ public sealed class CharacterSelectionCanvas : MonoBehaviour
             _btnClose.onClick.AddListener(Close);
         }
 
-        if (_panel != null)
+        // Quando o painel é o próprio objeto, este Awake só roda na primeira abertura:
+        // desativar aqui fecharia o painel logo depois de abrir.
+        if (_panel != null && _panel != gameObject)
         {
             _panel.SetActive(false);
         }
@@ -121,9 +123,23 @@ public sealed class CharacterSelectionCanvas : MonoBehaviour
             return;
         }
 
-        CacheAnimationDefaults();
         _current = character;
         Refresh();
+        Show();
+    }
+
+    /// <summary>
+    /// Ativa o painel tocando a animação de entrada, sem depender de um <see cref="PlayableCharacter"/>.
+    /// Usado pelo <see cref="CharacterSelectionPanel"/>, que preenche a UI por conta própria.
+    /// </summary>
+    public void Show()
+    {
+        if (_panel == null)
+        {
+            return;
+        }
+
+        CacheAnimationDefaults();
         _panel.SetActive(true);
         PlayOpenAnimation();
     }
@@ -148,10 +164,12 @@ public sealed class CharacterSelectionCanvas : MonoBehaviour
             return;
         }
 
-        float duration = Mathf.Max(0f, _closeTween.duration);
-        if (duration > 0f)
+        float duration = Mathf.Max(0f, _closeTween.delay) + Mathf.Max(0f, _closeTween.duration);
+        // Tempo real, igual ao tween (SetUpdate(true)): fecha mesmo com Time.timeScale = 0.
+        float closeDeadline = Time.realtimeSinceStartup + duration;
+        while (Time.realtimeSinceStartup < closeDeadline)
         {
-            await Awaitable.WaitForSecondsAsync(duration);
+            await Awaitable.NextFrameAsync();
         }
 
         if (animationVersion == _animationVersion && _panel != null)
@@ -230,7 +248,7 @@ public sealed class CharacterSelectionCanvas : MonoBehaviour
             hasAnimation = true;
         }
 
-        if (settings.animateAlpha && _canvasGroup != null)
+        if (IncludesAlpha(settings) && _canvasGroup != null)
         {
             float destination = opening ? _baseAlpha : settings.hiddenAlpha;
             sequence.Join(_canvasGroup.DOFade(destination, duration));
@@ -244,7 +262,13 @@ public sealed class CharacterSelectionCanvas : MonoBehaviour
         }
 
         sequence.SetEase(settings.ease);
-        sequence.SetUpdate(settings.useUnscaledTime);
+        sequence.SetUpdate(true);
+
+        if (settings.delay > 0f)
+        {
+            sequence.PrependInterval(settings.delay);
+        }
+
         return sequence;
     }
 
@@ -337,7 +361,7 @@ public sealed class CharacterSelectionCanvas : MonoBehaviour
             _resolvedTweenTarget.localEulerAngles = _baseLocalEulerAngles + GetRotationOffset(settings);
         }
 
-        if (settings.animateAlpha && _canvasGroup != null)
+        if (IncludesAlpha(settings) && _canvasGroup != null)
         {
             _canvasGroup.alpha = settings.hiddenAlpha;
         }
@@ -371,7 +395,7 @@ public sealed class CharacterSelectionCanvas : MonoBehaviour
             }
         }
 
-        if (settings != null && settings.animateAlpha && _canvasGroup != null)
+        if (settings != null && IncludesAlpha(settings) && _canvasGroup != null)
         {
             _canvasGroup.alpha = opening ? _baseAlpha : settings.hiddenAlpha;
         }
@@ -424,6 +448,13 @@ public sealed class CharacterSelectionCanvas : MonoBehaviour
             || style == ActivateObjectByInput.DotweenAnimationStyle.SlideAndRotate
             || style == ActivateObjectByInput.DotweenAnimationStyle.ScaleAndRotate
             || style == ActivateObjectByInput.DotweenAnimationStyle.SlideScaleAndRotate;
+    }
+
+    private static bool IncludesAlpha(ActivateObjectByInput.DotweenAnimationSettings settings)
+    {
+        return settings != null
+            && (settings.animateAlpha
+                || settings.style == ActivateObjectByInput.DotweenAnimationStyle.Fade);
     }
 
     private void OnClickSetMain()

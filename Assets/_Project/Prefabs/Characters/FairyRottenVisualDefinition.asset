@@ -12,10 +12,15 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: b44943d9163abe44f9b051236841ffdf, type: 3}
   m_Name: FairyRottenVisualDefinition
   m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Combat.EnemyVisualDefinition
-  tier: 0
+  tier: 2
   elementType: 1
-  spawnWeight: 1
+  spawnWeight: 7
   battlePrefab: {fileID: 7420358571108924740, guid: 9f9ae619d23bde84799cdd8107466c0a, type: 3}
-  enemySkillIds: []
-  enemyPassiveIds: []
-  characterStatId: 
+  enemySkillIds:
+  - fairy_rotten_weak
+  - fairy_rotten_strong
+  - fairy_rotten_weak_special
+  - fairy_rotten_strong_special
+  enemyPassiveIds:
+  - fairy_passive_perma_strength
+  characterStatId: fairy_rotten

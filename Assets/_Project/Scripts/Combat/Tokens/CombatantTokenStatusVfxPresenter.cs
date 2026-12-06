@@ -134,7 +134,9 @@ namespace Erumperem.Combat.Tokens
             var vfxInstance = Object.Instantiate(definition.statusVfxPrefab, socketTransform);
             vfxInstance.name = $"TokenVfx_{tokenType}";
             vfxInstance.transform.localPosition = Vector3.zero;
-            vfxInstance.transform.localRotation = Quaternion.identity;
+            // Keep the prefab's authored rotation (particle prefabs are usually -90 X so they emit upward),
+            // applied relative to the unit root so rotated socket bones don't tip the effect forward.
+            vfxInstance.transform.rotation = _unitVisualRoot.rotation * definition.statusVfxPrefab.transform.localRotation;
             vfxInstance.transform.localScale = Vector3.one;
             vfxInstance.SetActive(true);
             RestartParticleSystems(vfxInstance);
