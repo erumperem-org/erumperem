@@ -7,19 +7,19 @@ namespace Core.Rewards
         public static int GetTier(double corruptionValue)
         {
             var clampedFloor = Math.Max(0, corruptionValue);
-            if (clampedFloor <= 10)
+            if (clampedFloor <= 32)
             {
                 return 0;
             }
-            if (clampedFloor <= 20)
+            if (clampedFloor <= 65)
             {
                 return 1;
             }
-            if (clampedFloor <= 30)
+            if (clampedFloor <= 99)
             {
                 return 2;
             }
-            if (clampedFloor <= 40)
+            if (clampedFloor <= 199)
             {
                 return 3;
             }
