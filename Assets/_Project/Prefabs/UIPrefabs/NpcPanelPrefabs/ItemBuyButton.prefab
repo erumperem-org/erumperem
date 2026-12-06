@@ -368,8 +368,9 @@ GameObject:
   - component: {fileID: 6726231428340911311}
   - component: {fileID: 4219549130277596944}
   - component: {fileID: 9093224826149605367}
-  - component: {fileID: 4626199676618437859}
   - component: {fileID: 8925705596649140461}
+  - component: {fileID: 2426224165602277979}
+  - component: {fileID: 5758376667651552483}
   m_Layer: 5
   m_Name: ItemBuyButton
   m_TagString: Untagged
@@ -453,7 +454,7 @@ MonoBehaviour:
   m_OnClick:
     m_PersistentCalls:
       m_Calls: []
---- !u!114 &4626199676618437859
+--- !u!114 &8925705596649140461
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -462,19 +463,48 @@ MonoBehaviour:
   m_GameObject: {fileID: 6355114924766737796}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: e9d0d7dd820e3eb44b7a880852cde84c, type: 3}
+  m_Script: {fileID: 11500000, guid: fe77452b858b7964a8d0913d3e8dc450, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::ShopItemButton
-  _item: {fileID: 0}
-  _currency: {fileID: 0}
-  _price: 1
-  _name: {fileID: 2252304540087942069}
-  _description: {fileID: 0}
-  _spriteItem: {fileID: 3473769678385578166}
-  _quanity: {fileID: 3234820155964946839}
-  _spriteCurrency: {fileID: 1335123896218127277}
-  _inventorySystem: {fileID: 0}
-  _button: {fileID: 9093224826149605367}
+  m_EditorClassIdentifier: Assembly-CSharp::UIElementSound
+  hoverSound: Hover
+  clickSound: Press
+  dragTickInterval: 0.1
+--- !u!114 &2426224165602277979
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6355114924766737796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5f1c2364e39f9234f816fc9f222dacd0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Core.Shop.ItemShopButton
+  _wallet: {fileID: 0}
+  _permanentInventory: {fileID: 0}
+  _button: {fileID: 0}
+  _itemAsset: {fileID: 0}
+  _currencyAsset: {fileID: 0}
+  _unitPrice: 10
+  _quantity: 1
+--- !u!114 &5758376667651552483
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6355114924766737796}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ac8ac0c0a7c54634893321df8a834af3, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Core.Shop.UI.ItemShopButtonView
+  _shopButton: {fileID: 2426224165602277979}
+  _nameText: {fileID: 2252304540087942069}
+  _itemSprite: {fileID: 3473769678385578166}
+  _priceText: {fileID: 3234820155964946839}
+  _currencySprite: {fileID: 1335123896218127277}
 --- !u!1 &8282568091704831191
 GameObject:
   m_ObjectHideFlags: 0
@@ -754,18 +784,3 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
---- !u!114 &8925705596649140461
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 6355114924766737796}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe77452b858b7964a8d0913d3e8dc450, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UIElementSound
-  hoverSound: Hover
-  clickSound: Press
-  dragTickInterval: 0.1
