@@ -10,6 +10,8 @@ public class PlayableCharactersHudView : MonoBehaviour
     {
         public Image icon;
         public TMP_Text name;
+
+        public Slider healthBar;
     }
 
     private const string NameChildObjectName = "CharacterName";
@@ -39,6 +41,7 @@ public class PlayableCharactersHudView : MonoBehaviour
 
     // O papel de cada herói muda por eventos que podem disparar com o painel inativo (ou antes do
     // carregamento terminar). Comparar com o estado atual a cada frame é barato e sempre correto.
+    // A vida também muda a qualquer momento (dano, cura, regeneração, load), então é relida todo frame.
     void LateUpdate() => RefreshFromController();
 
     private void RefreshFromController()
@@ -57,10 +60,17 @@ public class PlayableCharactersHudView : MonoBehaviour
             _ => null
         };
 
-        if (current == null || current == _shownCharacter || current.info == null) return;
+        if (current == null || current.info == null) return;
 
-        _shownCharacter = current;
-        UpdateView(current);
+        // Ícone e nome só mudam quando o personagem do papel muda.
+        if (current != _shownCharacter)
+        {
+            _shownCharacter = current;
+            UpdateView(current);
+        }
+
+        // A barra de vida acompanha o personagem atual o tempo todo.
+        UpdateHealth(current);
     }
 
     void UpdateView(PlayableCharacters playable)
@@ -69,6 +79,23 @@ public class PlayableCharactersHudView : MonoBehaviour
             playableCharactersHudViewElements.icon.sprite = playable.info.Icon;
         if (playableCharactersHudViewElements.name != null)
             playableCharactersHudViewElements.name.text = playable.info.DisplayName;
+    }
+
+    void UpdateHealth(PlayableCharacters playable)
+    {
+        Slider bar = playableCharactersHudViewElements.healthBar;
+        if (bar == null) return;
+
+        // O Model é criado no Awake do installer: pode ainda não existir no primeiro frame.
+        var model = playable.HealthBar != null ? playable.HealthBar.Model : null;
+        if (model == null) return;
+
+        float max = (float)model.Max;
+        float current = (float)model.Current;
+
+        bar.minValue = 0f;
+        bar.maxValue = Mathf.Max(max, 0.0001f);
+        bar.value = Mathf.Clamp(current, 0f, bar.maxValue);
     }
 
     private T FindChild<T>(string childName) where T : Component
