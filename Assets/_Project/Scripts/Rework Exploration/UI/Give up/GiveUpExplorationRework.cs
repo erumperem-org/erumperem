@@ -1,4 +1,5 @@
 using UnityEngine;
+using Core.Economy.Currency;
 using Core.Inventory;
 
 public class GiveUpExplorationRework : MonoBehaviour
@@ -9,6 +10,7 @@ public class GiveUpExplorationRework : MonoBehaviour
     {
         ReturnPartyToVillage();
         ExcludeInventory();
+        WalletSaveSystem.ClearSceneWallets();
     }
     private void ReturnPartyToVillage()
     {

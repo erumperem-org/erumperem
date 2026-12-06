@@ -29,6 +29,9 @@ public sealed class DefaultInputActions : IInputActionCollection, IDisposable
     private readonly InputAction _sceneCheat2Action;
     private readonly InputAction _sceneCheat3Action;
     private readonly InputAction _sceneCheat4Action;
+    private readonly InputAction _bossCheat1Action;
+    private readonly InputAction _bossCheat2Action;
+    private readonly InputAction _bossCheat3Action;
     private readonly InputAction _explorationCheatResetSaveAction;
     private readonly InputAction _combatCheatKillAllEnemiesAction;
     private readonly InputAction _combatCheatKillAllAlliesAction;
@@ -91,6 +94,16 @@ public sealed class DefaultInputActions : IInputActionCollection, IDisposable
 
         _sceneCheat4Action = _gameplayMap.AddAction("SceneCheat4", InputActionType.Button);
         _sceneCheat4Action.AddBinding("<Keyboard>/f4");
+
+        // Cheats de boss: 8 = Cavalo (Mutated Steed), 9 = Chimera, 0 = Ankoku Matsuda.
+        _bossCheat1Action = _gameplayMap.AddAction("BossCheat1", InputActionType.Button);
+        _bossCheat1Action.AddBinding("<Keyboard>/8");
+
+        _bossCheat2Action = _gameplayMap.AddAction("BossCheat2", InputActionType.Button);
+        _bossCheat2Action.AddBinding("<Keyboard>/9");
+
+        _bossCheat3Action = _gameplayMap.AddAction("BossCheat3", InputActionType.Button);
+        _bossCheat3Action.AddBinding("<Keyboard>/0");
 
         _explorationCheatResetSaveAction = _gameplayMap.AddAction("ExplorationCheatResetSave", InputActionType.Button);
         _explorationCheatResetSaveAction.AddBinding("<Keyboard>/f5");
@@ -188,6 +201,9 @@ public sealed class DefaultInputActions : IInputActionCollection, IDisposable
         public InputAction SceneCheat2 => _wrapper._sceneCheat2Action;
         public InputAction SceneCheat3 => _wrapper._sceneCheat3Action;
         public InputAction SceneCheat4 => _wrapper._sceneCheat4Action;
+        public InputAction BossCheat1 => _wrapper._bossCheat1Action;
+        public InputAction BossCheat2 => _wrapper._bossCheat2Action;
+        public InputAction BossCheat3 => _wrapper._bossCheat3Action;
         public InputAction ExplorationCheatResetSave => _wrapper._explorationCheatResetSaveAction;
         public InputAction CombatCheatKillAllEnemies => _wrapper._combatCheatKillAllEnemiesAction;
         public InputAction CombatCheatKillAllAllies => _wrapper._combatCheatKillAllAlliesAction;

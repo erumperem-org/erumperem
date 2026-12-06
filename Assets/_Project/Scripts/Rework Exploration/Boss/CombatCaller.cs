@@ -47,22 +47,32 @@ public sealed class CombatCaller : MonoBehaviour
             return;
         }
 
+        _combatTriggered = StartBossCombat(instanceId, archetype, this);
+    }
+
+    /// <summary>
+    /// Registra o encontro com o boss e carrega a CombatScene. Também usado pelos cheats de boss
+    /// (teclas 8, 9 e 0), que não têm um <see cref="CombatCaller"/> na cena.
+    /// </summary>
+    /// <returns>Falso quando o id da instância está vazio ou o boss não tem engine id.</returns>
+    public static bool StartBossCombat(string instanceId, BossArchetype archetype, Object logContext = null)
+    {
         if (string.IsNullOrWhiteSpace(instanceId))
         {
-            Debug.LogError("[CombatCaller] instanceId vazio.", this);
-            return;
+            Debug.LogError("[CombatCaller] instanceId vazio.", logContext);
+            return false;
         }
 
         if (!TryGetEngineId(archetype, out string engineId))
         {
-            Debug.LogError($"[CombatCaller] Boss sem engine id mapeado: {archetype}.", this);
-            return;
+            Debug.LogError($"[CombatCaller] Boss sem engine id mapeado: {archetype}.", logContext);
+            return false;
         }
 
         ExplorationLoadContext.EnsureRuntimeInstance();
-        _combatTriggered = true;
         CombatExplorationBridge.RegisterHorseBossOverworldEncounter(instanceId, CombatEnemyRosterSize, engineId);
         SceneTransitionHandler.LoadScene(CombatSceneName);
+        return true;
     }
 
     /// <summary>Converte o enum no engine id esperado pelo CombatExplorationBridge.</summary>

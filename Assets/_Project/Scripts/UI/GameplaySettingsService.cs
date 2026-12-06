@@ -179,6 +179,8 @@ public sealed class GameplaySettingsService : MonoBehaviour
     private static bool IsCheatKeyRowEnabled(string rowName) => rowName switch
     {
         "ChangeScene" => SceneChangeCheatEnabled,
+        // Boss cheats (8, 9, 0) share the scene-change setting.
+        "BossHorse" or "BossChimera" or "BossAnkoku" => SceneChangeCheatEnabled,
         "KillAllEnemies" => WinCombatCheatEnabled,
         "KillAllAllies" => LoseCombatCheatEnabled,
         "InstaKillHover" => InstakillHoveredCheatEnabled,
