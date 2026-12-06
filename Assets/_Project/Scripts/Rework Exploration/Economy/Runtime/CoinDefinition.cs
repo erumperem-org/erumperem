@@ -15,6 +15,7 @@ namespace Core.Economy.Currency
     {
         [Header("Identity")]
         [SerializeField] private string _storageableId;
+        [SerializeField] private string _displayName;
         [SerializeField] private string _description;
         [SerializeField] private Sprite _sprite;
 
@@ -25,6 +26,7 @@ namespace Core.Economy.Currency
         public string Description => _description;
         public Sprite Sprite => _sprite;
         public IStorageStrategy StorageStrategy => _storageStrategy;
-        public string DisplayName => DisplayName;
+        /// <summary>Falls back to the asset name when no display name was filled in.</summary>
+        public string DisplayName => string.IsNullOrEmpty(_displayName) ? name : _displayName;
     }
 }
