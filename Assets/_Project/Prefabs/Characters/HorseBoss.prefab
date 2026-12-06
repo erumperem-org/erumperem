@@ -10,15 +10,15 @@ PrefabInstance:
     m_Modifications:
     - target: {fileID: -8679921383154817045, guid: 1bfbaa33006ec0f45ac6eb358af99d43, type: 3}
       propertyPath: m_LocalScale.x
-      value: 1.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 1bfbaa33006ec0f45ac6eb358af99d43, type: 3}
       propertyPath: m_LocalScale.y
-      value: 1.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 1bfbaa33006ec0f45ac6eb358af99d43, type: 3}
       propertyPath: m_LocalScale.z
-      value: 1.5
+      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: -8679921383154817045, guid: 1bfbaa33006ec0f45ac6eb358af99d43, type: 3}
       propertyPath: m_LocalPosition.x
@@ -155,6 +155,7 @@ MonoBehaviour:
   unitAnimator: {fileID: 8046591678728698952}
   idleStateName: Idle
   attackStateName: Attack
+  hardAttackStateName: HardAttack
   hitTakenStateName: HitTaken
   deathStateName: Death
   crossFadeSeconds: 0.08
@@ -170,6 +171,13 @@ MonoBehaviour:
   hitTakenVfxOffset: {x: 0, y: 0, z: 0}
   destroySpawnedHitVfx: 1
   destroyHitVfxAfterSeconds: 5
+  idleSfx: []
+  attackSfx: []
+  hardAttackSfx: []
+  hitTakenSfx: []
+  deathSfx: []
+  sfxVolume: 1
+  maxIdleToAttackSfxDelaySeconds: 0.8
 --- !u!114 &-8007097080650908599
 MonoBehaviour:
   m_ObjectHideFlags: 0
