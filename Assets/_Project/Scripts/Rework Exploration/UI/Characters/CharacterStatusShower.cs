@@ -128,7 +128,8 @@ public class CharacterStatusShower : MonoBehaviour
         float baseValue = CharacterStatResolver.GetBase(info, stat);
         float effective = CharacterStatResolver.GetEffective(info, saved, stat);
 
-        text.text = effective.ToString(valueFormat);
+        // A defesa sobe 0,005 por nível: com duas casas, metade dos níveis não mudaria o número.
+        text.text = effective.ToString(stat == StatType.Defense ? "0.###" : valueFormat);
 
         if (effective > baseValue + Epsilon)
         {

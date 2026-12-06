@@ -17,6 +17,9 @@ namespace Erumperem.Characters
         /// <summary>HP máximo ganho por nível partilhado (<see cref="PlayerProgressionService"/>).</summary>
         public const int MaxHitPointsPerLevel = 25;
 
+        /// <summary>Defesa ganha por nível partilhado (0,5 ponto percentual).</summary>
+        public const double DefenseChancePerLevel = 0.005;
+
         [Header("Identificação")]
         [Tooltip("Deve coincidir com PlayableCharacter.CharacterName.")]
         [SerializeField] private string characterId;
@@ -71,20 +74,23 @@ namespace Erumperem.Characters
         public PlayableCharacterState DefaultExplorationState => defaultExplorationState;
 
         /// <summary>HP máximo base + bónus do nível partilhado atual.</summary>
-        public int MaxHitPoints
+        public int MaxHitPoints => maxHitPoints + SharedLevel * MaxHitPointsPerLevel;
+
+        private static int SharedLevel
         {
             get
             {
                 var progression = PlayerProgressionService.Instance;
-                var level = progression != null ? progression.GetSharedSkillLevel() : 0;
-                return maxHitPoints + level * MaxHitPointsPerLevel;
+                return progression != null ? progression.GetSharedSkillLevel() : 0;
             }
         }
 
         public int Speed => speed;
         public double Accuracy => accuracy;
         public double CritChance => critChance;
-        public double DefenseChance => defenseChance;
+
+        /// <summary>Defesa base + bónus do nível partilhado atual.</summary>
+        public double DefenseChance => defenseChance + SharedLevel * DefenseChancePerLevel;
 
         public double BurnResistance => burnResistance;
         public double BlightResistance => blightResistance;
@@ -109,7 +115,7 @@ namespace Erumperem.Characters
                 speed,
                 accuracy,
                 critChance,
-                defenseChance,
+                DefenseChance,
                 burnResistance,
                 blightResistance,
                 stunResistance,
