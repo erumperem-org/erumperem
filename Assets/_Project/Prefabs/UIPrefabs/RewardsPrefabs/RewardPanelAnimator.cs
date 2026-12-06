@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Generic;
 using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
@@ -74,10 +75,12 @@ public class RewardPanelAnimator : MonoBehaviour
         {
             LayoutRebuilder.ForceRebuildLayoutImmediate(contentRect);
 
-            int childCount = contentRect.childCount;
-            for (int i = 0; i < childCount; i++)
+            // Cópia da lista: o jogador pode transferir (e destruir) itens durante a animação.
+            var items = new List<Transform>();
+            foreach (Transform child in contentRect) items.Add(child);
+
+            foreach (Transform item in items)
             {
-                Transform item = contentRect.GetChild(i);
                 if (item == null) continue;
 
                 // Ativa o GameObject do item que estava desativado
@@ -87,7 +90,7 @@ public class RewardPanelAnimator : MonoBehaviour
                 itemCanvasGroup.alpha = 0f; // Começa invisível
 
                 // Faz o fade in do item
-                itemCanvasGroup.DOFade(1f, itemFadeDuration);
+                itemCanvasGroup.DOFade(1f, itemFadeDuration).SetLink(item.gameObject);
 
                 yield return new WaitForSeconds(delayBetweenItems);
             }
