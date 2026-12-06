@@ -893,11 +893,21 @@ public sealed class ExplorationLoadContext : MonoBehaviour
             "[SAVE] Main e Companion com HP < 1 — save resetado (retorno à vila).",
             LogCategory.Player);
 
+        await ResetSaveAfterDefeatAsync();
+        return true;
+    }
+
+    /// <summary>
+    /// Derrota em combate: descarta o save de exploração e a vitalidade salva, seja qual for a party,
+    /// para todos os heróis recomeçarem na vila com HP cheio.
+    /// </summary>
+    private async Task ResetSaveAfterDefeatAsync()
+    {
         await ClearSaveAsync();
+        await CharacterVitalsPersistenceService.SaveAsync(new CharacterVitalsSaveData());
         _snapshots.Clear();
         _hasSave = false;
         _savedCorruptionValue = 0f;
-        return true;
     }
 
     /// <summary>
@@ -1066,9 +1076,9 @@ public sealed class ExplorationLoadContext : MonoBehaviour
     /// </summary>
     public void FinishCombatReturnAndLoadExploration(
         string sceneName,
-        bool checkPartyWipeSaveResetAtVillage = false)
+        bool resetSaveAfterDefeat = false)
     {
-        StartCoroutine(FinishCombatReturnAndLoadExplorationRoutine(sceneName, checkPartyWipeSaveResetAtVillage));
+        StartCoroutine(FinishCombatReturnAndLoadExplorationRoutine(sceneName, resetSaveAfterDefeat));
     }
 
     // ── IO (personagens) ──────────────────────────────────────────────────
@@ -1198,11 +1208,11 @@ public sealed class ExplorationLoadContext : MonoBehaviour
 
     private IEnumerator FinishCombatReturnAndLoadExplorationRoutine(
         string sceneName,
-        bool checkPartyWipeSaveResetAtVillage)
+        bool resetSaveAfterDefeat)
     {
-        if (checkPartyWipeSaveResetAtVillage)
+        if (resetSaveAfterDefeat)
         {
-            var resetSaveTask = TryResetSaveIfMainAndCompanionAreDefeatedAsync();
+            var resetSaveTask = ResetSaveAfterDefeatAsync();
             while (!resetSaveTask.IsCompleted)
             {
                 yield return null;

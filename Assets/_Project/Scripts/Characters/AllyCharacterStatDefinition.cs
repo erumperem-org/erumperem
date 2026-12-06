@@ -1,3 +1,4 @@
+using Erumperem.Progression;
 using Game.Core.Domain;
 using Game.Core.Models;
 using UnityEngine;
@@ -13,6 +14,9 @@ namespace Erumperem.Characters
         fileName = "AllyCharacterStatDefinition")]
     public sealed class AllyCharacterStatDefinition : ScriptableObject
     {
+        /// <summary>HP máximo ganho por nível partilhado (<see cref="PlayerProgressionService"/>).</summary>
+        public const int MaxHitPointsPerLevel = 25;
+
         [Header("Identificação")]
         [Tooltip("Deve coincidir com PlayableCharacter.CharacterName.")]
         [SerializeField] private string characterId;
@@ -25,7 +29,7 @@ namespace Erumperem.Characters
 
         [Header("Vida")]
         [Min(1)]
-        [Tooltip("HP máximo do aliado (exploração e combate). O HP atual vive no save de exploração.")]
+        [Tooltip("HP máximo base do aliado, antes do bónus por nível (exploração e combate). O HP atual vive no save de exploração.")]
         [SerializeField] private int maxHitPoints = 100;
 
         [Header("Combate")]
@@ -66,7 +70,16 @@ namespace Erumperem.Characters
         public Sprite Icon => icon;
         public PlayableCharacterState DefaultExplorationState => defaultExplorationState;
 
-        public int MaxHitPoints => maxHitPoints;
+        /// <summary>HP máximo base + bónus do nível partilhado atual.</summary>
+        public int MaxHitPoints
+        {
+            get
+            {
+                var progression = PlayerProgressionService.Instance;
+                var level = progression != null ? progression.GetSharedSkillLevel() : 0;
+                return maxHitPoints + level * MaxHitPointsPerLevel;
+            }
+        }
 
         public int Speed => speed;
         public double Accuracy => accuracy;

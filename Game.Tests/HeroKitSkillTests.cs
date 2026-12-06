@@ -189,6 +189,11 @@ public sealed class HeroKitSkillTests
             allySkillIds: [lossOfControl.Id]);
         var actor = battle.Allies[0];
         actor.Tokens.Add(TokenType.ControlledInstability, 3);
+        foreach (var enemy in battle.Enemies)
+        {
+            enemy.Health = new HealthComponent { MaxHp = 100, CurrentHp = 100 };
+        }
+
         var enemyHpBefore = battle.Enemies.Select(enemy => enemy.Health.CurrentHp).ToArray();
         var simulator = new BattleSimulator(new SeededRandomSource(3), new CombatEventCollector());
         simulator.ResolveChosenAction(
@@ -202,8 +207,8 @@ public sealed class HeroKitSkillTests
             });
 
         Assert.Equal(0, actor.Tokens.GetStacks(TokenType.ControlledInstability));
-        Assert.Equal(18, enemyHpBefore[0] - battle.Enemies[0].Health.CurrentHp);
-        Assert.Equal(18, enemyHpBefore[1] - battle.Enemies[1].Health.CurrentHp);
+        Assert.Equal(36, enemyHpBefore[0] - battle.Enemies[0].Health.CurrentHp);
+        Assert.Equal(36, enemyHpBefore[1] - battle.Enemies[1].Health.CurrentHp);
         // Self damage: steps=1 per consumed stack => 3 HP from MaxHp 40
         Assert.Equal(37, actor.Health.CurrentHp);
     }

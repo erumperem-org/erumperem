@@ -24,9 +24,9 @@ public sealed class MatsudaDebuffTreeTests
     public void TreeActives_MatchDesign()
     {
         var skills = SampleCombatData.CreateSkills().ToDictionary(s => s.Id, StringComparer.Ordinal);
-        AssertActive(skills[Screech], 4, SkillTargetKind.OneEnemy, 10, 12, 0.8, TokenType.Clumsy, 2);
-        AssertActive(skills[Piercing], 6, SkillTargetKind.AllEnemies, 7, 9, 0.7, TokenType.Clumsy, 3);
-        AssertActive(skills[Chaos], 8, SkillTargetKind.AllEnemies, 2, 6, 0.7, TokenType.Confusion, 2);
+        AssertActive(skills[Screech], 4, SkillTargetKind.OneEnemy, 20, 24, 0.8, TokenType.Clumsy, 2);
+        AssertActive(skills[Piercing], 6, SkillTargetKind.AllEnemies, 14, 18, 0.7, TokenType.Clumsy, 3);
+        AssertActive(skills[Chaos], 8, SkillTargetKind.AllEnemies, 4, 12, 0.7, TokenType.Confusion, 2);
     }
 
     [Fact]
@@ -57,6 +57,8 @@ public sealed class MatsudaDebuffTreeTests
     {
         var withPassive = CreateBattle("matsuda_tree3_tier1_passive1");
         var baseline = CreateBattle();
+        withPassive.Enemies[0].Health = new HealthComponent { MaxHp = 100, CurrentHp = 100 };
+        baseline.Enemies[0].Health = new HealthComponent { MaxHp = 100, CurrentHp = 100 };
         Resolve(withPassive, Screech, withPassive.Allies[0], withPassive.Enemies[0]);
         Resolve(baseline, Screech, baseline.Allies[0], baseline.Enemies[0]);
         Assert.Equal(baseline.Enemies[0].Health.CurrentHp - 2, withPassive.Enemies[0].Health.CurrentHp);

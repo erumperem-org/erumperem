@@ -19,11 +19,18 @@ public static class CombatHitPointCarryover
 
     /// <summary>
     /// HP gravado no overworld ao terminar a luta. Herói caído numa vitória volta com
-    /// <see cref="DownedVictoryHitPoints"/>; o resultado é limitado ao máximo do overworld.
+    /// <see cref="DownedVictoryHitPoints"/>; numa derrota a party volta à vila curada, para nunca
+    /// entrar morta no combate seguinte. O resultado é limitado ao máximo do overworld.
     /// </summary>
     public static float ResolvePostCombatHitPoints(int combatCurrentHp, int overworldMaxHp, bool alliesWon)
     {
-        int hitPoints = alliesWon && combatCurrentHp <= 0 ? DownedVictoryHitPoints : combatCurrentHp;
-        return Math.Clamp(hitPoints, 0, Math.Max(0, overworldMaxHp));
+        int maxHitPoints = Math.Max(0, overworldMaxHp);
+        if (!alliesWon)
+        {
+            return maxHitPoints;
+        }
+
+        int hitPoints = combatCurrentHp <= 0 ? DownedVictoryHitPoints : combatCurrentHp;
+        return Math.Clamp(hitPoints, 0, maxHitPoints);
     }
 }

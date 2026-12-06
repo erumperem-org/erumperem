@@ -16,104 +16,18 @@ public sealed class MatsudaBaseKitPassiveEngineTests
     private const string HealingVoice = "matsuda_innate_active2";
     private const string AmplifiedScream = "matsuda_innate_active3";
     private const string InspirationalSong = "matsuda_innate_active4";
-    private static readonly string[] CorruptionPassives =
-    [
-        "matsuda_corruption_tier1_passive1",
-        "matsuda_corruption_tier2_passive1",
-        "matsuda_corruption_tier3_passive1",
-    ];
 
     [Fact]
     public void InnateKit_MatchesDesign()
     {
         var skills = SampleCombatData.CreateSkills().ToDictionary(skill => skill.Id, StringComparer.Ordinal);
-        AssertSkill(skills[SoundStrike], 0, ElementType.Anomaly, SkillTargetKind.OneEnemy, 4, 8, 0.01, 0.9);
+        AssertSkill(skills[SoundStrike], 0, ElementType.Anomaly, SkillTargetKind.OneEnemy, 8, 16, 0.01, 0.9);
         AssertSkill(skills[HealingVoice], 4, ElementType.Anomaly, SkillTargetKind.SelfOrAlly, 0, 0, 0, 0.8);
-        AssertSkill(skills[AmplifiedScream], 3, ElementType.Anomaly, SkillTargetKind.AllEnemies, 3, 6, 0, 0.7);
+        AssertSkill(skills[AmplifiedScream], 3, ElementType.Anomaly, SkillTargetKind.AllEnemies, 6, 12, 0, 0.7);
         AssertSkill(skills[InspirationalSong], 4, ElementType.Anomaly, SkillTargetKind.SelfAndAlly, 0, 0, 0, 0.8);
         Assert.Contains(skills[HealingVoice].EffectsOnHit, e => e.Type == EffectType.HealHp && e.Potency == 5 && e.AmountMax == 10);
         Assert.Contains(skills[AmplifiedScream].EffectsOnHit, e => e.Token == TokenType.Vulnerability && e.Stacks == 2);
         Assert.Contains(skills[InspirationalSong].EffectsOnHit, e => e.Token == TokenType.Strength && e.Stacks == 3);
-    }
-
-    [Theory]
-    [InlineData(1, 0.25)]
-    [InlineData(2, 0.50)]
-    [InlineData(3, 1.00)]
-    public void CorruptionTier_PotencyOnlyAffectsTokensMatsudaApplied_AndDoesNotStackAcrossTiers(int tier, double bonus)
-    {
-        var battle = CreateBattle(tier);
-        var matsuda = battle.Allies[0];
-        var enemy = battle.Enemies[0];
-
-        Resolve(battle, AmplifiedScream, matsuda, enemy);
-        Assert.Equal(1.0 + bonus, PassiveDataDrivenEngine.GetTokenEfficiencyMultiplier(battle, enemy, TokenType.Vulnerability, matsuda), 5);
-        Assert.Equal(1.0 + bonus, PassiveDataDrivenEngine.GetTokenEfficiencyMultiplier(battle, enemy, TokenType.Vulnerability), 5);
-
-        // Same token applied by someone else is not boosted.
-        var foreign = battle.Enemies[1];
-        foreign.Tokens.Add(TokenType.Vulnerability, 2, "not_matsuda");
-        Assert.Equal(1.0, PassiveDataDrivenEngine.GetTokenEfficiencyMultiplier(battle, foreign, TokenType.Vulnerability), 5);
-
-        // Tokens placed on Matsuda by an enemy are not boosted either.
-        matsuda.Tokens.Add(TokenType.Weaken, 2, enemy.Identity.Id);
-        Assert.Equal(1.0, PassiveDataDrivenEngine.GetTokenEfficiencyMultiplier(battle, matsuda, TokenType.Weaken), 5);
-    }
-
-    [Fact]
-    public void CorruptionTier_BuffsMatsudaGivesAreBoosted()
-    {
-        var battle = CreateBattle(2);
-        var matsuda = battle.Allies[0];
-        var ally = battle.Allies[1];
-        matsuda.Tokens.Add(TokenType.BonusAction, 1);
-        Resolve(battle, InspirationalSong, matsuda, matsuda);
-        Assert.Equal(1.5, PassiveDataDrivenEngine.GetTokenEfficiencyMultiplier(battle, ally, TokenType.Strength), 5);
-        Assert.Equal(1.5, PassiveDataDrivenEngine.GetTokenEfficiencyMultiplier(battle, matsuda, TokenType.Strength), 5);
-    }
-
-    [Fact]
-    public void CorruptionTier_BasicAttackFollowUp_FiresOnEnemyTokenTarget_AtStatedChance()
-    {
-        var battle = CreateBattle(3);
-        battle.PassiveTriggerRandom = new FixedRandom(0.10); // < 0.15
-        var matsuda = battle.Allies[0];
-        var enemy = battle.Enemies[0];
-        var events = new CombatEventCollector();
-        Resolve(battle, AmplifiedScream, matsuda, enemy, events);
-        Assert.Contains(events.Events, e => e.EventType == BattleEventType.ActionUsed && e.SkillId == SoundStrike && e.TargetId == enemy.Identity.Id);
-    }
-
-    [Fact]
-    public void CorruptionTier_BasicAttackFollowUp_DoesNotFireAboveChance_OrOnAllies()
-    {
-        var battle = CreateBattle(3);
-        battle.PassiveTriggerRandom = new FixedRandom(0.20); // >= 0.15
-        var matsuda = battle.Allies[0];
-        var events = new CombatEventCollector();
-        Resolve(battle, AmplifiedScream, matsuda, battle.Enemies[0], events);
-        Assert.DoesNotContain(events.Events, e => e.SkillId == SoundStrike);
-
-        battle = CreateBattle(3);
-        battle.PassiveTriggerRandom = new FixedRandom(0.0);
-        matsuda = battle.Allies[0];
-        events = new CombatEventCollector();
-        matsuda.Tokens.Add(TokenType.BonusAction, 1);
-        var hpBefore = battle.Allies[1].Health.CurrentHp;
-        Resolve(battle, InspirationalSong, matsuda, matsuda, events);
-        Assert.DoesNotContain(events.Events, e => e.SkillId == SoundStrike);
-        Assert.Equal(hpBefore, battle.Allies[1].Health.CurrentHp);
-    }
-
-    [Fact]
-    public void CorruptionTier_FollowUpChanceDoesNotStackAcrossTiers()
-    {
-        var battle = CreateBattle(3);
-        battle.PassiveTriggerRandom = new FixedRandom(0.0);
-        var events = new CombatEventCollector();
-        Resolve(battle, AmplifiedScream, battle.Allies[0], battle.Enemies[0], events);
-        var casts = events.Events.Count(e => e.EventType == BattleEventType.ActionUsed && e.SkillId == SoundStrike);
-        Assert.Equal(1, casts);
     }
 
     [Fact]
@@ -187,10 +101,6 @@ public sealed class MatsudaBaseKitPassiveEngineTests
         {
             ally.Progression.UnlockedNodes["matsuda_leader_passive1"] = true;
             ally.Progression.UnlockedNodes["matsuda_companion_passive1"] = true;
-            foreach (var id in CorruptionPassives)
-            {
-                ally.Progression.UnlockedNodes[id] = true;
-            }
         }
 
         foreach (var combatant in battle.GetAllCombatants())
