@@ -8,457 +8,1201 @@ using UnityEngine.UI;
 
 namespace Erumperem.Combat
 {
-    /// <summary>O que um botão da barra de skills deve mostrar neste frame.</summary>
-    public readonly struct SkillSlotViewState
-    {
-        public SkillSlotViewState(
-            int slotIndex,
-            Sprite icon,
-            Color iconColor,
-            bool isUsable,
-            bool isFocused,
-            bool isSelected,
-            string descriptionOrNull)
-        {
-            SlotIndex = slotIndex;
-            Icon = icon;
-            IconColor = iconColor;
-            IsUsable = isUsable;
-            IsFocused = isFocused;
-            IsSelected = isSelected;
-            DescriptionOrNull = descriptionOrNull;
-        }
-
-        public int SlotIndex { get; }
-        public Sprite Icon { get; }
-        public Color IconColor { get; }
-
-        /// <summary>A skill pode ser usada agora (custos, cooldown, alvo válido).</summary>
-        public bool IsUsable { get; }
-
-        /// <summary>Cursor da barra (skill central, sob a moldura). Teclado e mouse movem o mesmo cursor.</summary>
-        public bool IsFocused { get; }
-
-        /// <summary>Skill escolhida, aguardando alvo.</summary>
-        public bool IsSelected { get; }
-
-        /// <summary>Texto do balão abaixo do botão; nulo esconde o balão.</summary>
-        public string DescriptionOrNull { get; }
-    }
-
     /// <summary>
-    /// Botão de um slot do carrossel de skills. Só desenha o estado recebido em <see cref="Render"/> mais o hover do mouse;
-    /// não decide nada sobre seleção. Cliques são repassados para quem montou a barra.
-    /// Selecionada: maior, com borda dourada pulsando. Cursor: maior (a moldura do HUD marca o centro).
-    /// Hover: só clareia o ícone. Selecionada: borda amarela fina. Indisponível: apagada.
+    /// Controla o painel visual de uma skill no combate.
+    /// Mouse:
+    /// - Hover apenas anima o botão.
+    /// - Clique seleciona, centraliza e mostra a descrição completa.
+    ///
+    /// Teclado:
+    /// - O foco mostra a descrição completa.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class SkillButtonPanelView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
     {
-        private const string DescriptionPanelName = "SkillDescriptionPanel";
-        private const string DescriptionTextName = "SkillDescriptionText";
-        private const string StateBorderObjectName = "SlotStateBorder";
+        private const float PointerEnterScale = 1.05f;
+        private const float PointerEnterDuration = 0.08f;
+        private const float PointerExitDuration = 0.08f;
+        private const float SelectedLocalScale = 1.2f;
+        private const float SelectionTweenDuration = 0.1f;
 
-        private const float SelectedScale = 1.12f;
-        private const float FocusedScale = 1.12f;
-        private const float ScaleTweenDuration = 0.1f;
-        private const float BorderThickness = 1.5f;
-        private const float BorderGap = 0f;
+        private const string DefaultDescriptionPanelName = "SkillDescriptionPanel";
+        private const string DefaultDescriptionTextName = "SkillDescriptionText";
 
-        private const float IdleIconBrightness = 0.8f;
+        private const float DescriptionShowDuration = 0.16f;
+        private const float DescriptionHideDuration = 0.1f;
 
-        private static readonly Color UnusableIconTint = new(0.45f, 0.45f, 0.45f, 0.55f);
+        private const Ease DescriptionShowEase = Ease.OutBack;
+        private const Ease DescriptionHideEase = Ease.InCubic;
 
-        public event Action<SkillButtonPanelView> Clicked;
+        [SerializeField] private string descriptionPanelName = DefaultDescriptionPanelName;
+        [SerializeField] private string descriptionTextName = DefaultDescriptionTextName;
 
-        private RectTransform _rect;
-        private Button _button;
-        private Image _iconImage;
-        private TextMeshProUGUI _hotkeyLabel;
+        [Tooltip("CanvasGroup usado para fade do painel. Se não existir, é criado em runtime.")]
+        [SerializeField] private bool ensureCanvasGroupOnDescriptionPanel = true;
 
-        private CanvasGroup _borderGroup;
-        private Image[] _borderEdges;
+        [Header("Animação")]
+        [SerializeField] private bool useSelectionScaleTween = true;
 
-        private GameObject _descriptionPanel;
+        public event Action<SkillButtonPanelView> PointerEntered;
+        public event Action<SkillButtonPanelView> PointerExited;
+
+        private Button _skillButton;
+        private RectTransform _buttonRect;
+        private Image _panelBackgroundImage;
+        private Image _buttonImage;
+        private RectTransform _rootRectTransform;
+
+        private RectTransform _descriptionPanel;
         private TextMeshProUGUI _descriptionText;
-        private string _shownDescription;
+        private CanvasGroup _descriptionCanvasGroup;
 
-        private SkillSlotViewState _state;
-        private bool _hasState;
-        private bool _isHovered;
+        private Vector3 _descriptionPanelBaseScale = Vector3.one;
 
-        private float _appliedScale = -1f;
-        private Tweener _scaleTween;
-        private Tweener _pulseTween;
-        private Tweener _rejectTween;
+        private Vector2 _rootAnchoredBase;
+        private Vector3 _rootLocalScaleBase = Vector3.one;
+        private Vector2 _rootSizeDeltaBase;
 
-        public int SlotIndex => _state.SlotIndex;
+        private Vector2 _buttonAnchoredBase;
+        private Vector3 _buttonLocalScaleBase = Vector3.one;
+        private Vector2 _buttonSizeDeltaBase;
 
-        public bool IsHovered => _isHovered && isActiveAndEnabled;
+        private Color _panelColorBase;
+        private Color _buttonColorBase;
 
-        public void Wire()
+        private CanvasGroup _buttonCanvasGroup;
+        private SkillButtonSlotPointerRelay _pointerRelay;
+        private CharacterSkillButtonsRowView _parentRow;
+
+        private bool _isInteractable;
+        private bool _isSelected;
+
+        private Color _skillIconColor = Color.white;
+
+        private Selectable.Transition _buttonTransitionBeforeSelectionLock =
+            Selectable.Transition.ColorTint;
+
+        private bool _isButtonTransitionLockedForSelection;
+
+        private string _playerDescriptionLine = string.Empty;
+
+        private bool _isDescriptionPanelVisible;
+        private bool _descriptionLayoutInitialized;
+        private bool? _lastAppliedIsSelected;
+
+        private TextMeshProUGUI _hotkeyDigitLabel;
+
+        private int _zeroBasedSlotIndex;
+
+        private bool _initialLayoutCaptured;
+        private bool _isPointerInside;
+        private bool _descriptionPinnedByMouseSelection;
+
+        private InfinitySkillScroll _skillScroll;
+
+        public int ZeroBasedSlotIndex => _zeroBasedSlotIndex;
+
+        private void Awake()
         {
-            ResolveReferences();
+            EnsureButtonReferencesResolved();
+        }
 
-            if (_button != null)
+        private void Start()
+        {
+            CaptureInitialLayout();
+            CacheParentRow();
+            TryResolveDescriptionUi();
+        }
+
+        public void Wire(int zeroBasedSlotIndex, Action onSlotClickRequested)
+        {
+            EnsureButtonReferencesResolved();
+
+            _zeroBasedSlotIndex = zeroBasedSlotIndex;
+
+            if (_skillButton == null)
             {
-                // A barra é dona do visual: sem tint do Button e sem navegação do EventSystem (A/D é do combate).
-                _button.transition = Selectable.Transition.None;
-                _button.navigation = new Navigation { mode = Navigation.Mode.None };
-                _button.interactable = true;
-                _button.onClick.RemoveAllListeners();
-                _button.onClick.AddListener(HandleClicked);
+                return;
             }
 
-            if (_iconImage != null)
+            _skillButton.onClick.RemoveAllListeners();
+
+            _skillButton.onClick.AddListener(() =>
             {
-                _iconImage.raycastTarget = true;
-                _iconImage.preserveAspect = false;
+                if (!_skillButton.interactable)
+                {
+                    return;
+                }
+
+                PlayClickFeedback();
+
+                onSlotClickRequested?.Invoke();
+
+                if (!global::InputDeviceModeManager.IsMouseMode)
+                {
+                    return;
+                }
+
+                CacheParentRow();
+
+                _parentRow?.DismissOtherDescriptionPanels(this);
+
+                _descriptionPinnedByMouseSelection = true;
+
+                CenterOnThisSkill();
+
+                ShowFullDescription();
+            });
+
+            _pointerRelay =
+                _skillButton.gameObject.GetComponent<SkillButtonSlotPointerRelay>();
+
+            if (_pointerRelay == null)
+            {
+                _pointerRelay =
+                    _skillButton.gameObject.AddComponent<SkillButtonSlotPointerRelay>();
             }
 
-            ShowDescription(null);
+            _pointerRelay.Init(this);
+
+            if (_skillButton.targetGraphic != null)
+            {
+                _skillButton.targetGraphic.raycastTarget = true;
+            }
+
+            TryCacheHotkeyDigitLabel();
+            TryResolveDescriptionUi();
+        }
+
+        private void EnsureButtonReferencesResolved()
+        {
+            if (_rootRectTransform == null)
+            {
+                _rootRectTransform = transform as RectTransform;
+            }
+
+            if (_panelBackgroundImage == null)
+            {
+                _panelBackgroundImage = GetComponent<Image>();
+
+                if (_panelBackgroundImage != null)
+                {
+                    _panelColorBase = _panelBackgroundImage.color;
+                    _panelBackgroundImage.raycastTarget = true;
+                }
+            }
+
+            if (_skillButton == null)
+            {
+                _skillButton = GetComponent<Button>();
+
+                if (_skillButton == null)
+                {
+                    _skillButton = GetComponentInChildren<Button>(true);
+                }
+            }
+
+            if (_skillButton == null)
+            {
+                return;
+            }
+
+            if (_buttonImage == null)
+            {
+                _buttonImage = _skillButton.targetGraphic as Image;
+
+                if (_buttonImage != null)
+                {
+                    _buttonColorBase = _buttonImage.color;
+                }
+            }
+
+            if (_buttonRect == null)
+            {
+                _buttonRect = _skillButton.transform as RectTransform;
+            }
+        }
+
+        public void OnPointerEnter(PointerEventData eventData)
+        {
+            HandlePointerEnter();
+        }
+
+        public void OnPointerExit(PointerEventData eventData)
+        {
+            HandlePointerExit();
+        }
+
+        public void DismissDescriptionFromSiblings()
+        {
+            HideDescriptionPanel();
         }
 
         public void SetVisible(bool visible)
         {
             if (!visible)
             {
-                ClearHover();
-                _hasState = false;
+                ForceHideDescriptionPanelImmediate();
+
+                _lastAppliedIsSelected = null;
+                _isSelected = false;
+
+                if (_isButtonTransitionLockedForSelection &&
+                    _skillButton != null)
+                {
+                    _skillButton.transition =
+                        _buttonTransitionBeforeSelectionLock;
+
+                    _isButtonTransitionLockedForSelection = false;
+                }
             }
 
-            if (gameObject.activeSelf != visible)
+            gameObject.SetActive(visible);
+        }
+
+        public void ApplyVisuals(
+            Sprite skillIconOrNull,
+            Color skillIconColor,
+            bool interactable,
+            bool selected,
+            string playerDescriptionLine,
+            int hotkeyLabelOneToSeven)
+        {
+            var wasSelected = _isSelected;
+
+            _playerDescriptionLine =
+                PlayerFacingText.PresentForUi(
+                    playerDescriptionLine ?? string.Empty);
+
+            _isInteractable = interactable;
+            _isSelected = selected;
+            _skillIconColor = skillIconColor;
+
+            if (!selected)
             {
-                gameObject.SetActive(visible);
+                _descriptionPinnedByMouseSelection = false;
+            }
+
+            TryCacheHotkeyDigitLabel();
+
+            if (_hotkeyDigitLabel != null &&
+                hotkeyLabelOneToSeven >= 1 &&
+                hotkeyLabelOneToSeven <=
+                CharacterSkillButtonsRowView.MaxVisibleSlots)
+            {
+                _hotkeyDigitLabel.text =
+                    hotkeyLabelOneToSeven.ToString();
+            }
+
+            ApplySkillIconVisuals(
+                skillIconOrNull,
+                skillIconColor,
+                interactable);
+
+            if (_skillButton != null)
+            {
+                _skillButton.interactable = interactable;
+
+                _buttonCanvasGroup =
+                    _buttonCanvasGroup != null
+                        ? _buttonCanvasGroup
+                        : _skillButton.GetComponent<CanvasGroup>();
+
+                if (_buttonCanvasGroup == null)
+                {
+                    _buttonCanvasGroup =
+                        _skillButton.gameObject.AddComponent<CanvasGroup>();
+                }
+
+                _buttonCanvasGroup.interactable = true;
+                _buttonCanvasGroup.blocksRaycasts = interactable;
+            }
+
+            if (_rootRectTransform == null)
+            {
+                SyncSelectedPressedChrome();
+                return;
+            }
+
+            if (!_initialLayoutCaptured)
+            {
+                CaptureInitialLayout();
+            }
+
+            var wasFirstLayoutApply =
+                !_lastAppliedIsSelected.HasValue;
+
+            var selectionStateChanged =
+                !wasFirstLayoutApply &&
+                _lastAppliedIsSelected.Value != selected;
+
+            _lastAppliedIsSelected = selected;
+
+            if (selectionStateChanged ||
+                wasFirstLayoutApply)
+            {
+                KillTweensOnButtonChrome();
+
+                if (wasFirstLayoutApply &&
+                    !selected)
+                {
+                    RestoreRootLayout();
+                }
+                else if (useSelectionScaleTween)
+                {
+                    if (selected)
+                    {
+                        var targetScale =
+                            GetSelectedRootScale();
+
+                        _rootRectTransform
+                            .DOScale(
+                                targetScale,
+                                SelectionTweenDuration)
+                            .SetEase(Ease.OutCubic)
+                            .SetLink(gameObject)
+                            .OnComplete(
+                                RestoreRootLayoutForCurrentSelection);
+                    }
+                    else
+                    {
+                        _rootRectTransform
+                            .DOScale(
+                                _rootLocalScaleBase,
+                                SelectionTweenDuration)
+                            .SetEase(Ease.OutCubic)
+                            .SetLink(gameObject)
+                            .OnComplete(
+                                RestoreRootLayoutForCurrentSelection);
+                    }
+                }
+                else
+                {
+                    RestoreRootLayoutForCurrentSelection();
+                }
+            }
+            else
+            {
+                RestoreRootLayoutForCurrentSelection();
+            }
+
+            SyncSelectedPressedChrome();
+
+            if (wasSelected &&
+                !selected &&
+                _isDescriptionPanelVisible)
+            {
+                HideDescriptionPanel();
+                return;
+            }
+
+            if (_isDescriptionPanelVisible)
+            {
+                UpdateDescriptionText();
             }
         }
 
-        public void Render(SkillSlotViewState state)
+        public void HandlePointerEnter()
         {
-            ResolveReferences();
+            _isPointerInside = true;
 
-            _state = state;
-            _hasState = true;
+            CacheParentRow();
 
-            if (_iconImage != null && state.Icon != null)
+            /*
+             * MOUSE:
+             * Hover não altera o painel de descrição.
+             *
+             * TECLADO:
+             * CombatInputController chama este método para simular o foco,
+             * então mostramos a descrição normalmente.
+             */
+            if (!global::InputDeviceModeManager.IsMouseMode)
             {
-                _iconImage.sprite = state.Icon;
+                _parentRow?.DismissOtherDescriptionPanels(this);
+                ShowFullDescription();
             }
 
-            if (_hotkeyLabel != null)
-            {
-                _hotkeyLabel.text = (state.SlotIndex + 1).ToString();
-            }
+            TweenButtonHoverEnter();
 
-            ShowDescription(state.DescriptionOrNull);
-            ApplyVisualState();
-        }
+            PointerEntered?.Invoke(this);
 
-        /// <summary>Balança o botão quando o jogador tenta usar uma skill indisponível.</summary>
-        public void PlayRejectFeedback()
-        {
-            if (_rect == null || !isActiveAndEnabled)
+            if (_rootRectTransform == null ||
+                _isSelected)
             {
                 return;
             }
 
-            _rejectTween?.Kill();
-            _rect.localRotation = Quaternion.identity;
-            _rejectTween = _rect
-                .DOPunchRotation(new Vector3(0f, 0f, 12f), 0.3f, 10, 0.5f)
+            if (!_isInteractable)
+            {
+                return;
+            }
+
+            _rootRectTransform.DOKill(false);
+
+            _rootRectTransform
+                .DOScale(
+                    _rootLocalScaleBase * PointerEnterScale,
+                    PointerEnterDuration)
+                .SetEase(Ease.OutQuad)
                 .SetLink(gameObject)
-                .OnKill(() => _rect.localRotation = Quaternion.identity);
+                .OnComplete(
+                    RestoreRootLayoutForCurrentSelection);
         }
 
-        public void ClearHover()
+        public void HandlePointerExit()
         {
-            if (!_isHovered)
+            _isPointerInside = false;
+
+            /*
+             * Em Mouse Mode o hover nunca abriu a descrição.
+             *
+             * Se a descrição estiver aberta porque a skill foi clicada,
+             * ela permanece aberta.
+             *
+             * Em Keyboard Mode o foco funciona como antes e a descrição
+             * do item anterior é fechada ao sair dele.
+             */
+            if (!global::InputDeviceModeManager.IsMouseMode)
+            {
+                HideDescriptionPanel();
+            }
+            else if (!_isSelected &&
+                     !_descriptionPinnedByMouseSelection)
+            {
+                HideDescriptionPanel();
+            }
+
+            TweenButtonHoverExit();
+
+            HandlePointerExited(
+                animate: true);
+
+            PointerExited?.Invoke(this);
+        }
+
+        private void CaptureInitialLayout()
+        {
+            if (_rootRectTransform != null)
+            {
+                _rootAnchoredBase =
+                    _rootRectTransform.anchoredPosition;
+
+                _rootLocalScaleBase =
+                    _rootRectTransform.localScale;
+
+                _rootSizeDeltaBase =
+                    _rootRectTransform.sizeDelta;
+            }
+
+            if (_buttonRect != null)
+            {
+                _buttonAnchoredBase =
+                    _buttonRect.anchoredPosition;
+
+                _buttonLocalScaleBase =
+                    _buttonRect.localScale;
+
+                _buttonSizeDeltaBase =
+                    _buttonRect.sizeDelta;
+            }
+
+            _initialLayoutCaptured =
+                _rootRectTransform != null;
+        }
+
+        private void RestoreRootLayout()
+        {
+            if (_rootRectTransform == null)
             {
                 return;
             }
 
-            _isHovered = false;
+            _rootRectTransform.anchoredPosition =
+                _rootAnchoredBase;
 
-            if (_hasState)
-            {
-                ApplyVisualState();
-            }
+            _rootRectTransform.localScale =
+                _rootLocalScaleBase;
+
+            _rootRectTransform.sizeDelta =
+                _rootSizeDeltaBase;
         }
 
-        public void OnPointerEnter(PointerEventData eventData)
+        private void RestoreRootLayoutForCurrentSelection()
         {
-            if (_isHovered)
+            if (_rootRectTransform == null)
             {
                 return;
             }
 
-            _isHovered = true;
+            _rootRectTransform.anchoredPosition =
+                _rootAnchoredBase;
 
-            if (_hasState)
+            _rootRectTransform.sizeDelta =
+                _rootSizeDeltaBase;
+
+            _rootRectTransform.localScale =
+                _isSelected
+                    ? GetSelectedRootScale()
+                    : _rootLocalScaleBase;
+        }
+
+        private Vector3 GetSelectedRootScale()
+        {
+            return new Vector3(
+                SelectedLocalScale *
+                _rootLocalScaleBase.x,
+
+                SelectedLocalScale *
+                _rootLocalScaleBase.y,
+
+                SelectedLocalScale *
+                _rootLocalScaleBase.z);
+        }
+
+        private void RestoreButtonLayout()
+        {
+            if (_buttonRect == null)
             {
-                ApplyVisualState();
+                return;
+            }
+
+            _buttonRect.anchoredPosition =
+                _buttonAnchoredBase;
+
+            _buttonRect.localScale =
+                _buttonLocalScaleBase;
+
+            _buttonRect.sizeDelta =
+                _buttonSizeDeltaBase;
+        }
+
+        private void KillTweensOnButtonChrome()
+        {
+            if (_rootRectTransform != null)
+            {
+                _rootRectTransform.DOKill(false);
+            }
+
+            if (_buttonRect != null)
+            {
+                _buttonRect.DOKill(false);
             }
         }
 
-        public void OnPointerExit(PointerEventData eventData)
+        private void TweenButtonHoverEnter()
         {
-            ClearHover();
-        }
-
-        private void HandleClicked()
-        {
-            // Evita que o EventSystem mantenha o botão "selecionado" e receba Submit/navegação.
-            if (EventSystem.current != null &&
-                EventSystem.current.currentSelectedGameObject == gameObject)
+            if (_buttonRect == null ||
+                _isSelected)
             {
-                EventSystem.current.SetSelectedGameObject(null);
+                return;
             }
 
-            Clicked?.Invoke(this);
-        }
+            _buttonRect.DOKill(false);
 
-        private void ApplyVisualState()
-        {
-            var isUsable = _state.IsUsable;
-            var showHover = _isHovered;
-
-            if (_iconImage != null)
-            {
-                var iconColor = _state.IconColor;
-                if (!isUsable)
+            _buttonRect
+                .DOPunchScale(
+                    new Vector3(
+                        0.06f,
+                        0.06f,
+                        0.06f),
+                    0.14f,
+                    6,
+                    0.3f)
+                .SetLink(
+                    _buttonRect.gameObject)
+                .OnComplete(() =>
                 {
-                    iconColor *= UnusableIconTint;
-                }
-                else if (!showHover)
-                {
-                    // Ícones são brancos: o hover aparece como o ícone voltando ao brilho total.
-                    iconColor = new Color(iconColor.r * IdleIconBrightness, iconColor.g * IdleIconBrightness, iconColor.b * IdleIconBrightness, iconColor.a);
-                }
-
-                _iconImage.color = iconColor;
-            }
-
-            ApplyBorder();
-            ApplyScale(ResolveTargetScale());
+                    RestoreButtonLayout();
+                });
         }
 
-        // Hover não muda escala: mudar a área sob o ponteiro fazia o hover piscar nas bordas.
-        private float ResolveTargetScale()
+        private void TweenButtonHoverExit()
         {
-            if (_state.IsSelected)
-            {
-                return SelectedScale;
-            }
-
-            return _state.IsFocused ? FocusedScale : 1f;
-        }
-
-        // A moldura fixa do HUD (FrontGround) já marca a skill central; uma segunda borda aqui duplicava o outline.
-        private void ApplyBorder()
-        {
-            StopSelectedPulse();
-            if (_borderGroup != null)
-            {
-                _borderGroup.alpha = 0f;
-            }
-        }
-
-        private void SetBorderColor(Color color)
-        {
-            for (var edgeIndex = 0; edgeIndex < _borderEdges.Length; edgeIndex++)
-            {
-                _borderEdges[edgeIndex].color = color;
-            }
-        }
-
-        private void StopSelectedPulse()
-        {
-            _pulseTween?.Kill();
-            _pulseTween = null;
-        }
-
-        private void ApplyScale(float targetScale)
-        {
-            if (_rect == null || Mathf.Approximately(_appliedScale, targetScale))
+            if (_buttonRect == null)
             {
                 return;
             }
 
-            var isFirstApply = _appliedScale < 0f;
-            _appliedScale = targetScale;
-            _scaleTween?.Kill();
+            _buttonRect.DOKill(false);
 
-            if (isFirstApply)
-            {
-                _rect.localScale = Vector3.one * targetScale;
-                return;
-            }
-
-            _scaleTween = _rect
-                .DOScale(targetScale, ScaleTweenDuration)
-                .SetEase(Ease.OutCubic)
-                .SetLink(gameObject);
+            RestoreButtonLayout();
         }
 
-        private void ShowDescription(string descriptionOrNull)
+        private void HandlePointerExited(
+            bool animate)
         {
-            if (_descriptionPanel == null)
+            if (_rootRectTransform == null ||
+                _isSelected)
             {
                 return;
             }
 
-            var hasDescription = !string.IsNullOrEmpty(descriptionOrNull);
-            if (_descriptionPanel.activeSelf != hasDescription)
+            if (!animate)
             {
-                _descriptionPanel.SetActive(hasDescription);
+                RestoreRootLayout();
+                return;
             }
 
-            if (!hasDescription || _descriptionText == null ||
-                string.Equals(_shownDescription, descriptionOrNull, StringComparison.Ordinal))
+            _rootRectTransform.DOKill(false);
+
+            _rootRectTransform
+                .DOScale(
+                    _rootLocalScaleBase,
+                    PointerExitDuration)
+                .SetEase(Ease.OutQuad)
+                .SetLink(gameObject)
+                .OnComplete(
+                    RestoreRootLayoutForCurrentSelection);
+        }
+
+        private void PlayClickFeedback()
+        {
+            if (_rootRectTransform == null)
             {
                 return;
             }
 
-            _shownDescription = descriptionOrNull;
-            _descriptionText.text = PlayerFacingText.PresentForUi(descriptionOrNull);
-            _descriptionText.color = Color.white;
+            _rootRectTransform
+                .DOScale(
+                    new Vector3(
+                        0.95f,
+                        0.95f,
+                        0.95f),
+                    0.1f)
+                .SetEase(Ease.OutQuad)
+                .SetLink(gameObject)
+                .OnComplete(
+                    RestoreRootLayoutForCurrentSelection);
         }
 
-        private void ResolveReferences()
+        private void ApplySkillIconVisuals(
+            Sprite skillIconOrNull,
+            Color skillIconColor,
+            bool interactable)
         {
-            if (_rect == null)
+            EnsureButtonReferencesResolved();
+
+            if (_buttonImage == null)
             {
-                _rect = transform as RectTransform;
+                return;
             }
 
-            if (_button == null)
+            if (skillIconOrNull != null)
             {
-                if (!TryGetComponent(out _button))
-                {
-                    _button = GetComponentInChildren<Button>(true);
-                }
+                _buttonImage.sprite =
+                    skillIconOrNull;
             }
 
-            if (_iconImage == null)
-            {
-                _iconImage = _button != null ? _button.targetGraphic as Image : null;
-                if (_iconImage == null)
-                {
-                    TryGetComponent(out _iconImage);
-                }
-            }
+            _buttonImage.preserveAspect = false;
 
-            if (_hotkeyLabel == null)
-            {
-                var hotkeyTransform = transform.Find("SkillButtonNumberText");
-                _hotkeyLabel = hotkeyTransform != null ? hotkeyTransform.GetComponent<TextMeshProUGUI>() : null;
-            }
+            _skillIconColor =
+                skillIconColor;
 
-            if (_descriptionPanel == null)
-            {
-                var panelTransform = transform.Find(DescriptionPanelName);
-                if (panelTransform != null)
-                {
-                    _descriptionPanel = panelTransform.gameObject;
-                    var textTransform = panelTransform.Find(DescriptionTextName);
-                    _descriptionText = textTransform != null
-                        ? textTransform.GetComponent<TextMeshProUGUI>()
-                        : panelTransform.GetComponentInChildren<TextMeshProUGUI>(true);
-
-                    // Versões antigas da barra encolhiam/apagavam o balão para animar; aqui ele só liga e desliga.
-                    panelTransform.localScale = Vector3.one;
-                    if (panelTransform.TryGetComponent<CanvasGroup>(out var panelGroup))
-                    {
-                        panelGroup.alpha = 1f;
-                    }
-
-                    // Texto centralizado embaixo da skill do centro.
-                    if (panelTransform.TryGetComponent<HorizontalOrVerticalLayoutGroup>(out var panelLayout))
-                    {
-                        panelLayout.childAlignment = TextAnchor.UpperCenter;
-                    }
-
-                    if (_descriptionText != null)
-                    {
-                        _descriptionText.alignment = TextAlignmentOptions.Top;
-                    }
-                }
-            }
-
-            if (_borderGroup == null && _rect != null)
-            {
-                CreateStateBorder();
-            }
+            _buttonImage.color =
+                BuildDisplayedSkillIconColor(
+                    skillIconColor,
+                    interactable,
+                    _isSelected);
         }
 
-        /// <summary>
-        /// Borda retangular fina por fora do ícone (quatro barras). Não usa <see cref="Outline"/>,
-        /// que redesenha o sprite deslocado e duplica a imagem do ícone.
-        /// </summary>
-        private void CreateStateBorder()
+        private void SyncSelectedPressedChrome()
         {
-            var borderObject = new GameObject(StateBorderObjectName, typeof(RectTransform), typeof(CanvasGroup));
-            var borderRect = (RectTransform)borderObject.transform;
-            borderRect.SetParent(_rect, false);
-            borderRect.anchorMin = Vector2.zero;
-            borderRect.anchorMax = Vector2.one;
-            borderRect.offsetMin = new Vector2(-(BorderGap + BorderThickness), -(BorderGap + BorderThickness));
-            borderRect.offsetMax = new Vector2(BorderGap + BorderThickness, BorderGap + BorderThickness);
+            EnsureButtonReferencesResolved();
 
-            _borderGroup = borderObject.GetComponent<CanvasGroup>();
-            _borderGroup.alpha = 0f;
-            _borderGroup.interactable = false;
-            _borderGroup.blocksRaycasts = false;
-
-            _borderEdges = new[]
+            if (_skillButton == null ||
+                _buttonImage == null)
             {
-                CreateBorderEdge(borderRect, new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(0f, -BorderThickness), Vector2.zero),
-                CreateBorderEdge(borderRect, new Vector2(0f, 0f), new Vector2(1f, 0f), Vector2.zero, new Vector2(0f, BorderThickness)),
-                CreateBorderEdge(borderRect, new Vector2(0f, 0f), new Vector2(0f, 1f), Vector2.zero, new Vector2(BorderThickness, 0f)),
-                CreateBorderEdge(borderRect, new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(-BorderThickness, 0f), Vector2.zero),
-            };
+                return;
+            }
+
+            if (_isSelected)
+            {
+                if (!_isButtonTransitionLockedForSelection)
+                {
+                    _buttonTransitionBeforeSelectionLock =
+                        _skillButton.transition;
+
+                    _isButtonTransitionLockedForSelection =
+                        true;
+                }
+
+                _skillButton.transition =
+                    Selectable.Transition.None;
+
+                _buttonImage.color =
+                    BuildDisplayedSkillIconColor(
+                        _skillIconColor,
+                        _isInteractable,
+                        isSelected: true);
+
+                _buttonImage.CrossFadeColor(
+                    _buttonImage.color,
+                    0f,
+                    true,
+                    true);
+
+                return;
+            }
+
+            if (_isButtonTransitionLockedForSelection)
+            {
+                _skillButton.transition =
+                    _buttonTransitionBeforeSelectionLock;
+
+                _isButtonTransitionLockedForSelection =
+                    false;
+            }
+
+            _buttonImage.color =
+                BuildDisplayedSkillIconColor(
+                    _skillIconColor,
+                    _isInteractable,
+                    isSelected: false);
+
+            _buttonImage.CrossFadeColor(
+                _buttonImage.color,
+                0f,
+                true,
+                true);
         }
 
-        private static Image CreateBorderEdge(
-            RectTransform parent,
-            Vector2 anchorMin,
-            Vector2 anchorMax,
-            Vector2 offsetMin,
-            Vector2 offsetMax)
+        private Color BuildDisplayedSkillIconColor(
+            Color skillIconColor,
+            bool interactable,
+            bool isSelected)
         {
-            var edgeObject = new GameObject("Edge", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            var edgeRect = (RectTransform)edgeObject.transform;
-            edgeRect.SetParent(parent, false);
-            edgeRect.anchorMin = anchorMin;
-            edgeRect.anchorMax = anchorMax;
-            edgeRect.offsetMin = offsetMin;
-            edgeRect.offsetMax = offsetMax;
+            var displayedColor =
+                skillIconColor;
 
-            var edgeImage = edgeObject.GetComponent<Image>();
-            edgeImage.raycastTarget = false;
-            return edgeImage;
+            displayedColor.a =
+                interactable
+                    ? skillIconColor.a
+                    : skillIconColor.a * 0.45f;
+
+            return displayedColor;
+        }
+
+        private void CacheParentRow()
+        {
+            _parentRow =
+                GetComponentInParent<CharacterSkillButtonsRowView>();
         }
 
         private void OnDisable()
         {
-            _isHovered = false;
-            _scaleTween?.Kill();
-            _scaleTween = null;
-            StopSelectedPulse();
-            _rejectTween?.Kill();
-            _rejectTween = null;
+            ForceHideDescriptionPanelImmediate();
 
-            if (_borderGroup != null)
+            KillTweensOnButtonChrome();
+
+            if (_isButtonTransitionLockedForSelection &&
+                _skillButton != null)
             {
-                _borderGroup.alpha = 0f;
+                _skillButton.transition =
+                    _buttonTransitionBeforeSelectionLock;
+
+                _isButtonTransitionLockedForSelection =
+                    false;
             }
 
-            if (_rect != null)
+            if (_rootRectTransform != null)
             {
-                _appliedScale = -1f;
-                _rect.localScale = Vector3.one;
-                _rect.localRotation = Quaternion.identity;
+                RestoreRootLayout();
             }
+
+            if (_buttonRect != null)
+            {
+                RestoreButtonLayout();
+            }
+        }
+
+        private void TryCacheHotkeyDigitLabel()
+        {
+            if (_hotkeyDigitLabel != null ||
+                _skillButton == null)
+            {
+                return;
+            }
+
+            if (_skillButton.transform.childCount > 0)
+            {
+                var firstChild =
+                    _skillButton.transform.GetChild(0);
+
+                _hotkeyDigitLabel =
+                    firstChild.GetComponent<TextMeshProUGUI>();
+            }
+
+            if (_hotkeyDigitLabel == null)
+            {
+                _hotkeyDigitLabel =
+                    _skillButton
+                        .GetComponentInChildren<TextMeshProUGUI>(
+                            true);
+            }
+        }
+
+        private void TryResolveDescriptionUi()
+        {
+            if (_skillButton == null)
+            {
+                return;
+            }
+
+            if (_descriptionPanel == null)
+            {
+                _descriptionPanel =
+                    FindDescendantByName(
+                        _skillButton.transform,
+                        descriptionPanelName)
+                    as RectTransform;
+            }
+
+            if (_descriptionPanel == null)
+            {
+                return;
+            }
+
+            if (!_descriptionLayoutInitialized)
+            {
+                _descriptionPanelBaseScale =
+                    _descriptionPanel.localScale.sqrMagnitude <
+                    0.0001f
+                        ? Vector3.one
+                        : _descriptionPanel.localScale;
+            }
+
+            if (_descriptionText == null)
+            {
+                if (!string.IsNullOrEmpty(
+                        descriptionTextName))
+                {
+                    var textTransform =
+                        FindDescendantByName(
+                            _descriptionPanel,
+                            descriptionTextName);
+
+                    if (textTransform != null)
+                    {
+                        _descriptionText =
+                            textTransform
+                                .GetComponent<TextMeshProUGUI>();
+                    }
+                }
+
+                if (_descriptionText == null)
+                {
+                    _descriptionText =
+                        _descriptionPanel
+                            .GetComponentInChildren<TextMeshProUGUI>(
+                                true);
+                }
+            }
+
+            if (ensureCanvasGroupOnDescriptionPanel)
+            {
+                if (_descriptionCanvasGroup == null)
+                {
+                    _descriptionCanvasGroup =
+                        _descriptionPanel
+                            .GetComponent<CanvasGroup>();
+
+                    if (_descriptionCanvasGroup == null)
+                    {
+                        _descriptionCanvasGroup =
+                            _descriptionPanel.gameObject
+                                .AddComponent<CanvasGroup>();
+                    }
+                }
+            }
+
+            if (_descriptionLayoutInitialized)
+            {
+                return;
+            }
+
+            _descriptionLayoutInitialized = true;
+
+            if (_descriptionCanvasGroup != null)
+            {
+                _descriptionCanvasGroup.alpha = 0f;
+                _descriptionCanvasGroup.interactable = false;
+                _descriptionCanvasGroup.blocksRaycasts = false;
+            }
+
+            _descriptionPanel.localScale =
+                Vector3.zero;
+
+            if (!_isDescriptionPanelVisible)
+            {
+                _descriptionPanel.gameObject
+                    .SetActive(false);
+            }
+        }
+
+        private static Transform FindDescendantByName(
+            Transform searchRoot,
+            string nameToMatch)
+        {
+            if (searchRoot == null ||
+                string.IsNullOrEmpty(nameToMatch))
+            {
+                return null;
+            }
+
+            var all =
+                searchRoot.GetComponentsInChildren<Transform>(
+                    true);
+
+            for (var index = 0;
+                 index < all.Length;
+                 index++)
+            {
+                var current =
+                    all[index];
+
+                if (current != null &&
+                    string.Equals(
+                        current.name,
+                        nameToMatch,
+                        StringComparison.Ordinal))
+                {
+                    return current;
+                }
+            }
+
+            for (var index = 0;
+                 index < all.Length;
+                 index++)
+            {
+                var current =
+                    all[index];
+
+                if (current != null &&
+                    string.Equals(
+                        current.name,
+                        nameToMatch,
+                        StringComparison.OrdinalIgnoreCase))
+                {
+                    return current;
+                }
+            }
+
+            return null;
+        }
+
+        private void ShowFullDescription()
+        {
+            TryResolveDescriptionUi();
+
+            if (string.IsNullOrEmpty(
+                    _playerDescriptionLine) ||
+                _descriptionPanel == null)
+            {
+                return;
+            }
+
+            UpdateDescriptionText();
+
+            if (_descriptionCanvasGroup == null)
+            {
+                _descriptionCanvasGroup =
+                    _descriptionPanel
+                        .GetComponent<CanvasGroup>();
+            }
+
+            _descriptionPanel.DOKill(false);
+
+            if (_descriptionCanvasGroup != null)
+            {
+                _descriptionCanvasGroup.DOKill(false);
+            }
+
+            _descriptionPanel.gameObject.SetActive(true);
+
+            if (_isDescriptionPanelVisible)
+            {
+                _descriptionPanel.localScale =
+                    _descriptionPanelBaseScale;
+
+                if (_descriptionCanvasGroup != null)
+                {
+                    _descriptionCanvasGroup.alpha =
+                        1f;
+                }
+
+                return;
+            }
+
+            _isDescriptionPanelVisible = true;
+
+            _descriptionPanel.localScale =
+                Vector3.zero;
+
+            if (_descriptionCanvasGroup != null)
+            {
+                _descriptionCanvasGroup.alpha =
+                    0f;
+
+                _descriptionCanvasGroup
+                    .DOFade(
+                        1f,
+                        DescriptionShowDuration * 0.9f)
+                    .SetEase(
+                        DescriptionShowEase)
+                    .SetLink(
+                        _descriptionPanel.gameObject);
+            }
+
+            _descriptionPanel
+                .DOScale(
+                    _descriptionPanelBaseScale,
+                    DescriptionShowDuration)
+                .SetEase(
+                    DescriptionShowEase)
+                .SetLink(
+                    _descriptionPanel.gameObject);
+        }
+
+        private void UpdateDescriptionText()
+        {
+            if (_descriptionText == null)
+            {
+                return;
+            }
+
+            _descriptionText.text =
+                _playerDescriptionLine;
+
+            _descriptionText.color =
+                new Color(
+                    1f,
+                    1f,
+                    1f,
+                    1f);
+
+            _descriptionText.ForceMeshUpdate(
+                true);
+        }
+
+        private void CenterOnThisSkill()
+        {
+            if (_skillScroll == null)
+            {
+                _skillScroll =
+                    FindFirstObjectByType<InfinitySkillScroll>();
+            }
+
+            if (_skillScroll == null)
+            {
+                return;
+            }
+
+            _skillScroll.ScrollToItem(
+                _zeroBasedSlotIndex);
+        }
+
+        private void HideDescriptionPanel()
+        {
+            if (_descriptionPanel == null ||
+                !_isDescriptionPanelVisible)
+            {
+                return;
+            }
+
+            _descriptionPanel.DOKill(false);
+
+            if (_descriptionCanvasGroup != null)
+            {
+                _descriptionCanvasGroup.DOKill(false);
+
+                _descriptionCanvasGroup
+                    .DOFade(
+                        0f,
+                        DescriptionHideDuration)
+                    .SetEase(
+                        DescriptionHideEase)
+                    .SetLink(
+                        _descriptionPanel.gameObject);
+            }
+
+            _descriptionPanel
+                .DOScale(
+                    0f,
+                    DescriptionHideDuration)
+                .SetEase(
+                    DescriptionHideEase)
+                .SetLink(
+                    _descriptionPanel.gameObject)
+                .OnComplete(() =>
+                {
+                    if (_descriptionPanel != null)
+                    {
+                        if (_descriptionCanvasGroup != null)
+                        {
+                            _descriptionCanvasGroup.alpha =
+                                0f;
+                        }
+
+                        _descriptionPanel.gameObject
+                            .SetActive(false);
+                    }
+
+                    _isDescriptionPanelVisible =
+                        false;
+                });
+        }
+
+        private void ForceHideDescriptionPanelImmediate()
+        {
+            if (_descriptionPanel == null)
+            {
+                return;
+            }
+
+            _descriptionPanel.DOKill(false);
+
+            if (_descriptionCanvasGroup != null)
+            {
+                _descriptionCanvasGroup.DOKill(false);
+                _descriptionCanvasGroup.alpha = 0f;
+            }
+
+            _descriptionPanel.localScale =
+                Vector3.zero;
+
+            _descriptionPanel.gameObject
+                .SetActive(false);
+
+            _isDescriptionPanelVisible = false;
+            _descriptionPinnedByMouseSelection = false;
+            _isPointerInside = false;
+        }
+    }
+
+    [DisallowMultipleComponent]
+    public sealed class SkillButtonSlotPointerRelay :
+        MonoBehaviour,
+        IPointerEnterHandler,
+        IPointerExitHandler
+    {
+        private SkillButtonPanelView _host;
+
+        public void Init(
+            SkillButtonPanelView host)
+        {
+            _host = host;
+        }
+
+        public void OnPointerEnter(
+            PointerEventData eventData)
+        {
+            _host?.HandlePointerEnter();
+        }
+
+        public void OnPointerExit(
+            PointerEventData eventData)
+        {
+            _host?.HandlePointerExit();
         }
     }
 }

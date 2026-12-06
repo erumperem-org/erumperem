@@ -34,9 +34,6 @@ namespace Erumperem.Combat.Runtime
 
         public readonly HashSet<string> DamageFeedbackBusy = new(StringComparer.Ordinal);
 
-        /// <summary>Mortos cuja morte ainda espera o Target Focus da apresentação; o sync não mexe neles.</summary>
-        public readonly HashSet<string> DeathPresentationPending = new(StringComparer.Ordinal);
-
         public bool PresentationBusy;
         public string OngoingPresentationActorCombatantId = string.Empty;
         public string OngoingPresentationTargetCombatantId = string.Empty;

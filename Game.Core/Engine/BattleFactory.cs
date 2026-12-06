@@ -26,13 +26,13 @@ public static class BattleFactory
         "buck_innate_active4",
     ];
 
-    /// <summary>Innate loadout for Matsuda / The Star.</summary>
-    public static readonly string[] MatsudaInnateSkillIds =
+    /// <summary>Innate loadout for Maria / The Star.</summary>
+    public static readonly string[] MariaInnateSkillIds =
     [
-        "matsuda_innate_active1",
-        "matsuda_innate_active2",
-        "matsuda_innate_active3",
-        "matsuda_innate_active4",
+        "maria_innate_active1",
+        "maria_innate_active2",
+        "maria_innate_active3",
+        "maria_innate_active4",
     ];
 
     public static IReadOnlyList<string> ResolveInnateSkillIds(string progressionCharacterId)
@@ -42,9 +42,9 @@ public static class BattleFactory
             return BuckInnateSkillIds;
         }
 
-        if (string.Equals(progressionCharacterId, "matsuda", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(progressionCharacterId, "maria", StringComparison.OrdinalIgnoreCase))
         {
-            return MatsudaInnateSkillIds;
+            return MariaInnateSkillIds;
         }
 
         if (string.Equals(progressionCharacterId, "wulfric", StringComparison.OrdinalIgnoreCase))
@@ -67,9 +67,9 @@ public static class BattleFactory
             return BuckAlwaysOnPassiveIds;
         }
 
-        if (string.Equals(progressionCharacterId, "matsuda", StringComparison.OrdinalIgnoreCase))
+        if (string.Equals(progressionCharacterId, "maria", StringComparison.OrdinalIgnoreCase))
         {
-            return MatsudaAlwaysOnPassiveIds;
+            return MariaAlwaysOnPassiveIds;
         }
 
         return [];
@@ -128,32 +128,24 @@ public static class BattleFactory
         "buck_corruption_tier3_passive1",
     ];
 
-    public static readonly string[] MatsudaFullSkillLoadout =
+    public static readonly string[] MariaFullSkillLoadout =
     [
-        "matsuda_innate_active1", "matsuda_innate_active2", "matsuda_innate_active3", "matsuda_innate_active4",
-        "matsuda_tree1_tier1_active", "matsuda_tree1_tier2_active", "matsuda_tree1_tier3_active",
-        "matsuda_tree2_tier1_active", "matsuda_tree2_tier2_active", "matsuda_tree2_tier3_active",
-        "matsuda_tree3_tier1_active", "matsuda_tree3_tier2_active", "matsuda_tree3_tier3_active",
+        "maria_innate_active1", "maria_innate_active2", "maria_innate_active3", "maria_innate_active4",
+        "maria_tree1_tier1_active", "maria_tree1_tier2_active", "maria_tree1_tier3_active",
+        "maria_tree2_tier1_active", "maria_tree2_tier2_active", "maria_tree2_tier3_active",
+        "maria_tree3_tier1_active", "maria_tree3_tier2_active", "maria_tree3_tier3_active",
     ];
 
-    public static readonly string[] MatsudaAlwaysOnPassiveIds =
+    public static readonly string[] MariaAlwaysOnPassiveIds =
     [
-        "matsuda_leader_passive1",
-        "matsuda_companion_passive1",
-        "matsuda_corruption_tier1_passive1",
-        "matsuda_corruption_tier2_passive1",
-        "matsuda_corruption_tier3_passive1",
+        "maria_leader_passive1",
+        "maria_companion_passive1",
+        "maria_corruption_tier1_passive1",
+        "maria_corruption_tier2_passive1",
+        "maria_corruption_tier3_passive1",
     ];
 
-    /// <summary>
-    /// Removed fallback: enemies without catalog skills are a configuration error (see CombatDataLoader.LoadEnemies).
-    /// Kept empty only so existing callers still compile.
-    /// </summary>
-    public static readonly string[] DefaultEnemySkillIds = [];
-
-    /// <summary>Skills given to generic sample-battle enemies when the caller passes none (tests, stress runs).</summary>
-    public static readonly string[] SampleEnemySkillIds =
-        ["obsticken_weak", "obsticken_strong", "obsticken_weak_special", "obsticken_strong_special"];
+    public static readonly string[] DefaultEnemySkillIds = ["spider_bite", "spider_web", "enemy_claw"];
 
     public static BattleState CreateSampleBattle(
         IReadOnlyList<SkillDefinition> skills,
@@ -170,7 +162,7 @@ public static class BattleFactory
         var passiveCatalog = passivesById ?? new Dictionary<string, PassiveDefinition>();
 
         var allySkills = allySkillIds ?? DefaultAllySkillIds;
-        var foeSkills = enemySkillIds ?? SampleEnemySkillIds;
+        var foeSkills = enemySkillIds ?? DefaultEnemySkillIds;
 
         var allies = new List<Combatant>();
         for (var i = 0; i < allyCount; i++)
@@ -323,7 +315,6 @@ public static class BattleFactory
             {
                 BurnRes = 0.05,
                 BlightRes = 0.05,
-                BleedRes = 0.05,
                 MoveRes = 0.05,
                 StunRes = 0.05,
                 DeathblowRes = 0.05,

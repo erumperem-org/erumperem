@@ -187,9 +187,9 @@ namespace Erumperem.Combat
             {
                 zeroBasedSlotIndex = selectedSlot.Value;
             }
-            else if (skillsRowView != null && skillsRowView.PreviewedZeroBasedSlotIndex.HasValue)
+            else if (skillsRowView != null && skillsRowView.HoveredZeroBasedSlotIndex.HasValue)
             {
-                zeroBasedSlotIndex = skillsRowView.PreviewedZeroBasedSlotIndex.Value;
+                zeroBasedSlotIndex = skillsRowView.HoveredZeroBasedSlotIndex.Value;
             }
             else
             {

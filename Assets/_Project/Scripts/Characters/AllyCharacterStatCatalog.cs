@@ -64,7 +64,8 @@ namespace Erumperem.Characters
             {
                 "Wulfric" => 100f,
                 "Buck" => 85f,
-                "Matsuda" => 70f,
+                "Matsuda" => 100f,
+                "Maria" => 70f,
                 _ => 100f,
             };
         }

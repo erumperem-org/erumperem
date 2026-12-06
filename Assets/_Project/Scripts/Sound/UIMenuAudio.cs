@@ -17,13 +17,6 @@ namespace Systems.Audio
         public string onCloseSound = "MenuClose";
 
         private bool _isQuitting = false;
-        private bool _closeSoundPlayed;
-        private PanelTransition _paperTransition;
-
-        private void Awake()
-        {
-            _paperTransition = GetComponentInChildren<PanelTransition>(true);
-        }
 
         private void OnApplicationQuit()
         {
@@ -32,21 +25,10 @@ namespace Systems.Audio
 
         private void OnEnable()
         {
-            _closeSoundPlayed = false;
             // Toca o som global de UI através do AudioManager
             if (AudioManager.instance != null && !string.IsNullOrEmpty(onOpenSound))
             {
-                AudioManager.instance.PlayUISFX(onOpenSound);
-            }
-        }
-
-        private void Update()
-        {
-            // Painéis com animação de saída: toca ao começar a fechar, não ao desativar.
-            if (!_closeSoundPlayed && ((_paperTransition != null && _paperTransition.IsClosing)
-                || Erumperem.Input.ActivateObjectByInput.IsPanelClosing(gameObject)))
-            {
-                PlayCloseSound();
+                AudioManager.instance.PlaySFX(onOpenSound);
             }
         }
 
@@ -55,17 +37,9 @@ namespace Systems.Audio
             // Evita tocar o som de fechar menu quando a cena inteira está a ser destruída/fechada
             if (_isQuitting) return;
 
-            // Fechamento sem animação (SetActive direto): ainda não tocou.
-            PlayCloseSound();
-        }
-
-        private void PlayCloseSound()
-        {
-            if (_closeSoundPlayed) return;
-            _closeSoundPlayed = true;
             if (AudioManager.instance != null && !string.IsNullOrEmpty(onCloseSound))
             {
-                AudioManager.instance.PlayUISFX(onCloseSound);
+                AudioManager.instance.PlaySFX(onCloseSound);
             }
         }
     }

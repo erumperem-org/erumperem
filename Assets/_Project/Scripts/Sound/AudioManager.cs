@@ -36,7 +36,6 @@ public class AudioManager : MonoBehaviour
             emitter.transform.SetParent(transform, false);
             _sliderVoice = emitter.AddComponent<AudioSource>();
             _sliderVoice.playOnAwake = false;
-            _sliderVoice.ignoreListenerPause = true;
         }
         if (_sliderVoice.isPlaying) return;
         _sliderVoice.outputAudioMixerGroup = sfxSource.outputAudioMixerGroup;
@@ -74,7 +73,6 @@ public class AudioManager : MonoBehaviour
         return playlist?.clips != null && Array.Exists(playlist.clips, clip => clip != null);
     }
     private readonly List<AudioSource> _sfxVoices = new();
-    private readonly List<AudioSource> _uiVoices = new();
 
     [Header("Music Transitions")]
     [SerializeField, Min(0f)] private float _musicFadeInSeconds = 0.45f;
@@ -138,11 +136,6 @@ public class AudioManager : MonoBehaviour
         if (instance == null)
         {
             instance = this;
-            // A música segue tocando com o pause (AudioListener.pause só afeta SFX).
-            if (bgmSource != null)
-            {
-                bgmSource.ignoreListenerPause = true;
-            }
             EnsureMixerRouting();
             EnsureExplorationAmbientEmitter();
             DontDestroyOnLoad(gameObject);
@@ -392,11 +385,7 @@ public class AudioManager : MonoBehaviour
     public void PlaySFXAtPosition(string soundName, Vector3 position, float volumeMultiplier = 1f)
         => PlaySFXInternal(soundName, volumeMultiplier, position);
 
-    /// <summary>SFX de UI: ignora AudioListener.pause, então toca (e não é cortado) com o jogo pausado.</summary>
-    public void PlayUISFX(string soundName, float volumeMultiplier = 1f)
-        => PlaySFXInternal(soundName, volumeMultiplier, null, true);
-
-    private void PlaySFXInternal(string soundName, float volumeMultiplier, Vector3? position, bool ui = false)
+    private void PlaySFXInternal(string soundName, float volumeMultiplier, Vector3? position)
     {
         if (sfxClips == null || sfxSource == null || string.IsNullOrEmpty(soundName)) return;
 
@@ -416,7 +405,7 @@ public class AudioManager : MonoBehaviour
             s.lastPlayedIndex = randomIndex;
             if (s.clips[randomIndex] != null)
             {
-                var voice = soundName == "EnemySpot" ? null : GetAvailableSfxVoice(position.HasValue, ui);
+                var voice = soundName == "EnemySpot" ? null : GetAvailableSfxVoice(position.HasValue);
                 if (soundName == "EnemySpot")
                 {
                     var emitter = new GameObject("EnemySpotAudio");
@@ -452,15 +441,14 @@ public class AudioManager : MonoBehaviour
         }
     }
 
-    private AudioSource GetAvailableSfxVoice(bool positional, bool ui = false)
+    private AudioSource GetAvailableSfxVoice(bool positional)
     {
-        var pool = ui ? _uiVoices : _sfxVoices;
         AudioSource voice = null;
-        if (!ui && !positional && !sfxSource.isPlaying)
+        if (!positional && !sfxSource.isPlaying)
             voice = sfxSource;
         else
         {
-            foreach (var candidate in pool)
+            foreach (var candidate in _sfxVoices)
             {
                 if (candidate != null && !candidate.isPlaying)
                 {
@@ -475,7 +463,7 @@ public class AudioManager : MonoBehaviour
             var emitter = new GameObject("SfxVoice");
             emitter.transform.SetParent(sfxSource.transform, false);
             voice = emitter.AddComponent<AudioSource>();
-            pool.Add(voice);
+            _sfxVoices.Add(voice);
         }
 
         voice.playOnAwake = false;
@@ -495,7 +483,7 @@ public class AudioManager : MonoBehaviour
             voice.maxDistance = sfxSource.maxDistance;
             voice.rolloffMode = sfxSource.rolloffMode;
             voice.reverbZoneMix = sfxSource.reverbZoneMix;
-            voice.ignoreListenerPause = ui || sfxSource.ignoreListenerPause;
+            voice.ignoreListenerPause = sfxSource.ignoreListenerPause;
             voice.ignoreListenerVolume = sfxSource.ignoreListenerVolume;
             if (sfxSource.rolloffMode == AudioRolloffMode.Custom)
                 voice.SetCustomCurve(AudioSourceCurveType.CustomRolloff,

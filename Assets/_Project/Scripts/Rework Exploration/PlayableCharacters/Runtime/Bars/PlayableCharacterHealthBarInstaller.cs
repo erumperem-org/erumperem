@@ -3,9 +3,6 @@ using BarSystem.Core;
 using BarSystem.Config;
 using BarSystem.Behaviors;
 using BarSystem.View;
-#if UNITY_EDITOR
-using UnityEditor;
-#endif
 
 namespace BarSystem.Bars.Health
 {
@@ -20,9 +17,6 @@ namespace BarSystem.Bars.Health
     /// Sempre inicia nos valores padrão do BarConfigSO. Se houver estado
     /// salvo para restaurar, o sistema externo deve chamar LoadState()
     /// logo após este componente inicializar.
-    ///
-    /// No Editor, o Inspector ganha uma seção para simular dano e cura em Play Mode
-    /// (ver <see cref="PlayableCharacterHealthBarInstallerEditor"/>, no fim deste arquivo).
     /// </summary>
     public class PlayableCharacterHealthBarInstaller : MonoBehaviour
     {
@@ -100,84 +94,4 @@ namespace BarSystem.Bars.Health
             _controller.Dispose();
         }
     }
-
-#if UNITY_EDITOR
-    /// <summary>
-    /// Inspector do <see cref="PlayableCharacterHealthBarInstaller"/> com uma seção de teste:
-    /// mostra a vida atual e permite aplicar dano e cura com um valor configurável.
-    /// Os botões só funcionam em Play Mode (o BarModel é criado no Awake).
-    /// Nada disto entra no build: o bloco inteiro é compilado só no Editor.
-    /// </summary>
-    [CustomEditor(typeof(PlayableCharacterHealthBarInstaller))]
-    [CanEditMultipleObjects]
-    public class PlayableCharacterHealthBarInstallerEditor : Editor
-    {
-        private const string AmountSessionKey = "PlayableCharacterHealthBarInstaller.SimulationAmount";
-        private const float DefaultAmount = 10f;
-
-        // Mantém a vida atualizada na tela enquanto o jogo roda.
-        public override bool RequiresConstantRepaint() => Application.isPlaying;
-
-        public override void OnInspectorGUI()
-        {
-            DrawDefaultInspector();
-
-            EditorGUILayout.Space(8f);
-            EditorGUILayout.LabelField("Simulação (Play Mode)", EditorStyles.boldLabel);
-
-            if (!Application.isPlaying)
-            {
-                EditorGUILayout.HelpBox("Entre em Play Mode para simular dano e cura.", MessageType.Info);
-                return;
-            }
-
-            var installer = (PlayableCharacterHealthBarInstaller)target;
-            if (installer.Model == null)
-            {
-                EditorGUILayout.HelpBox("O BarModel ainda não foi criado (Awake não rodou neste objeto).", MessageType.Warning);
-                return;
-            }
-
-            EditorGUILayout.LabelField("Vida", $"{(float)installer.Model.Current:0.##} / {(float)installer.Model.Max:0.##}");
-
-            float amount = SessionState.GetFloat(AmountSessionKey, DefaultAmount);
-            float newAmount = Mathf.Max(0f, EditorGUILayout.FloatField("Quantidade", amount));
-            if (!Mathf.Approximately(newAmount, amount))
-            {
-                SessionState.SetFloat(AmountSessionKey, newAmount);
-                amount = newAmount;
-            }
-
-            using (new EditorGUILayout.HorizontalScope())
-            {
-                GUI.backgroundColor = new Color(1f, 0.55f, 0.55f);
-                if (GUILayout.Button("Dano"))
-                {
-                    ForEachTarget(t => t.ApplyDamage(amount));
-                }
-
-                GUI.backgroundColor = new Color(0.55f, 1f, 0.55f);
-                if (GUILayout.Button("Cura"))
-                {
-                    ForEachTarget(t => t.ApplyHeal(amount));
-                }
-
-                GUI.backgroundColor = Color.white;
-            }
-        }
-
-        /// <summary>Aplica a ação a todos os objetos selecionados (suporta seleção múltipla).</summary>
-        private void ForEachTarget(System.Action<PlayableCharacterHealthBarInstaller> action)
-        {
-            foreach (Object selected in targets)
-            {
-                var installer = selected as PlayableCharacterHealthBarInstaller;
-                if (installer != null && installer.Model != null)
-                {
-                    action(installer);
-                }
-            }
-        }
-    }
-#endif
 }

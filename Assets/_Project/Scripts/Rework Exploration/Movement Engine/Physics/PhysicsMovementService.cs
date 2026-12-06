@@ -135,10 +135,9 @@ public class PhysicsMovementService : MonoBehaviour
             return direction;
 
         Vector3 origin = transform.position + Vector3.up * settings.obstacleCastHeight;
-        Vector3 v = validator.Validate(direction, origin,
+        return validator.Validate(
+            direction, origin,
             settings.obstacleCastRadius, settings.obstacleCheckDistance, settings.obstacleMask);
-        v.y = 0f;
-        return v;
     }
 
     private void HandleHorizontalMovement(Vector3 direction, float dt)

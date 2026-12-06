@@ -88,19 +88,8 @@ public sealed class PassiveRuntimeState
 
     public void MarkHpTierSummonConsumed(int tierFlag) => HpTierSummonFlagsConsumed |= tierFlag;
 
-    /// <summary>Skill actions this combatant has resolved in the current turn (boss action index).</summary>
-    public int ActionsTakenThisTurn { get; set; }
-
-    /// <summary>True once the boss MandatoryEachTurn skill was used this turn.</summary>
-    public bool MandatorySkillUsedThisTurn { get; set; }
-
-    /// <summary>Dead same-side ally count seen at the last use of each skill (RequiresAllyDiedSinceLastUse).</summary>
-    public Dictionary<string, int> DeadAlliesAtLastUseBySkillId { get; } = new(StringComparer.Ordinal);
-
     public void BeginTurn()
     {
-        ActionsTakenThisTurn = 0;
-        MandatorySkillUsedThisTurn = false;
         TriggersThisTurnByPassiveId.Clear();
         EffectTriggersThisTurnByKey.Clear();
         ConfusedSkillIdsThisTurn.Clear();

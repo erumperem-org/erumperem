@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using Erumperem.Characters;
-using Erumperem.Input;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -44,14 +43,6 @@ namespace Core.Inventory.UI.ItemUse
         [SerializeField] private Button _cancelButton;
         [SerializeField] private TMP_Text _feedbackText;
 
-        private void Awake()
-        {
-            if (_root != null && (_controller == null || _controller.Step == ItemUseStep.Idle))
-            {
-                _root.SetActive(false);
-            }
-        }
-
         private void OnEnable()
         {
             if (_controller == null) return;
@@ -84,7 +75,7 @@ namespace Core.Inventory.UI.ItemUse
         {
             bool active = step != ItemUseStep.Idle;
 
-            SetRootActive(active);
+            if (_root != null) _root.SetActive(active);
             if (_targetPanel != null) _targetPanel.SetActive(step == ItemUseStep.SelectingTarget);
             if (_confirmPanel != null) _confirmPanel.SetActive(step == ItemUseStep.AwaitingConfirmation);
             if (_cancelButton != null) _cancelButton.interactable = active;
@@ -111,23 +102,6 @@ namespace Core.Inventory.UI.ItemUse
                     SetStepText("Confirm");
                     RefreshConfirmText(context);
                     break;
-            }
-        }
-
-        private void SetRootActive(bool active)
-        {
-            if (_root == null || _root.activeSelf == active)
-            {
-                return;
-            }
-
-            bool routed = active
-                ? ActivateObjectByInput.TryOpenPanel(_root)
-                : ActivateObjectByInput.TryClosePanel(_root);
-
-            if (!routed)
-            {
-                _root.SetActive(active);
             }
         }
 

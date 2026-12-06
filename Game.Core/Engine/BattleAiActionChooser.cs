@@ -27,11 +27,8 @@ internal sealed class BattleAiActionChooser
             .Where(id => state.SkillsById.ContainsKey(id))
             .Select(id => state.SkillsById[id])
             .Where(skill => isSkillUsable(actor, skill))
-            .Where(skill => BossRules.IsUsable(state, actor, skill))
             .Where(skill =>
-                actor.AI is null ||
-                skill.Role != SkillRole.None ||
-                SkillTargetKindRules.DirectsPrimaryDamageAtEnemies(skill.TargetKind))
+                actor.AI is null || SkillTargetKindRules.DirectsPrimaryDamageAtEnemies(skill.TargetKind))
             .ToList();
 
         if (availableSkills.Count == 0)
@@ -128,16 +125,6 @@ internal sealed class BattleAiActionChooser
         IReadOnlyList<Combatant> targets,
         IReadOnlyList<SkillDefinition> skills)
     {
-        if (skills.Any(skill => skill.Role is SkillRole.Power or SkillRole.Unique))
-        {
-            return ChooseBossSkill(actor, skills);
-        }
-
-        if (skills.All(skill => skill.Role != SkillRole.None))
-        {
-            return ChooseSkillByRoleWeight(skills);
-        }
-
         var lethalSkills = new List<SkillDefinition>();
         foreach (var skill in skills)
         {
@@ -167,64 +154,6 @@ internal sealed class BattleAiActionChooser
         var finalPool = rolledCandidates.Count > 0 ? rolledCandidates : skillPool;
         var pickedIndex = _random.Next(0, finalPool.Count);
         return finalPool[pickedIndex];
-    }
-
-    /// <summary>
-    /// Boss pick: a usable forced Unique wins, then the mandatory-each-turn skill fills a base action,
-    /// otherwise equal weight among the usable powerful skills and Uniques.
-    /// </summary>
-    private SkillDefinition ChooseBossSkill(Combatant actor, IReadOnlyList<SkillDefinition> skills)
-    {
-        var forced = skills.FirstOrDefault(skill => skill.ForcedWhenUsable);
-        if (forced is not null)
-        {
-            return forced;
-        }
-
-        var runtime = actor.PassiveRuntime;
-        var mandatory = skills.FirstOrDefault(skill => skill.MandatoryEachTurn);
-        if (mandatory is not null && !runtime.MandatorySkillUsedThisTurn)
-        {
-            var baseActions = Math.Max(1, actor.AI?.ActionsPerTurn ?? 1);
-            if (runtime.ActionsTakenThisTurn >= baseActions - 1 || _random.NextDouble() < 0.5)
-            {
-                return mandatory;
-            }
-        }
-
-        var pool = skills.Where(skill => !skill.MandatoryEachTurn).ToList();
-        if (pool.Count == 0)
-        {
-            pool = skills.ToList();
-        }
-
-        return pool[_random.Next(0, pool.Count)];
-    }
-
-    /// <summary>Enemy role weights from the spec: Weak 40 / Strong 20 / Weak Special 20 / Strong Special 20.</summary>
-    private SkillDefinition ChooseSkillByRoleWeight(IReadOnlyList<SkillDefinition> skills)
-    {
-        static int WeightOf(SkillRole role) => role switch
-        {
-            SkillRole.Weak => 40,
-            SkillRole.Strong => 20,
-            SkillRole.WeakSpecial => 20,
-            SkillRole.StrongSpecial => 20,
-            _ => 0,
-        };
-
-        var totalWeight = skills.Sum(skill => WeightOf(skill.Role));
-        var roll = _random.NextDouble() * totalWeight;
-        foreach (var skill in skills)
-        {
-            roll -= WeightOf(skill.Role);
-            if (roll < 0)
-            {
-                return skill;
-            }
-        }
-
-        return skills[^1];
     }
 
     private static int EstimateDamage(BattleState state, Combatant actor, Combatant target, SkillDefinition skill) =>

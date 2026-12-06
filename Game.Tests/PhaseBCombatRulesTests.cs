@@ -205,10 +205,10 @@ public sealed class PhaseBCombatRulesTests
     public void CombatPartyRoleRules_DoesNotForceWulfricToLeaderWhenListedSecond()
     {
         var wulfricForcedAsLeader = CombatPartyRoleRules.NormalizeOverworldCombatParty(["Wulfric", "Buck"]);
-        var matsudaLeading = CombatPartyRoleRules.NormalizeOverworldCombatParty(["Matsuda", "Buck", "Wulfric"]);
+        var matsudaSkipped = CombatPartyRoleRules.NormalizeOverworldCombatParty(["Matsuda", "Buck", "Wulfric"]);
 
         Assert.Equal(["Wulfric", "Buck"], wulfricForcedAsLeader);
-        Assert.Equal(["Matsuda", "Buck"], matsudaLeading);
+        Assert.Equal(["Buck", "Wulfric"], matsudaSkipped);
     }
 
     [Fact]

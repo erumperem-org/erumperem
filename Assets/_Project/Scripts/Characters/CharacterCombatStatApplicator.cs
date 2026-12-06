@@ -20,8 +20,7 @@ namespace Erumperem.Characters
             double stunResistance,
             ElementType elementType,
             bool preserveCurrentHitPoints = false,
-            bool applyHealth = true,
-            double? bleedResistance = null)
+            bool applyHealth = true)
         {
             if (combatant == null)
             {
@@ -71,7 +70,6 @@ namespace Erumperem.Characters
                 MoveRes = existingResistances.MoveRes,
                 StunRes = stunResistance,
                 DeathblowRes = existingResistances.DeathblowRes,
-                BleedRes = bleedResistance ?? existingResistances.BleedRes,
             };
 
             combatant.ElementAffinity = new ElementAffinityComponent

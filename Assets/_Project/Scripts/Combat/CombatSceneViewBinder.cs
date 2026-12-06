@@ -46,8 +46,7 @@ namespace Erumperem.Combat
             sessionHub.OnActionPresentationStarted += HandleActionPresentationStarted;
             sessionHub.OnActionPresentationEnded += HandleActionPresentationEnded;
             sessionHub.OnCombatSessionClosed += HandleCombatSessionClosed;
-            sessionHub.OnActionShotActorFocus += HandleActionShotActorFocus;
-            sessionHub.OnActionShotTargetFocus += HandleActionShotTargetFocus;
+            sessionHub.OnCinemachineFocusBegan += HandleCinemachineFocusBegan;
             sessionHub.OnCinemachineFocusEnded += HandleCinemachineFocusEnded;
             sessionHub.OnSkillBarBindingShouldSync += HandleSkillBarBindingShouldSync;
             sessionHub.OnSkillBarSelectionClearedBySession += HandleSkillBarSelectionClearedBySession;
@@ -66,8 +65,7 @@ namespace Erumperem.Combat
             sessionHub.OnActionPresentationStarted -= HandleActionPresentationStarted;
             sessionHub.OnActionPresentationEnded -= HandleActionPresentationEnded;
             sessionHub.OnCombatSessionClosed -= HandleCombatSessionClosed;
-            sessionHub.OnActionShotActorFocus -= HandleActionShotActorFocus;
-            sessionHub.OnActionShotTargetFocus -= HandleActionShotTargetFocus;
+            sessionHub.OnCinemachineFocusBegan -= HandleCinemachineFocusBegan;
             sessionHub.OnCinemachineFocusEnded -= HandleCinemachineFocusEnded;
             sessionHub.OnSkillBarBindingShouldSync -= HandleSkillBarBindingShouldSync;
             sessionHub.OnSkillBarSelectionClearedBySession -= HandleSkillBarSelectionClearedBySession;
@@ -155,14 +153,9 @@ namespace Erumperem.Combat
             skillButtonBarUIManager?.OnBattleEnded();
         }
 
-        private void HandleActionShotActorFocus(Transform actorRoot, bool isEnemyActor)
+        private void HandleCinemachineFocusBegan(Transform actorRoot, Transform targetRoot)
         {
-            combatCinemachineDirector?.BeginActorFocus(actorRoot, isEnemyActor);
-        }
-
-        private void HandleActionShotTargetFocus(IReadOnlyList<Transform> affectedRoots)
-        {
-            combatCinemachineDirector?.BeginTargetFocus(affectedRoots);
+            combatCinemachineDirector?.BeginActionFocus(actorRoot, targetRoot);
         }
 
         private void HandleCinemachineFocusEnded()

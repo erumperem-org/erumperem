@@ -28,6 +28,7 @@ public sealed class ShopLevelUpButton : MonoBehaviour
     /// <summary>Nível atual (0 = nenhum nível comprado ainda).</summary>
     private int _currentLevel;
     public int pointsTogive;
+    private const int MaxLevel = 12;
     private const int TierSize = 4;
     private static readonly int[] TierPrices = { 500, 1000, 1500, 2000 };
 
@@ -37,14 +38,6 @@ public sealed class ShopLevelUpButton : MonoBehaviour
     public PlayerProgressionService playerProgression;
 
     private bool _isProcessing;
-
-    /// <summary>Serviço de progressão: campo serializado ou o singleton, se o campo não estiver ligado.</summary>
-    private PlayerProgressionService Progression => playerProgression != null ? playerProgression : PlayerProgressionService.Instance;
-
-    /// <summary>Nível compartilhado atual; a loja para quando chega ao cap do serviço de progressão.</summary>
-    private int SharedLevel => Progression != null ? Progression.GetSharedSkillLevel() : 0;
-    private int LevelCap => Progression != null ? Progression.MaxSkillPoints : 0;
-    private bool IsAtLevelCap => Progression != null && SharedLevel >= LevelCap;
 
     // ── Unity lifecycle ───────────────────────────────────────────────────
 
@@ -74,7 +67,7 @@ public sealed class ShopLevelUpButton : MonoBehaviour
         if (_isProcessing)
             return;
 
-        if (IsAtLevelCap)
+        if (_currentLevel >= MaxLevel)
             return;
 
         var tier = GetCurrentTier();
@@ -135,9 +128,7 @@ public sealed class ShopLevelUpButton : MonoBehaviour
     /// <param name="price">Preço cobrado neste nível.</param>
     private void OnLevelUp(int level, Tier tier, int price)
     {
-        var progression = Progression;
-        if (progression == null) return;
-        progression.TrySetSharedSkillLevel(progression.InitialSharedSkillLevel + level * pointsTogive);
+        playerProgression.TrySetSharedSkillLevel(level * pointsTogive);
     }
 
     // ── Progressão ────────────────────────────────────────────────────────
@@ -165,11 +156,11 @@ public sealed class ShopLevelUpButton : MonoBehaviour
 
     private void RefreshUI()
     {
-        if (IsAtLevelCap)
+        if (_currentLevel >= MaxLevel)
         {
             _button.interactable = false;
             if (_priceText) _priceText.text = "MAX";
-            if (_levelText) _levelText.text = $"Level {LevelCap}/{LevelCap}";
+            if (_levelText) _levelText.text = $"Level {MaxLevel}/{MaxLevel}";
             icon.sprite = null;
             icon.enabled = false;
             return;
@@ -182,7 +173,7 @@ public sealed class ShopLevelUpButton : MonoBehaviour
 
         icon.enabled = true;
         if (_priceText) _priceText.text = GetCurrentPrice().ToString();
-        if (_levelText) _levelText.text = $"Level {SharedLevel}/{LevelCap}";
+        if (_levelText) _levelText.text = $"Level {_currentLevel}/{MaxLevel}";
         _button.interactable = true;
     }
 
@@ -213,7 +204,7 @@ public sealed class ShopLevelUpButton : MonoBehaviour
             FileData data = await _fileService.ReadAsync(_saveId + ".sav", SaveDirectory);
 
             if (int.TryParse(data._fileContent, out int saved))
-                _currentLevel = Mathf.Max(0, saved);
+                _currentLevel = Mathf.Clamp(saved, 0, MaxLevel);
         }
         catch (Exception e)
         {

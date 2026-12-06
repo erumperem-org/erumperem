@@ -1,5 +1,11 @@
 [
   {
+    "id": "horse_boss_summon_fairy_on_hp_tier",
+    "effectKind": "SummonEnemyAtTurnStartWhenHpBelowTiered",
+    "skillId": "CorruptedFairy",
+    "intValue": 1
+  },
+  {
     "id": "wulfric_leader_passive1",
     "requiredPartyRole": "Leader",
     "corruptionMinTier": 0,
@@ -1424,7 +1430,7 @@
     ]
   },
   {
-    "id": "matsuda_leader_passive1",
+    "id": "maria_leader_passive1",
     "requiredPartyRole": "Leader",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -1444,7 +1450,7 @@
     ]
   },
   {
-    "id": "matsuda_companion_passive1",
+    "id": "maria_companion_passive1",
     "requiredPartyRole": "Companion",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -1464,10 +1470,9 @@
     ]
   },
   {
-    "id": "matsuda_corruption_tier1_passive1",
+    "id": "maria_corruption_tier1_passive1",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 1,
-    "corruptionMaxTier": 1,
     "chanceToTrigger": 1,
     "conditions": [
       {
@@ -1482,21 +1487,26 @@
         "chanceToTrigger": 1,
         "operation": "TokenStatChange",
         "magnitude": 0.25,
-        "statChangeTarget": "AppliedByOwner"
+        "statChangeTarget": "Self"
+      },
+      {
+        "chanceToTrigger": 1,
+        "operation": "TokenStatChange",
+        "magnitude": 0.25,
+        "statChangeTarget": "Opposite"
       },
       {
         "chanceToTrigger": 0.05,
         "operation": "CastSkill",
-        "skillId": "matsuda_innate_active1",
+        "skillId": "maria_innate_active1",
         "statChangeTarget": "Opposite"
       }
     ]
   },
   {
-    "id": "matsuda_corruption_tier2_passive1",
+    "id": "maria_corruption_tier2_passive1",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 2,
-    "corruptionMaxTier": 2,
     "chanceToTrigger": 1,
     "conditions": [
       {
@@ -1511,21 +1521,26 @@
         "chanceToTrigger": 1,
         "operation": "TokenStatChange",
         "magnitude": 0.5,
-        "statChangeTarget": "AppliedByOwner"
+        "statChangeTarget": "Self"
+      },
+      {
+        "chanceToTrigger": 1,
+        "operation": "TokenStatChange",
+        "magnitude": 0.5,
+        "statChangeTarget": "Opposite"
       },
       {
         "chanceToTrigger": 0.1,
         "operation": "CastSkill",
-        "skillId": "matsuda_innate_active1",
+        "skillId": "maria_innate_active1",
         "statChangeTarget": "Opposite"
       }
     ]
   },
   {
-    "id": "matsuda_corruption_tier3_passive1",
+    "id": "maria_corruption_tier3_passive1",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 3,
-    "corruptionMaxTier": 3,
     "chanceToTrigger": 1,
     "conditions": [
       {
@@ -1540,18 +1555,24 @@
         "chanceToTrigger": 1,
         "operation": "TokenStatChange",
         "magnitude": 1,
-        "statChangeTarget": "AppliedByOwner"
+        "statChangeTarget": "Self"
+      },
+      {
+        "chanceToTrigger": 1,
+        "operation": "TokenStatChange",
+        "magnitude": 1,
+        "statChangeTarget": "Opposite"
       },
       {
         "chanceToTrigger": 0.15,
         "operation": "CastSkill",
-        "skillId": "matsuda_innate_active1",
+        "skillId": "maria_innate_active1",
         "statChangeTarget": "Opposite"
       }
     ]
   },
   {
-    "id": "matsuda_tree1_tier1_passive1",
+    "id": "maria_tree1_tier1_passive1",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -1565,13 +1586,13 @@
         "chanceToTrigger": 1,
         "operation": "SkillStatChange",
         "magnitude": 0.5,
-        "skillId": "matsuda_innate_active2",
+        "skillId": "maria_innate_active2",
         "skillStat": "HealEffectiveness"
       }
     ]
   },
   {
-    "id": "matsuda_tree1_tier1_passive2",
+    "id": "maria_tree1_tier1_passive2",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -1591,7 +1612,7 @@
     ]
   },
   {
-    "id": "matsuda_tree1_tier1_passive3",
+    "id": "maria_tree1_tier1_passive3",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -1611,7 +1632,7 @@
     ]
   },
   {
-    "id": "matsuda_tree1_tier2_passive1",
+    "id": "maria_tree1_tier2_passive1",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -1631,7 +1652,7 @@
     ]
   },
   {
-    "id": "matsuda_tree1_tier2_passive2",
+    "id": "maria_tree1_tier2_passive2",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -1651,7 +1672,7 @@
     ]
   },
   {
-    "id": "matsuda_tree1_tier2_passive3",
+    "id": "maria_tree1_tier2_passive3",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -1673,7 +1694,7 @@
     ]
   },
   {
-    "id": "matsuda_tree1_tier3_passive1",
+    "id": "maria_tree1_tier3_passive1",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -1692,7 +1713,7 @@
     ]
   },
   {
-    "id": "matsuda_tree1_tier3_passive2",
+    "id": "maria_tree1_tier3_passive2",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -1715,7 +1736,7 @@
     ]
   },
   {
-    "id": "matsuda_tree1_tier3_passive3",
+    "id": "maria_tree1_tier3_passive3",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -1734,7 +1755,7 @@
     ]
   },
   {
-    "id": "matsuda_tree2_tier1_passive1",
+    "id": "maria_tree2_tier1_passive1",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -1748,13 +1769,13 @@
         "chanceToTrigger": 1,
         "operation": "SkillStatChange",
         "magnitude": 0.1,
-        "skillId": "matsuda_innate_active4",
+        "skillId": "maria_innate_active4",
         "skillStat": "Accuracy"
       }
     ]
   },
   {
-    "id": "matsuda_tree2_tier1_passive2",
+    "id": "maria_tree2_tier1_passive2",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -1778,7 +1799,7 @@
     ]
   },
   {
-    "id": "matsuda_tree2_tier1_passive3",
+    "id": "maria_tree2_tier1_passive3",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -1799,7 +1820,7 @@
     ]
   },
   {
-    "id": "matsuda_tree2_tier2_passive1",
+    "id": "maria_tree2_tier2_passive1",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -1819,7 +1840,7 @@
     ]
   },
   {
-    "id": "matsuda_tree2_tier2_passive2",
+    "id": "maria_tree2_tier2_passive2",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -1840,7 +1861,7 @@
     ]
   },
   {
-    "id": "matsuda_tree2_tier2_passive3",
+    "id": "maria_tree2_tier2_passive3",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -1854,22 +1875,19 @@
         "chanceToTrigger": 1,
         "operation": "SkillStatChange",
         "magnitude": 0.2,
-        "skillId": "matsuda_innate_active3",
+        "skillId": "maria_innate_active3",
         "skillStat": "Accuracy"
       }
     ]
   },
   {
-    "id": "matsuda_tree2_tier3_passive1",
+    "id": "maria_tree2_tier3_passive1",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
     "conditions": [
       {
         "activation": "UponDealingDamage"
-      },
-      {
-        "activation": "UponAllyDealingDamage"
       }
     ],
     "effects": [
@@ -1883,7 +1901,7 @@
     ]
   },
   {
-    "id": "matsuda_tree2_tier3_passive2",
+    "id": "maria_tree2_tier3_passive2",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -1904,7 +1922,7 @@
     ]
   },
   {
-    "id": "matsuda_tree2_tier3_passive3",
+    "id": "maria_tree2_tier3_passive3",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -1925,7 +1943,7 @@
     ]
   },
   {
-    "id": "matsuda_tree3_tier1_passive1",
+    "id": "maria_tree3_tier1_passive1",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -1947,7 +1965,7 @@
     ]
   },
   {
-    "id": "matsuda_tree3_tier1_passive2",
+    "id": "maria_tree3_tier1_passive2",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -1967,7 +1985,7 @@
     ]
   },
   {
-    "id": "matsuda_tree3_tier1_passive3",
+    "id": "maria_tree3_tier1_passive3",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -1987,14 +2005,14 @@
     ]
   },
   {
-    "id": "matsuda_tree3_tier2_passive1",
+    "id": "maria_tree3_tier2_passive1",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
     "conditions": [
       {
         "activation": "UponHittingTargetWithStatus",
-        "skillId": "matsuda_innate_active1"
+        "skillId": "maria_innate_active1"
       }
     ],
     "effects": [
@@ -2008,26 +2026,26 @@
     ]
   },
   {
-    "id": "matsuda_tree3_tier2_passive2",
+    "id": "maria_tree3_tier2_passive2",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
     "conditions": [
       {
         "activation": "UponUsingSkill",
-        "skillId": "matsuda_innate_active2"
+        "skillId": "maria_innate_active2"
       },
       {
         "activation": "UponUsingSkill",
-        "skillId": "matsuda_tree1_tier1_active"
+        "skillId": "maria_tree1_tier1_active"
       },
       {
         "activation": "UponUsingSkill",
-        "skillId": "matsuda_tree1_tier2_active"
+        "skillId": "maria_tree1_tier2_active"
       },
       {
         "activation": "UponUsingSkill",
-        "skillId": "matsuda_tree1_tier3_active"
+        "skillId": "maria_tree1_tier3_active"
       }
     ],
     "effects": [
@@ -2041,26 +2059,26 @@
     ]
   },
   {
-    "id": "matsuda_tree3_tier2_passive3",
+    "id": "maria_tree3_tier2_passive3",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
     "conditions": [
       {
         "activation": "UponUsingSkill",
-        "skillId": "matsuda_innate_active4"
+        "skillId": "maria_innate_active4"
       },
       {
         "activation": "UponUsingSkill",
-        "skillId": "matsuda_tree2_tier1_active"
+        "skillId": "maria_tree2_tier1_active"
       },
       {
         "activation": "UponUsingSkill",
-        "skillId": "matsuda_tree2_tier2_active"
+        "skillId": "maria_tree2_tier2_active"
       },
       {
         "activation": "UponUsingSkill",
-        "skillId": "matsuda_tree2_tier3_active"
+        "skillId": "maria_tree2_tier3_active"
       }
     ],
     "effects": [
@@ -2074,7 +2092,7 @@
     ]
   },
   {
-    "id": "matsuda_tree3_tier3_passive1",
+    "id": "maria_tree3_tier3_passive1",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -2097,7 +2115,7 @@
     ]
   },
   {
-    "id": "matsuda_tree3_tier3_passive2",
+    "id": "maria_tree3_tier3_passive2",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -2166,7 +2184,7 @@
     ]
   },
   {
-    "id": "matsuda_tree3_tier3_passive3",
+    "id": "maria_tree3_tier3_passive3",
     "requiredPartyRole": "Any",
     "corruptionMinTier": 0,
     "chanceToTrigger": 1,
@@ -2185,292 +2203,6 @@
         "token": "Vulnerability",
         "stacks": 1,
         "statChangeTarget": "Opposite"
-      }
-    ]
-  },
-  {
-    "id": "miner_passive_defense",
-    "conditions": [
-      {
-        "activation": "UponDamageTaken",
-        "minDamage": 1,
-        "maxDamage": 5,
-        "requiresSkillHit": true
-      }
-    ],
-    "effects": [
-      {
-        "operation": "TokenManipulation",
-        "token": "Defense",
-        "stacks": 2,
-        "statChangeTarget": "Self"
-      }
-    ]
-  },
-  {
-    "id": "extranger_passive_corrosion",
-    "conditions": [
-      {
-        "activation": "Permanent"
-      }
-    ],
-    "effects": [
-      {
-        "operation": "ExtraStatsFromResource",
-        "characterStat": "DamageCaused",
-        "resource": "OppositeTokenStacks",
-        "token": "Corrosion",
-        "magnitude": 0.1
-      }
-    ]
-  },
-  {
-    "id": "trap_chest_passive_all_crit",
-    "effectKind": "AllHitsCriticalWhileAlive"
-  },
-  {
-    "id": "fairy_passive_perma_strength",
-    "conditions": [
-      {
-        "activation": "OnTurnEnd"
-      }
-    ],
-    "effects": [
-      {
-        "operation": "TokenManipulation",
-        "token": "PermaStrength",
-        "stacks": 1,
-        "statChangeTarget": "Self"
-      }
-    ]
-  },
-  {
-    "id": "beacon_passive_perma_strength",
-    "conditions": [
-      {
-        "activation": "UponDamageTaken",
-        "requiresSkillHit": true
-      }
-    ],
-    "effects": [
-      {
-        "operation": "TokenManipulation",
-        "token": "PermaStrength",
-        "stacks": 1,
-        "statChangeTarget": "Self"
-      }
-    ]
-  },
-  {
-    "id": "suila_passive_stack_multiplier",
-    "effectKind": "TokenStacksAppliedMultiplier",
-    "additive": 1.5
-  },
-  {
-    "id": "forged_robot_passive_regeneration",
-    "conditions": [
-      {
-        "activation": "UponDamageTaken",
-        "requiredStatus": "Burn",
-        "requiresSkillHit": true
-      }
-    ],
-    "effects": [
-      {
-        "operation": "TokenManipulation",
-        "token": "Regeneration",
-        "stacks": 2,
-        "statChangeTarget": "Self"
-      }
-    ]
-  },
-  {
-    "id": "mutated_steed_passive1",
-    "conditions": [
-      {
-        "activation": "UponAllyReceivingStatus",
-        "statusMatch": "AnyBuff"
-      }
-    ],
-    "effects": [
-      {
-        "operation": "TokenManipulation",
-        "token": "Strength",
-        "stacks": 1,
-        "statChangeTarget": "Self",
-        "tokenManipulationMode": "Apply"
-      }
-    ]
-  },
-  {
-    "id": "mutated_steed_passive2",
-    "conditions": [
-      {
-        "activation": "UponHittingTargetWithStatus",
-        "requiredStatus": "Bleeding"
-      }
-    ],
-    "effects": [
-      {
-        "operation": "Heal",
-        "magnitude": 2,
-        "statChangeTarget": "Self"
-      }
-    ]
-  },
-  {
-    "id": "mutated_steed_passive3",
-    "conditions": [
-      {
-        "activation": "WhileOppositeHasStatus",
-        "statusMatch": "AnyDebuff"
-      }
-    ],
-    "effects": [
-      {
-        "operation": "CharacterStatChange",
-        "characterStat": "DamageCaused",
-        "magnitude": 0.25
-      },
-      {
-        "operation": "CharacterStatChange",
-        "characterStat": "Accuracy",
-        "magnitude": 0.1
-      }
-    ]
-  },
-  {
-    "id": "mutated_steed_passive4",
-    "conditions": [
-      {
-        "activation": "UponHittingTargetWithStatus",
-        "requiredStatus": "Burn"
-      }
-    ],
-    "effects": [
-      {
-        "operation": "TokenManipulation",
-        "token": "Vulnerability",
-        "stacks": 1,
-        "statChangeTarget": "Opposite",
-        "tokenManipulationMode": "Apply"
-      }
-    ]
-  },
-  {
-    "id": "chimera_passive1",
-    "conditions": [
-      {
-        "activation": "UponDamageTaken"
-      }
-    ],
-    "effects": [
-      {
-        "operation": "TokenManipulation",
-        "token": "ControlledInstability",
-        "stacks": 1,
-        "statChangeTarget": "Self",
-        "tokenManipulationMode": "Apply"
-      }
-    ]
-  },
-  {
-    "id": "chimera_passive2",
-    "conditions": [
-      {
-        "activation": "UponReceivingStatus",
-        "statusMatch": "AnyDebuff"
-      }
-    ],
-    "effects": [
-      {
-        "operation": "TokenManipulation",
-        "token": "ControlledInstability",
-        "stacks": 1,
-        "statChangeTarget": "Self",
-        "tokenManipulationMode": "Apply"
-      }
-    ]
-  },
-  {
-    "id": "chimera_passive3",
-    "conditions": [
-      {
-        "activation": "UponOpponentReceivingStatus",
-        "statusMatch": "AnyBuff"
-      }
-    ],
-    "effects": [
-      {
-        "operation": "TokenManipulation",
-        "token": "ControlledInstability",
-        "stacks": 1,
-        "statChangeTarget": "Self",
-        "tokenManipulationMode": "Apply"
-      }
-    ]
-  },
-  {
-    "id": "chimera_passive4",
-    "conditions": [
-      {
-        "activation": "UponUsingSkill"
-      }
-    ],
-    "effects": [
-      {
-        "operation": "TokenManipulation",
-        "token": "ControlledInstability",
-        "stacks": 1,
-        "statChangeTarget": "Self",
-        "tokenManipulationMode": "Remove"
-      }
-    ]
-  },
-  {
-    "id": "ankoku_matsuda_passive1",
-    "effectKind": "DoubleTierBonusForAllies"
-  },
-  {
-    "id": "ankoku_matsuda_passive2",
-    "conditions": [
-      {
-        "activation": "UponDealingDamage"
-      }
-    ],
-    "effects": [
-      {
-        "operation": "TokenManipulation",
-        "tokenPool": "FullBuff",
-        "stacks": 1,
-        "statChangeTarget": "SelfAndAlly",
-        "tokenManipulationMode": "Apply"
-      },
-      {
-        "operation": "TokenManipulation",
-        "tokenPool": "FullDebuff",
-        "stacks": 1,
-        "statChangeTarget": "AllOpposites",
-        "tokenManipulationMode": "Apply"
-      }
-    ]
-  },
-  {
-    "id": "ankoku_matsuda_passive3",
-    "effectKind": "ReviveBySacrifice"
-  },
-  {
-    "id": "ankoku_matsuda_passive4",
-    "conditions": [
-      {
-        "activation": "UponDamageTaken",
-        "requiresSkillHit": true
-      }
-    ],
-    "effects": [
-      {
-        "operation": "AdjustCorruption",
-        "magnitude": 2
       }
     ]
   }

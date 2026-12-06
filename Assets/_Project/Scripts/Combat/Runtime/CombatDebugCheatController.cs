@@ -17,7 +17,6 @@ namespace Erumperem.Combat.Runtime
         private const string DoubleAllyDamageCheatDisplayName = "Dano Dobrado (x2)";
         private const string KillAllEnemiesCheatDisplayName = "Eliminar Todos os Inimigos";
         private const string KillAllAlliesCheatDisplayName = "Eliminar Todos os Aliados";
-        private const string InstakillHoveredCheatDisplayName = "Instakill";
 
         private readonly CombatSessionRuntime _session;
         private readonly CombatUnitVisualSynchronizer _unitVisualSynchronizer;
@@ -182,49 +181,6 @@ namespace Erumperem.Combat.Runtime
             _session.NeedsPlayerInput = false;
             _session.PendingPlayerActor = null;
             clearSkillBarSelection?.Invoke();
-        }
-
-        /// <returns>true se o alvo foi morto.</returns>
-        public bool DebugKillCombatantInstantly(Combatant target, Action clearSkillBarSelection)
-        {
-            if (_session.State == null)
-            {
-                Debug.LogWarning("Cheat I ignorado: combate ainda não está pronto.");
-                return false;
-            }
-
-            if (_session.BattleEnded)
-            {
-                Debug.Log("Cheat I ignorado: combate já terminou.");
-                return false;
-            }
-
-            if (target == null || target.Health.IsDead)
-            {
-                Debug.Log("Cheat I ignorado: nenhuma entidade viva sob o cursor.");
-                return false;
-            }
-
-            target.Health.CurrentHp = 0;
-            target.Health.IsDead = true;
-            _session.Simulator.EmitCombatantDied(_session.State, target.Identity.Id);
-
-            if (_unitVisualSynchronizer.TryGetAnimationController(target.Identity.Id, out var animationController))
-            {
-                animationController.EnsureDeathVisualSequenceStarted(_enemyDeathClipMarginSeconds);
-            }
-
-            Debug.Log($"Cheat I acionado: {target.Identity.Id} morto instantaneamente.");
-            OnCheatExecuted?.Invoke(InstakillHoveredCheatDisplayName);
-
-            if (_session.PendingPlayerActor == target)
-            {
-                _session.NeedsPlayerInput = false;
-                _session.PendingPlayerActor = null;
-            }
-
-            clearSkillBarSelection?.Invoke();
-            return true;
         }
 
         public void ClearAllCombatCheats()

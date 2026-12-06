@@ -1,10 +1,8 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using Erumperem.Combat.Runtime;
 using Game.Core.Engine;
 using Game.Core.Models;
-using Erumperem.UI;
 using Game.Core.Presentation;
 using TMPro;
 using UnityEngine;
@@ -27,8 +25,6 @@ namespace Erumperem.Combat
 
         [SerializeField] private CombatSkillButtonBarUIManager skillButtonBarUIManager;
         [SerializeField] private TextMeshProUGUI skillTitleLabel;
-        [Tooltip("Opcional: texto extra com a descrição da skill atual. A descrição padrão é o balão abaixo da skill central.")]
-        [SerializeField] private TextMeshProUGUI skillDescriptionLabel;
         [SerializeField] private TextMeshProUGUI targetCountLabel;
         [SerializeField] private TextMeshProUGUI damageRangeLabel;
         [SerializeField] private TextMeshProUGUI criticalChanceLabel;
@@ -39,7 +35,6 @@ namespace Erumperem.Combat
         private CombatPrototypeController _combatSession;
         private CharacterSkillButtonsRowView _skillsRowView;
         private string _lastRenderedDisplaySignature = string.Empty;
-        private readonly Dictionary<string, int> _lastShownSlotByOwner = new();
 
         private void Awake()
         {
@@ -228,16 +223,6 @@ namespace Erumperem.Combat
                 skillTitleLabel.text = skillDefinition.Name;
             }
 
-            if (skillDescriptionLabel != null)
-            {
-                skillDescriptionLabel.text = PlayerFacingText.PresentForUi(
-                    CombatSkillPlayerDescriptionFormatter.BuildSummaryLine(
-                        skillDefinition,
-                        _combatSession.BattleState,
-                        actingCombatant,
-                        previewTarget));
-            }
-
             if (targetCountLabel != null)
             {
                 targetCountLabel.text = CombatSkillHudInfoFormatter.FormatTargetCountLine(skillStats.TargetCount);
@@ -290,28 +275,32 @@ namespace Erumperem.Combat
                 return false;
             }
 
+            _combatSession.GetSkillBarSelection(out var selectedSlot, out var selectedOwnerCombatantId);
+            var hasLockedSelection = selectedSlot.HasValue &&
+                string.Equals(selectedOwnerCombatantId, ownerCombatantId, StringComparison.Ordinal);
+
+            if (hasLockedSelection)
+            {
+                zeroBasedSlotIndex = selectedSlot.Value;
+            }
+            else if (_skillsRowView.HoveredZeroBasedSlotIndex.HasValue)
+            {
+                zeroBasedSlotIndex = _skillsRowView.HoveredZeroBasedSlotIndex.Value;
+            }
+            else
+            {
+                return false;
+            }
+
             var skillIds = actingCombatant.SkillLoadout.Skills
                 .Where(skillId => battleState.SkillsById.ContainsKey(skillId))
                 .Take(CharacterSkillButtonsRowView.MaxVisibleSlots)
                 .ToList();
 
-            // Mouse, senao cursor da barra (que segue a selecao) > ultima mostrada > primeira:
-            // a descricao fica sempre visivel no turno do heroi, sem precisar selecionar.
-            int? lastShownSlot = _lastShownSlotByOwner.TryGetValue(ownerCombatantId, out var rememberedSlot)
-                ? rememberedSlot
-                : null;
-            var resolvedSlot = CombatSkillDescriptionSlotResolver.Resolve(
-                skillIds.Count,
-                _skillsRowView.PreviewedZeroBasedSlotIndex,
-                null,
-                lastShownSlot);
-            if (!resolvedSlot.HasValue)
+            if (zeroBasedSlotIndex < 0 || zeroBasedSlotIndex >= skillIds.Count)
             {
                 return false;
             }
-
-            zeroBasedSlotIndex = resolvedSlot.Value;
-            _lastShownSlotByOwner[ownerCombatantId] = zeroBasedSlotIndex;
 
             return battleState.SkillsById.TryGetValue(skillIds[zeroBasedSlotIndex], out skillDefinition);
         }
@@ -352,11 +341,6 @@ namespace Erumperem.Combat
         private void ClearSkillInfoPanel()
         {
             _lastRenderedDisplaySignature = string.Empty;
-
-            if (skillDescriptionLabel != null)
-            {
-                skillDescriptionLabel.text = string.Empty;
-            }
 
             if (skillTitleLabel != null)
             {

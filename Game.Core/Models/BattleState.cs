@@ -34,12 +34,6 @@ public sealed class BattleState
 
     public required CombatBalanceConfig BalanceConfig { get; init; }
     public required double CorruptionValue { get; set; }
-
-    /// <summary>Corruption Tier captured when the first boss stat gain is applied; later gains reuse it (fixed for the fight).</summary>
-    public int? FixedBossTier { get; set; }
-
-    /// <summary>Corruption deltas raised by passives (no emitter there); the simulator drains them into CorruptionAdjusted events.</summary>
-    public List<double> PendingCorruptionDeltas { get; } = [];
     public required int TurnNumber { get; set; }
     public required Guid BattleId { get; init; }
 

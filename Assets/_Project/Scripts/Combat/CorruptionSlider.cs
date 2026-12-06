@@ -1,4 +1,3 @@
-using System;
 using DG.Tweening;
 using Game.Core.Config;
 using TMPro;
@@ -11,19 +10,14 @@ namespace Erumperem.Combat
     /// <summary>
     /// UI do slider de corrupção: não altera layout do <see cref="Slider.fillRect"/> (evita conflito com stretch do Slider).
     /// Anima só <see cref="Slider.value"/> + piscar de cor no fill (DOTween).
-    /// Presentation is 0–100; the real world value may exceed 200.
-    /// The tier icon beside the bar explains the current tier, and each skull mark along the bar (<c>Lvl1</c>–<c>Lvl4</c>)
-    /// explains what its tier does — both only while the mouse is over them.
-    /// Expõe <see cref="PresentedCorruptionTier"/> e o evento <see cref="TierPresented"/> para quem reage ao tier atual.
+    /// Presentation is 0–100; the real world value may exceed 200. Danger marks along the bar stay hidden —
+    /// a single tier icon beside the bar shows the current tier on hover.
     /// </summary>
     [RequireComponent(typeof(Slider))]
     public sealed class CorruptionSlider : MonoBehaviour
     {
         private const float CorruptionSliderMovementDurationSeconds = 1f;
         private const string AlongBarDangerMarksChildName = "Lvls";
-        private const string TierMarkNamePrefix = "Lvl";
-        private const string RuntimeTierMarkHoverPanelObjectName = "CorruptionTierMarkHoverPanel";
-        private const float TooltipFontSize = 13f;
         private const string RuntimeTierIconObjectName = "CorruptionTierIcon";
         private const string RuntimeTierHoverPanelObjectName = "CorruptionTierHoverPanel";
         private const string RuntimeTierHoverTextObjectName = "CorruptionTierHoverText";
@@ -39,37 +33,28 @@ namespace Erumperem.Combat
         [SerializeField] private float maxCorruptionForSliderNormalization = 100f;
 
         [Header("Fill (piscar durante o movimento — só cor, sem escala/layout)")]
-        [SerializeField][Range(0f, 1f)] private float fillPeakWhitenessBlend = 0.55f;
+        [SerializeField] [Range(0f, 1f)] private float fillPeakWhitenessBlend = 0.55f;
 
         [Tooltip("Número de picos (claro) num ciclo de 1 s; cada pico inclui volta à cor base.")]
-        [SerializeField][Min(1)] private int fillBlinkPeakCount = 6;
+        [SerializeField] [Min(1)] private int fillBlinkPeakCount = 6;
 
         [Header("Tier icon (beside the bar, not along it)")]
         [SerializeField] private Image corruptionTierIcon;
         [SerializeField] private Sprite[] corruptionTierIconsByTier = new Sprite[5];
         [SerializeField] private TextMeshProUGUI corruptionTierHoverLabel;
 
-        [Header("Tier mark hover (skulls along the bar)")]
-        [Tooltip("Um prefab por caveira: Element 0 = Lvl1 (tier 1) … Element 3 = Lvl4 (tier 4). O texto é editado no próprio prefab.")]
-        [SerializeField] private RectTransform[] tierMarkHoverPanelPrefabs = new RectTransform[4];
-
         private Graphic _fillGraphic;
+
         private Color _fillGraphicBaselineColor;
+
         private Sequence _presentationSequence;
         private Tweener _sliderValueTween;
+
         private CorruptionManager _subscribedCorruptionManager;
+
         private bool _fillGraphicBaselineCaptured;
         private bool _corruptionEventsSubscribed;
         private int _presentedCorruptionTier = -1;
-        private RectTransform[] _tierMarkHoverPanels;
-        private RectTransform _shownTierMarkHoverPanel;
-        private bool _tierMarkHoverViewsCreated;
-
-        /// <summary>Tier de corrupção atualmente apresentado (-1 até a primeira atualização).</summary>
-        public int PresentedCorruptionTier => _presentedCorruptionTier;
-
-        /// <summary>Disparado quando o tier apresentado muda (inclusive na primeira atualização).</summary>
-        public event Action<int> TierPresented;
 
         private static readonly Color[] FallbackTierIconColors =
         {
@@ -95,28 +80,20 @@ namespace Erumperem.Combat
 
         private void OnEnable()
         {
-            if (global::InputDeviceModeManager.Instance != null)
-            {
-                global::InputDeviceModeManager.Instance.ModeChanged -= HandleInputModeChanged;
-                global::InputDeviceModeManager.Instance.ModeChanged += HandleInputModeChanged;
-            }
-
-            EnsureTierMarkHoverViewsCreated();
+            HideAlongBarDangerMarks();
             EnsureTierIconCreated();
             EnsureFillGraphicBaselineCaptured();
             SubscribeCorruptionEventsIfNeeded();
             RefreshSliderFromCurrentCorruptionWithoutTween();
-            RefreshTierHoverCopy(); // GARANTE A ATUALIZAÇÃO DO TEXTO AO HABILITAR
         }
 
         private void Start()
         {
-            EnsureTierMarkHoverViewsCreated();
+            HideAlongBarDangerMarks();
             EnsureTierIconCreated();
             EnsureFillGraphicBaselineCaptured();
             SubscribeCorruptionEventsIfNeeded();
             RefreshSliderFromCurrentCorruptionWithoutTween();
-            RefreshTierHoverCopy(); // GARANTE A ATUALIZAÇÃO DO TEXTO NO START
         }
 
         private void OnDisable()
@@ -124,170 +101,15 @@ namespace Erumperem.Combat
             KillAllCorruptionTweens();
             UnsubscribeCorruptionEvents();
             RestoreFillGraphicColorBaseline();
-            HideTierHoverPanel();
-            HideTierMarkHoverPanel();
-
-            if (global::InputDeviceModeManager.Instance != null)
-            {
-                global::InputDeviceModeManager.Instance.ModeChanged -= HandleInputModeChanged;
-            }
         }
 
-        /// <summary>Em modo teclado o EventSystem é desligado e não manda PointerExit: nenhum balão pode ficar preso aberto.</summary>
-        private void HandleInputModeChanged(InputControlMode mode)
+        private void HideAlongBarDangerMarks()
         {
-            if (mode == InputControlMode.Keyboard)
+            var dangerMarksRoot = transform.Find(AlongBarDangerMarksChildName);
+            if (dangerMarksRoot != null)
             {
-                HideTierHoverPanel();
-                HideTierMarkHoverPanel();
+                dangerMarksRoot.gameObject.SetActive(false);
             }
-        }
-
-        /// <summary>Cada caveira ao longo da barra mostra, no hover, o que o seu tier faz.</summary>
-        private void EnsureTierMarkHoverViewsCreated()
-        {
-            if (_tierMarkHoverViewsCreated)
-            {
-                return;
-            }
-
-            var dangerMarksRoot = FindDescendantByName(transform, AlongBarDangerMarksChildName);
-            if (dangerMarksRoot == null)
-            {
-                return;
-            }
-
-            _tierMarkHoverViewsCreated = true;
-            dangerMarksRoot.gameObject.SetActive(true);
-
-            for (var childIndex = 0; childIndex < dangerMarksRoot.childCount; childIndex++)
-            {
-                var mark = dangerMarksRoot.GetChild(childIndex) as RectTransform;
-                if (mark == null ||
-                    !mark.name.StartsWith(TierMarkNamePrefix, StringComparison.Ordinal) ||
-                    !int.TryParse(mark.name.Substring(TierMarkNamePrefix.Length), out var markTier))
-                {
-                    continue;
-                }
-
-                if (mark.TryGetComponent<Graphic>(out var markGraphic))
-                {
-                    markGraphic.raycastTarget = true;
-                }
-
-                if (!mark.TryGetComponent<CorruptionHoverRelay>(out var relay))
-                {
-                    relay = mark.gameObject.AddComponent<CorruptionHoverRelay>();
-                }
-
-                relay.Bind(
-                    () => ShowTierMarkHoverPanel(mark, markTier),
-                    HideTierMarkHoverPanel);
-            }
-        }
-
-        private void ShowTierMarkHoverPanel(RectTransform mark, int markTier)
-        {
-            var hoverRoot = GetOrCreateTierMarkHoverPanel(markTier);
-            if (hoverRoot == null || mark == null)
-            {
-                return;
-            }
-
-            HideTierMarkHoverPanel();
-            var markBottomWorld = mark.TransformPoint(new Vector3(mark.rect.center.x, mark.rect.yMin, 0f));
-            hoverRoot.localPosition = transform.InverseTransformPoint(markBottomWorld) + new Vector3(0f, -6f, 0f);
-            hoverRoot.SetAsLastSibling();
-            ShowHoverRoot(hoverRoot);
-            _shownTierMarkHoverPanel = hoverRoot;
-        }
-
-        private void HideTierMarkHoverPanel()
-        {
-            if (_shownTierMarkHoverPanel != null)
-            {
-                HideHoverRoot(_shownTierMarkHoverPanel);
-                _shownTierMarkHoverPanel = null;
-            }
-        }
-
-        /// <summary>Instancia (uma vez) o prefab da caveira <c>Lvl{markTier}</c>.</summary>
-        private RectTransform GetOrCreateTierMarkHoverPanel(int markTier)
-        {
-            var prefabIndex = markTier - 1;
-            if (tierMarkHoverPanelPrefabs == null || prefabIndex < 0 || prefabIndex >= tierMarkHoverPanelPrefabs.Length)
-            {
-                return null;
-            }
-
-            _tierMarkHoverPanels ??= new RectTransform[tierMarkHoverPanelPrefabs.Length];
-            if (_tierMarkHoverPanels[prefabIndex] != null)
-            {
-                return _tierMarkHoverPanels[prefabIndex];
-            }
-
-            var prefab = tierMarkHoverPanelPrefabs[prefabIndex];
-            if (prefab == null)
-            {
-                return null;
-            }
-
-            var panelInstance = Instantiate(prefab, transform, false);
-            panelInstance.name = $"{RuntimeTierMarkHoverPanelObjectName}{markTier}";
-            DisableRaycasts(panelInstance);
-            panelInstance.gameObject.SetActive(false);
-            _tierMarkHoverPanels[prefabIndex] = panelInstance;
-            return panelInstance;
-        }
-
-        private static string BuildTierHoverMarkup(int corruptionTier) =>
-            CorruptionPresentation.BuildTierHoverAuthoredMarkup(
-                corruptionTier,
-                CombatBalanceConfig.CreateDefault().GetTierModifiers(corruptionTier));
-
-        private static void ShowHoverRoot(Transform hoverRoot)
-        {
-            hoverRoot.DOKill();
-            hoverRoot.gameObject.SetActive(true);
-            hoverRoot.localScale = Vector3.one;
-            hoverRoot.DOPunchScale(new Vector3(0.08f, 0.1f, 0f), 0.28f, 6, 0.55f)
-                .SetLink(hoverRoot.gameObject);
-        }
-
-        private static void HideHoverRoot(Transform hoverRoot)
-        {
-            hoverRoot.DOKill();
-            hoverRoot.gameObject.SetActive(false);
-            hoverRoot.localScale = Vector3.one;
-        }
-
-        /// <summary>Balões não podem receber o mouse, senão roubam o hover de quem os abriu e piscam.</summary>
-        private static void DisableRaycasts(Transform root)
-        {
-            foreach (var graphic in root.GetComponentsInChildren<Graphic>(true))
-            {
-                graphic.raycastTarget = false;
-            }
-        }
-
-        private static Transform FindDescendantByName(Transform root, string descendantName)
-        {
-            for (var childIndex = 0; childIndex < root.childCount; childIndex++)
-            {
-                var child = root.GetChild(childIndex);
-                if (string.Equals(child.name, descendantName, StringComparison.Ordinal))
-                {
-                    return child;
-                }
-
-                var nested = FindDescendantByName(child, descendantName);
-                if (nested != null)
-                {
-                    return nested;
-                }
-            }
-
-            return null;
         }
 
         private void EnsureTierIconCreated()
@@ -315,12 +137,11 @@ namespace Erumperem.Combat
                 corruptionTierIcon.raycastTarget = true;
             }
 
-            if (!corruptionTierIcon.TryGetComponent<CorruptionHoverRelay>(out var hoverRelay))
+            if (corruptionTierIcon.GetComponent<CorruptionTierIconHoverView>() == null)
             {
-                hoverRelay = corruptionTierIcon.gameObject.AddComponent<CorruptionHoverRelay>();
+                var hoverView = corruptionTierIcon.gameObject.AddComponent<CorruptionTierIconHoverView>();
+                hoverView.Bind(this);
             }
-
-            hoverRelay.Bind(ShowTierHoverPanel, HideTierHoverPanel);
 
             if (corruptionTierHoverLabel == null)
             {
@@ -340,14 +161,7 @@ namespace Erumperem.Combat
                 CreateRuntimeHoverPanel();
             }
 
-            // O balão do prefab vem ativo: ele só pode aparecer com o mouse em cima da caveira.
-            if (corruptionTierHoverLabel != null)
-            {
-                corruptionTierHoverLabel.enableAutoSizing = false;
-                corruptionTierHoverLabel.fontSize = TooltipFontSize;
-                DisableRaycasts(corruptionTierHoverLabel.transform.parent);
-                HideTierHoverPanel();
-            }
+            HideTierHoverPanel();
         }
 
         private void CreateRuntimeHoverPanel()
@@ -383,8 +197,6 @@ namespace Erumperem.Combat
             corruptionTierHoverLabel.alignment = TextAlignmentOptions.TopLeft;
             corruptionTierHoverLabel.enableWordWrapping = true;
             corruptionTierHoverLabel.raycastTarget = false;
-
-            HideTierHoverPanel();
         }
 
         internal void ShowTierHoverPanel()
@@ -395,7 +207,12 @@ namespace Erumperem.Combat
             }
 
             RefreshTierHoverCopy();
-            ShowHoverRoot(corruptionTierHoverLabel.transform.parent);
+            corruptionTierHoverLabel.transform.parent.gameObject.SetActive(true);
+            var hoverRoot = corruptionTierHoverLabel.transform.parent;
+            hoverRoot.DOKill();
+            hoverRoot.localScale = Vector3.one;
+            hoverRoot.DOPunchScale(new Vector3(0.08f, 0.1f, 0f), 0.28f, 6, 0.55f)
+                .SetLink(hoverRoot.gameObject);
         }
 
         internal void HideTierHoverPanel()
@@ -405,18 +222,24 @@ namespace Erumperem.Combat
                 return;
             }
 
-            HideHoverRoot(corruptionTierHoverLabel.transform.parent);
+            var hoverRoot = corruptionTierHoverLabel.transform.parent;
+            hoverRoot.DOKill();
+            hoverRoot.gameObject.SetActive(false);
+            hoverRoot.localScale = Vector3.one;
         }
 
-        public void RefreshTierHoverCopy()
+        private void RefreshTierHoverCopy()
         {
             if (corruptionTierHoverLabel == null)
             {
                 return;
             }
 
-            var corruptionTier = CorruptionTierCalculator.GetTier(ResolveCurrentWorldCorruption());
-            corruptionTierHoverLabel.text = Erumperem.UI.PlayerFacingText.PresentForUi(BuildTierHoverMarkup(corruptionTier));
+            var worldCorruption = ResolveCurrentWorldCorruption();
+            var corruptionTier = CorruptionTierCalculator.GetTier(worldCorruption);
+            var tierModifiers = CombatBalanceConfig.CreateDefault().GetTierModifiers(corruptionTier);
+            var authoredMarkup = CorruptionPresentation.BuildTierHoverAuthoredMarkup(corruptionTier, tierModifiers);
+            corruptionTierHoverLabel.text = Erumperem.UI.PlayerFacingText.PresentForUi(authoredMarkup);
         }
 
         private void EnsureFillGraphicBaselineCaptured()
@@ -573,7 +396,6 @@ namespace Erumperem.Combat
                 return;
             }
 
-            var tierChanged = _presentedCorruptionTier != corruptionTier;
             _presentedCorruptionTier = corruptionTier;
             var clampedTier = Mathf.Clamp(corruptionTier, 0, 4);
             Sprite tierSprite = null;
@@ -594,12 +416,10 @@ namespace Erumperem.Combat
                 corruptionTierIcon.color = FallbackTierIconColors[clampedTier];
             }
 
-            // Atualiza sempre o texto do label para o tier correto
-            RefreshTierHoverCopy();
-
-            if (tierChanged)
+            if (corruptionTierHoverLabel != null &&
+                corruptionTierHoverLabel.transform.parent.gameObject.activeSelf)
             {
-                TierPresented?.Invoke(corruptionTier);
+                RefreshTierHoverCopy();
             }
         }
 
@@ -667,25 +487,23 @@ namespace Erumperem.Combat
             }
         }
 
-        private sealed class CorruptionHoverRelay : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
+        private sealed class CorruptionTierIconHoverView : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler
         {
-            private Action _onEnter;
-            private Action _onExit;
+            private CorruptionSlider _owner;
 
-            public void Bind(Action onEnter, Action onExit)
+            public void Bind(CorruptionSlider owner)
             {
-                _onEnter = onEnter;
-                _onExit = onExit;
+                _owner = owner;
             }
 
             public void OnPointerEnter(PointerEventData eventData)
             {
-                _onEnter?.Invoke();
+                _owner?.ShowTierHoverPanel();
             }
 
             public void OnPointerExit(PointerEventData eventData)
             {
-                _onExit?.Invoke();
+                _owner?.HideTierHoverPanel();
             }
         }
     }

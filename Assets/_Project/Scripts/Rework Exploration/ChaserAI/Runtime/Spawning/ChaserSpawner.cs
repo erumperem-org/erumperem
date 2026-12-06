@@ -45,7 +45,6 @@ public class ChaserSpawner : MonoBehaviour
     [Tooltip("Se vazio, procura no mesmo objeto e depois na cena.")]
     [SerializeField] private ChaserWorld world;
     [SerializeField] private ChaserSpawnSettings settings;
-    [SerializeField] private PlayableCharacterController playerController;
 
     [Tooltip("Onde os chasers nascem. Vazio = pai deste objeto. Deve ser o pai do EnemyHuntOrchestrator.")]
     [SerializeField] private Transform spawnParent;
@@ -122,7 +121,6 @@ public class ChaserSpawner : MonoBehaviour
 
                 ChaserAI chaser = instance.GetComponent<ChaserAI>();
                 chaser.Initialize(world);
-                chaser.characterController = playerController;
 
                 if (archetype.periodicHunt)
                 {

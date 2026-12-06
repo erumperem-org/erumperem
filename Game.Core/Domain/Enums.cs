@@ -78,41 +78,6 @@ public enum EffectType
     SelfDamageFlat = 11,
     TriggerDestabilizationOnTargets = 12,
     ApplyBonusAction = 13,
-    /// <summary>Applies one token drawn uniformly from <see cref="RandomTokenPool"/> to the recipient.</summary>
-    ApplyRandomToken = 14,
-    /// <summary>Summons one enemy from <see cref="Models.EffectSpec.SummonEnemyIds"/> into a dead slot (field cap 4).</summary>
-    SummonEnemy = 15,
-    /// <summary>Adds <see cref="Models.EffectSpec.Potency"/> percentage points (may be negative) to the corruption bar.</summary>
-    AdjustCorruption = 16,
-    /// <summary>Sets the corruption bar to <see cref="Models.EffectSpec.Potency"/> percent.</summary>
-    SetCorruption = 17,
-}
-
-/// <summary>Pools sampled by <see cref="EffectType.ApplyRandomToken"/>.</summary>
-public enum RandomTokenPool
-{
-    GenericBuff = 0,
-    GenericDebuff = 1,
-    /// <summary>Hypnosis, Dizzy, Confusion.</summary>
-    Control = 2,
-    /// <summary>Generic buffs plus Regeneration (Ankoku).</summary>
-    FullBuff = 3,
-    /// <summary>Generic debuffs, controls, Burn, Bleeding and Corrosion (Ankoku).</summary>
-    FullDebuff = 4,
-}
-
-/// <summary>Enemy skill role for AI weights (Weak 40 / Strong 20 / Weak Special 20 / Strong Special 20).</summary>
-public enum SkillRole
-{
-    None = 0,
-    Weak = 1,
-    Strong = 2,
-    WeakSpecial = 3,
-    StrongSpecial = 4,
-    /// <summary>Boss powerful skill (equal weight among usable ones).</summary>
-    Power = 5,
-    /// <summary>Boss Unique skill (own use condition).</summary>
-    Unique = 6,
 }
 
 /// <summary>
@@ -140,8 +105,6 @@ public enum EffectScope
     Self = 1,
     AllAllies = 2,
     AllEnemies = 3,
-    /// <summary>Every living combatant on the field, actor included.</summary>
-    Everyone = 4,
 }
 
 public enum ActionType
@@ -273,8 +236,6 @@ public enum PassiveStatChangeTarget
     AllOpposites = 4,
     /// <summary>The event token recipient / other combatant, including self (extra stack of the applied token).</summary>
     EventRecipient = 5,
-    /// <summary>TokenStatChange only: potency bonus for tokens the passive owner applied (weighted by the owner-applied share of the stacks held).</summary>
-    AppliedByOwner = 6,
 }
 
 /// <summary>Apply versus remove for TokenManipulation.</summary>
@@ -321,14 +282,10 @@ public enum PassiveActivationKind
     WhileOppositeHasStatus = 13,
     /// <summary>Fires once per player-chosen skill resolution (not follow-up invocations).</summary>
     UponUsingSkill = 14,
-    /// <summary>Fires on living same-side allies when another ally takes damage (Matsuda team-hit passives).</summary>
+    /// <summary>Fires on living same-side allies when another ally takes damage (Maria team-hit passives).</summary>
     UponAllyDamageTaken = 15,
     /// <summary>Fires on living same-side allies when another ally deals damage.</summary>
     UponAllyDealingDamage = 16,
-    /// <summary>Fires on the owner when another living same-side combatant receives a status token (StatusMatch filters buff/debuff).</summary>
-    UponAllyReceivingStatus = 17,
-    /// <summary>Fires on the owner when a combatant on the opposite side receives a status token.</summary>
-    UponOpponentReceivingStatus = 18,
 }
 
 /// <summary>
@@ -347,8 +304,6 @@ public enum PassiveEffectOperationKind
     TriggerDestabilization = 8,
     CastSkill = 9,
     SummonEnemy = 10,
-    /// <summary>Adds <see cref="Models.PassiveEffectDefinition.Magnitude"/> percentage points to the corruption bar.</summary>
-    AdjustCorruption = 11,
 }
 
 /// <summary>Icon background only. The item icon itself is shared per icon family.</summary>
@@ -387,6 +342,6 @@ public enum CombatItemUtilityKind
     ResetAllSkillTrees = 1,
     ResetBuckSkillTree = 2,
     ResetWulfricSkillTree = 3,
-    /// <summary>Spec "Reset Matsuda" — combat characterId is matsuda.</summary>
-    ResetMatsudaSkillTree = 4,
+    /// <summary>Spec "Reset Matsuda" — combat characterId is maria. Do not invent a Matsuda kit.</summary>
+    ResetMariaSkillTree = 4,
 }

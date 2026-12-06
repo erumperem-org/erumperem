@@ -1,9 +1,7 @@
-
 using System;
 using System.Collections.Generic;
 using Erumperem.Progression;
 using UnityEngine;
-using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 [DisallowMultipleComponent]
@@ -29,21 +27,23 @@ public sealed class KeyboardNavigablePanel : MonoBehaviour
     };
 
     [Header("Selection")]
-    [Tooltip("Optional. Element selected when this panel opens.")]
+    [Tooltip("Opcional. Elemento que recebe foco quando este painel abre. Se vazio, o sistema escolhe automaticamente um elemento navegável.")]
     [SerializeField] private GameObject defaultSelected;
 
-    [Tooltip("Optional. Element activated by Escape or Q.")]
+    [Tooltip("Opcional. Elemento acionado por Escape ou Q. Se vazio, o sistema procura automaticamente um botão de voltar/fechar.")]
     [SerializeField] private GameObject cancelTarget;
 
     [Header("Navigation")]
     [SerializeField] private bool wrapNavigation = true;
+
+    [Tooltip("Se mais de um KeyboardNavigablePanel estiver ativo, o maior valor tem prioridade.")]
     [SerializeField] private int navigationPriority;
 
-    private static readonly List<KeyboardNavigablePanel> ActivePanels = new List<KeyboardNavigablePanel>();
+    private static readonly List<KeyboardNavigablePanel> ActivePanels = new();
     private static long _nextActivationOrder;
     private long _activationOrder;
 
-    public GameObject DefaultSelected => ResolveDefaultSelected();
+    public GameObject DefaultSelected => defaultSelected;
     public GameObject CancelTarget => ResolveCancelTarget();
     public bool WrapNavigation => wrapNavigation;
     public int NavigationPriority => navigationPriority;
@@ -57,18 +57,11 @@ public sealed class KeyboardNavigablePanel : MonoBehaviour
 
             KeyboardNavigablePanel bestPanel = null;
 
-            for (int panelIndex = 0; panelIndex < ActivePanels.Count; panelIndex++)
+            for (var panelIndex = 0; panelIndex < ActivePanels.Count; panelIndex++)
             {
-                KeyboardNavigablePanel panel = ActivePanels[panelIndex];
+                var panel = ActivePanels[panelIndex];
 
-                if (panel == null || !panel.isActiveAndEnabled || !panel.gameObject.activeInHierarchy || !IsVisibleAndInteractive(panel.transform))
-                {
-                    continue;
-                }
-
-                // Um painel em fechamento já foi dispensado logicamente. Ele não
-                // deve continuar bloqueando o gameplay durante a animação de saída.
-                if (Erumperem.Input.ActivateObjectByInput.IsPanelClosing(panel.gameObject))
+                if (panel == null || !panel.isActiveAndEnabled || !panel.gameObject.activeInHierarchy)
                 {
                     continue;
                 }
@@ -105,7 +98,7 @@ public sealed class KeyboardNavigablePanel : MonoBehaviour
 
     private Transform ResolveNavigationRoot()
     {
-        SkillTreeView skillTreeView = GetComponentInParent<SkillTreeView>(true);
+        var skillTreeView = GetComponentInParent<SkillTreeView>(true);
 
         if (skillTreeView != null)
         {
@@ -113,41 +106,6 @@ public sealed class KeyboardNavigablePanel : MonoBehaviour
         }
 
         return transform;
-    }
-
-    private GameObject ResolveDefaultSelected()
-    {
-        if (defaultSelected != null && defaultSelected.activeInHierarchy)
-        {
-            return defaultSelected;
-        }
-
-        if (string.Equals(gameObject.name, "MainMenuPanel", StringComparison.OrdinalIgnoreCase))
-        {
-            return FindActiveControlByName("NewGame");
-        }
-
-        if (string.Equals(gameObject.name, "PausePanel", StringComparison.OrdinalIgnoreCase))
-        {
-            return FindActiveControlByName("Continue");
-        }
-
-        return null;
-    }
-
-    private GameObject FindActiveControlByName(string targetName)
-    {
-        Transform[] transforms = GetComponentsInChildren<Transform>(true);
-
-        foreach (Transform candidate in transforms)
-        {
-            if (candidate != null && candidate.gameObject.activeInHierarchy && string.Equals(candidate.name, targetName, StringComparison.OrdinalIgnoreCase) && IsUsableCancelTarget(candidate.gameObject))
-            {
-                return candidate.gameObject;
-            }
-        }
-
-        return null;
     }
 
     private GameObject ResolveCancelTarget()
@@ -159,19 +117,34 @@ public sealed class KeyboardNavigablePanel : MonoBehaviour
 
         cancelTarget = null;
 
-        if (string.Equals(gameObject.name, "PausePanel", StringComparison.OrdinalIgnoreCase))
+        var navigationRoot = NavigationRoot;
+
+        if (navigationRoot == null)
         {
-            cancelTarget = FindActiveControlByName("Continue");
-            return cancelTarget;
+            return null;
         }
 
-        foreach (string targetName in AutomaticCancelTargetNames)
-        {
-            GameObject target = FindActiveControlByName(targetName);
+        var buttons = navigationRoot.GetComponentsInChildren<Button>(true);
 
-            if (target != null)
+        for (var nameIndex = 0; nameIndex < AutomaticCancelTargetNames.Length; nameIndex++)
+        {
+            var targetName = AutomaticCancelTargetNames[nameIndex];
+
+            for (var buttonIndex = 0; buttonIndex < buttons.Length; buttonIndex++)
             {
-                cancelTarget = target;
+                var button = buttons[buttonIndex];
+
+                if (!IsUsableButton(button))
+                {
+                    continue;
+                }
+
+                if (!string.Equals(button.gameObject.name, targetName, StringComparison.OrdinalIgnoreCase))
+                {
+                    continue;
+                }
+
+                cancelTarget = button.gameObject;
                 return cancelTarget;
             }
         }
@@ -186,61 +159,18 @@ public sealed class KeyboardNavigablePanel : MonoBehaviour
             return false;
         }
 
-        Selectable selectable = target.GetComponent<Selectable>();
-
-        if (selectable != null && (!selectable.enabled || !selectable.IsInteractable()))
-        {
-            return false;
-        }
-
-        MonoBehaviour[] behaviours = target.GetComponents<MonoBehaviour>();
-
-        foreach (MonoBehaviour behaviour in behaviours)
-        {
-            if (behaviour != null && behaviour.isActiveAndEnabled && (behaviour is IPointerDownHandler || behaviour is IPointerClickHandler || behaviour is ISubmitHandler))
-            {
-                return true;
-            }
-        }
-
-        return selectable != null && selectable.isActiveAndEnabled;
+        var button = target.GetComponent<Button>();
+        return IsUsableButton(button);
     }
 
-    private static bool IsVisibleAndInteractive(Transform root)
+    private static bool IsUsableButton(Button button)
     {
-        Transform current = root;
-
-        while (current != null)
-        {
-            CanvasGroup[] groups = current.GetComponents<CanvasGroup>();
-
-            foreach (CanvasGroup group in groups)
-            {
-                if (group == null)
-                {
-                    continue;
-                }
-
-                if (group.alpha <= 0.001f || !group.interactable || !group.blocksRaycasts)
-                {
-                    return false;
-                }
-
-                if (group.ignoreParentGroups)
-                {
-                    return true;
-                }
-            }
-
-            current = current.parent;
-        }
-
-        return true;
+        return button != null && button.enabled && button.gameObject.activeInHierarchy && button.interactable;
     }
 
     private static void CleanupActivePanels()
     {
-        for (int panelIndex = ActivePanels.Count - 1; panelIndex >= 0; panelIndex--)
+        for (var panelIndex = ActivePanels.Count - 1; panelIndex >= 0; panelIndex--)
         {
             if (ActivePanels[panelIndex] == null)
             {

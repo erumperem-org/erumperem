@@ -21,13 +21,6 @@ using UnityEngine;
 /// Um chaser posto à mão na cena pode apenas ter o campo <c>world</c> atribuído:
 /// ele se inicializa sozinho no Start.
 ///
-/// Desvio do Companheiro: o companheiro varia durante o jogo, então a referência é mantida
-/// pelos eventos do <see cref="PlayableCharacterController"/>. O chaser contorna o companheiro
-/// como um obstáculo móvel (ver <see cref="SteerAroundCompanion"/>), sem nunca capturá-lo.
-///
-/// Congelamento: <see cref="Freeze"/> / <see cref="Unfreeze"/> suspendem e retomam a IA
-/// sem perder o estado atual (ver <see cref="IsFrozen"/>).
-///
 /// Contratos preservados (usados pelo EnemyHuntOrchestrator): <see cref="OnTargetCaught"/>
 /// e <see cref="ResetCatchStateForCombatRetry"/>.
 /// </summary>
@@ -42,25 +35,6 @@ public class ChaserAI : MonoBehaviour
     [Tooltip("Opcional. Chasers criados pelo ChaserSpawner recebem o mundo via Initialize(). " +
              "Atribua aqui só para um chaser posto manualmente na cena (ele se inicializa no Start).")]
     [SerializeField] private ChaserWorld world;
-
-    [Tooltip("Opcional. Fonte de quem é o Companheiro atual. Se vazio, procura o " +
-             "PlayableCharacterController da cena.")]
-    [SerializeField] public PlayableCharacterController characterController;
-
-    [Header("Evitar Companheiro")]
-    [SerializeField] private bool avoidCompanion = true;
-
-    [Tooltip("Distância mínima do centro do companheiro que o chaser tenta manter ao passar.")]
-    [SerializeField] private float companionAvoidRadius = 1.5f;
-
-    [Tooltip("Até que distância à frente o chaser procura o companheiro no caminho.")]
-    [SerializeField] private float companionLookAhead = 4f;
-
-    [Tooltip("Ângulo máximo de desvio em graus, para cada lado.")]
-    [SerializeField] private float companionMaxAvoidAngle = 90f;
-
-    [Tooltip("Passo em graus ao testar direções alternativas.")]
-    [SerializeField] private float companionAvoidAngleStep = 15f;
 
     [Header("Debug")]
     [Tooltip("Loga cada transição de estado no Console. Deixe desligado com muitos inimigos na cena.")]
@@ -83,19 +57,9 @@ public class ChaserAI : MonoBehaviour
     private float stuckSampleTimer;
     private float stuckSeconds;
 
-    // Companheiro atual (atualizado pelos eventos do PlayableCharacterController).
-    private Transform companion;
-    private PlayableCharacterController boundController;
-
-    // Lado preferido do desvio (+1 / -1), mantido para não alternar de lado a cada frame.
-    private float avoidSide = 1f;
-
     public Transform Target { get; private set; }
     public ChaserWorld World => world;
     public ChaserState CurrentState { get; private set; }
-
-    /// <summary>Companheiro que o chaser está evitando agora (pode ser null).</summary>
-    public Transform Companion => companion;
 
     /// <summary>
     /// True se o <see cref="ChaserRelocator"/> pode teleportá-lo: só quem está vagando.
@@ -105,9 +69,6 @@ public class ChaserAI : MonoBehaviour
 
     /// <summary>True depois de <see cref="Begin"/>: o chaser está vivo no mundo e rodando a IA.</summary>
     public bool HasBegun { get; private set; }
-
-    /// <summary>True enquanto o chaser está congelado: não se move, não decide e não captura.</summary>
-    public bool IsFrozen { get; private set; }
 
     /// <summary>Disparado na captura do alvo. Contrato com o EnemyHuntOrchestrator.</summary>
     public event Action OnTargetCaught;
@@ -132,7 +93,6 @@ public class ChaserAI : MonoBehaviour
         hasPlayedSpotSound = false;
         contactSensor.Contact += HandleContact;
         SubscribeToWorld();
-        BindCharacterController();
 
         // Reativado depois de já ter começado: o sensor foi parado no OnDisable.
         if (HasBegun)
@@ -145,7 +105,6 @@ public class ChaserAI : MonoBehaviour
     {
         contactSensor.Contact -= HandleContact;
         UnsubscribeFromWorld();
-        UnbindCharacterController();
     }
 
     private void Start()
@@ -266,9 +225,6 @@ public class ChaserAI : MonoBehaviour
         hasCaughtTarget = false;
         HasBegun = true;
 
-        // Garante a referência mesmo se o controller só existiu depois do OnEnable.
-        BindCharacterController();
-
         SetTarget(world.Target);
         EnterWandering();
     }
@@ -302,7 +258,7 @@ public class ChaserAI : MonoBehaviour
 
     private void FixedUpdate()
     {
-        if (!HasBegun || IsFrozen)
+        if (!HasBegun)
         {
             return;
         }
@@ -319,88 +275,6 @@ public class ChaserAI : MonoBehaviour
                 TickInvestigating();
                 break;
         }
-    }
-
-    // ------------------------------------------------------------------
-    // Companheiro (referência dinâmica via PlayableCharacterController)
-    // ------------------------------------------------------------------
-
-    /// <summary>
-    /// Liga os eventos do controller e lê o companheiro atual. Seguro de chamar várias vezes:
-    /// se o controller já está ligado, só relê o estado.
-    /// </summary>
-    private void BindCharacterController()
-    {
-        if (!avoidCompanion)
-        {
-            return;
-        }
-
-        if (characterController == null)
-        {
-            characterController = FindAnyObjectByType<PlayableCharacterController>();
-        }
-
-        if (characterController == null)
-        {
-            return;
-        }
-
-        if (boundController != characterController)
-        {
-            UnbindCharacterController();
-
-            boundController = characterController;
-            boundController.OnCharacterEnteredCompanion += HandleCompanionEntered;
-            boundController.OnCharacterEnteredInGame += HandleCharacterLeftCompanionRole;
-            boundController.OnCharacterEnteredResting += HandleCharacterLeftCompanionRole;
-            boundController.OnStateRestored += RefreshCompanionFromController;
-        }
-
-        // Os eventos podem ter disparado antes deste chaser existir (ex.: load do save no Start).
-        RefreshCompanionFromController();
-    }
-
-    private void UnbindCharacterController()
-    {
-        if (boundController == null)
-        {
-            return;
-        }
-
-        boundController.OnCharacterEnteredCompanion -= HandleCompanionEntered;
-        boundController.OnCharacterEnteredInGame -= HandleCharacterLeftCompanionRole;
-        boundController.OnCharacterEnteredResting -= HandleCharacterLeftCompanionRole;
-        boundController.OnStateRestored -= RefreshCompanionFromController;
-        boundController = null;
-    }
-
-    private void HandleCompanionEntered(PlayableCharacters character)
-    {
-        companion = character != null ? character.transform : null;
-    }
-
-    /// <summary>
-    /// Um personagem virou Em Jogo ou Resting. Se era o companheiro que estávamos evitando,
-    /// solta a referência (o novo companheiro, se houver, chega pelo evento de Companion).
-    /// </summary>
-    private void HandleCharacterLeftCompanionRole(PlayableCharacters character)
-    {
-        if (character != null && companion != null && character.transform == companion)
-        {
-            companion = null;
-        }
-    }
-
-    private void RefreshCompanionFromController()
-    {
-        if (boundController == null)
-        {
-            return;
-        }
-
-        PlayableCharacters current = boundController.CompanionCharacter;
-        companion = current != null ? current.transform : null;
     }
 
     // ------------------------------------------------------------------
@@ -444,7 +318,7 @@ public class ChaserAI : MonoBehaviour
 
     private void TickWandering()
     {
-        movement.SetMoveDirection(MoveDirectionTo(currentWanderTarget));
+        movement.SetMoveDirection(DirectionTo(currentWanderTarget));
 
         if (HasArrivedAt(currentWanderTarget) || IsStuck())
         {
@@ -466,7 +340,7 @@ public class ChaserAI : MonoBehaviour
             return;
         }
 
-        movement.SetMoveDirection(MoveDirectionTo(Target.position));
+        movement.SetMoveDirection(DirectionTo(Target.position));
 
         float distance = Vector3.Distance(transform.position, Target.position);
         if (distance <= settings.catchDistance)
@@ -492,7 +366,7 @@ public class ChaserAI : MonoBehaviour
 
         if (!HasArrivedAt(lastKnownTargetPosition))
         {
-            movement.SetMoveDirection(MoveDirectionTo(lastKnownTargetPosition));
+            movement.SetMoveDirection(DirectionTo(lastKnownTargetPosition));
 
             // Destino inalcançável (obstáculo, quina): desiste e passa a esperar onde está,
             // em vez de empurrar para sempre sem nunca disparar o timer de espera.
@@ -523,13 +397,13 @@ public class ChaserAI : MonoBehaviour
     // ------------------------------------------------------------------
 
     /// <summary>
-    /// Contato físico captura em qualquer estado (exceto congelado), mas só se o collider for
-    /// do alvo atual (o personagem Em Jogo). Companheiro e Resting também são PlayableCharacters,
-    /// porém nunca são o alvo do ChaserWorld.
+    /// Contato físico captura em qualquer estado, mas só se o collider for do alvo atual
+    /// (o personagem Em Jogo). Companheiro e Resting também são PlayableCharacters, porém
+    /// nunca são o alvo do ChaserWorld.
     /// </summary>
     private void HandleContact(Collider other)
     {
-        if (!HasBegun || IsFrozen || Target == null || other == null)
+        if (!HasBegun || Target == null || other == null)
         {
             return;
         }
@@ -591,12 +465,12 @@ public class ChaserAI : MonoBehaviour
 
     /// <summary>
     /// Força o chaser a ir até <paramref name="position"/> como se fosse a última posição
-    /// vista do alvo (estado Investigating). Ignorado se já estiver perseguindo ou congelado.
+    /// vista do alvo (estado Investigating). Ignorado se já estiver perseguindo.
     /// Se enxergar o alvo no caminho, vira Chasing normalmente.
     /// </summary>
     public bool ForceInvestigate(Vector3 position)
     {
-        if (!HasBegun || IsFrozen || hasCaughtTarget || CurrentState == ChaserState.Chasing)
+        if (!HasBegun || hasCaughtTarget || CurrentState == ChaserState.Chasing)
         {
             return false;
         }
@@ -604,52 +478,6 @@ public class ChaserAI : MonoBehaviour
         lastKnownTargetPosition = KeepOutsideSafeArea(position);
         EnterInvestigating();
         return true;
-    }
-
-    /// <summary>
-    /// Congela o chaser: para o movimento e suspende a máquina de estados (timers de
-    /// investigação e detecção de travamento também pausam). Mantém o estado atual,
-    /// então <see cref="Unfreeze"/> retoma exatamente de onde parou. Idempotente.
-    /// </summary>
-    public void Freeze()
-    {
-        if (IsFrozen)
-        {
-            return;
-        }
-
-        IsFrozen = true;
-
-        if (movement != null)
-        {
-            movement.SetMoveDirection(Vector3.zero);
-            movement.SetSprinting(false);
-        }
-
-        if (body != null)
-        {
-            body.linearVelocity = Vector3.zero;
-            body.angularVelocity = Vector3.zero;
-        }
-    }
-
-    /// <summary>Descongela o chaser e retoma o estado em que estava. Idempotente.</summary>
-    public void Unfreeze()
-    {
-        if (!IsFrozen)
-        {
-            return;
-        }
-
-        IsFrozen = false;
-
-        // O tempo parado não pode contar como "sem progresso".
-        ResetStuckDetection();
-
-        if (HasBegun && movement != null)
-        {
-            movement.SetSprinting(CurrentState == ChaserState.Chasing && settings.sprintWhileChasing);
-        }
     }
 
     // ------------------------------------------------------------------
@@ -752,95 +580,6 @@ public class ChaserAI : MonoBehaviour
         return flatDelta.sqrMagnitude > 0.0001f ? flatDelta.normalized : Vector3.zero;
     }
 
-    /// <summary>Direção até o destino já desviada do companheiro (se houver um no caminho).</summary>
-    private Vector3 MoveDirectionTo(Vector3 destination)
-    {
-        Vector3 desired = DirectionTo(destination);
-        return SteerAroundCompanion(desired, destination);
-    }
-
-    // ------------------------------------------------------------------
-    // Desvio do Companheiro
-    // ------------------------------------------------------------------
-
-    /// <summary>
-    /// Se o companheiro está no caminho (a até <see cref="companionLookAhead"/> metros),
-    /// gira a direção em passos até achar uma livre, preferindo o lado já escolhido para
-    /// não alternar de lado a cada frame. Se nenhum ângulo é livre, mantém a direção original.
-    ///
-    /// Se o próprio destino está dentro do raio do companheiro, não desvia: senão o chaser
-    /// nunca chegaria nele (a colisão física do companheiro continua valendo).
-    /// </summary>
-    private Vector3 SteerAroundCompanion(Vector3 desired, Vector3 destination)
-    {
-        if (!avoidCompanion || companion == null || desired == Vector3.zero)
-        {
-            return desired;
-        }
-
-        Vector3 companionPos = companion.position;
-
-        Vector3 destToCompanion = companionPos - destination;
-        destToCompanion.y = 0f;
-        if (destToCompanion.sqrMagnitude <= companionAvoidRadius * companionAvoidRadius)
-        {
-            return desired;
-        }
-
-        Vector3 delta = destination - transform.position;
-        delta.y = 0f;
-        float distanceToDestination = delta.magnitude;
-
-        if (!IsBlockedByCompanion(desired, companionPos, distanceToDestination))
-        {
-            return desired;
-        }
-
-        float step = Mathf.Max(1f, companionAvoidAngleStep);
-
-        for (float angle = step; angle <= companionMaxAvoidAngle; angle += step)
-        {
-            // Primeiro o lado preferido, depois o oposto.
-            Vector3 preferred = Quaternion.AngleAxis(angle * avoidSide, Vector3.up) * desired;
-            if (!IsBlockedByCompanion(preferred, companionPos, distanceToDestination))
-            {
-                return preferred;
-            }
-
-            Vector3 opposite = Quaternion.AngleAxis(-angle * avoidSide, Vector3.up) * desired;
-            if (!IsBlockedByCompanion(opposite, companionPos, distanceToDestination))
-            {
-                avoidSide = -avoidSide;
-                return opposite;
-            }
-        }
-
-        return desired;
-    }
-
-    /// <summary>
-    /// True se andar na direção <paramref name="direction"/> passa a menos de
-    /// <see cref="companionAvoidRadius"/> do companheiro, dentro do alcance de checagem.
-    /// Companheiro atrás do chaser nunca bloqueia.
-    /// </summary>
-    private bool IsBlockedByCompanion(Vector3 direction, Vector3 companionPos, float distanceToDestination)
-    {
-        Vector3 toCompanion = companionPos - transform.position;
-        toCompanion.y = 0f;
-
-        float along = Vector3.Dot(toCompanion, direction);
-        if (along <= 0f)
-        {
-            return false;
-        }
-
-        float reach = Mathf.Min(companionLookAhead, distanceToDestination);
-        float t = Mathf.Min(along, reach);
-
-        Vector3 closestPoint = direction * t;
-        return (toCompanion - closestPoint).sqrMagnitude < companionAvoidRadius * companionAvoidRadius;
-    }
-
     private bool HasArrivedAt(Vector3 worldPosition)
     {
         Vector3 flatDelta = worldPosition - transform.position;
@@ -862,17 +601,4 @@ public class ChaserAI : MonoBehaviour
     {
         Time.timeScale = 1f;
     }
-
-#if UNITY_EDITOR
-    private void OnDrawGizmosSelected()
-    {
-        if (!avoidCompanion || companion == null)
-        {
-            return;
-        }
-
-        Gizmos.color = Color.yellow;
-        Gizmos.DrawWireSphere(companion.position, companionAvoidRadius);
-    }
-#endif
 }

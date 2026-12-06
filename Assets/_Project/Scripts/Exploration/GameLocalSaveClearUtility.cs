@@ -33,7 +33,7 @@ public static class GameLocalSaveClearUtility
             "inventory_losable.json",
             "inventory_permanent.json",
             "wallet.json",
-            "skilllevelup_shop.json",
+            "skillpoint_shop.json",
             Path.Combine("Saves", "enemy_almanac.json"),
             "player_skill_progression.json",
             Path.Combine("Saves", "exploration_corruption.json"),

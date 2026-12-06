@@ -208,7 +208,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.8039216, g: 0.13333334, b: 0.14901961, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -510,7 +510,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
   m_Material: {fileID: 0}
   m_Color: {r: 0.8039216, g: 0.13333334, b: 0.14901961, a: 1}
-  m_RaycastTarget: 0
+  m_RaycastTarget: 1
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
   m_OnCullStateChanged:
@@ -808,8 +808,6 @@ GameObject:
   - component: {fileID: 2295504824847683139}
   - component: {fileID: 8158181197908843750}
   - component: {fileID: 8158181197908843751}
-  - component: {fileID: 2223256890776991745}
-  - component: {fileID: 648906134757404230}
   m_Layer: 5
   m_Name: CombatHUD
   m_TagString: Untagged
@@ -860,33 +858,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Combat.HealthBars.CombatHudPanelFocusCoordinator
   combatLogicCenter: {fileID: 0}
   skillButtonBarUIManager: {fileID: 0}
---- !u!225 &2223256890776991745
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4893844968604047571}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
-  m_IgnoreParentGroups: 0
---- !u!114 &648906134757404230
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4893844968604047571}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: c0db259ce0136b44db766b733bf56f9f, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::FadeInOnStart
-  startDelay: 0.5
-  fadeDuration: 2
-  blockRaycastsDuringFade: 0
 --- !u!1 &6060055884893727765
 GameObject:
   m_ObjectHideFlags: 0
@@ -1453,7 +1424,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 0
+  m_IsActive: 1
 --- !u!224 &5150639616985508169
 RectTransform:
   m_ObjectHideFlags: 0
@@ -1503,81 +1474,6 @@ MonoBehaviour:
     m_PersistentCalls:
       m_Calls: []
   m_Sprite: {fileID: -1620711680, guid: 49ce53497ae51cd42aa575ceb22bc29a, type: 3}
-  m_Type: 0
-  m_PreserveAspect: 0
-  m_FillCenter: 1
-  m_FillMethod: 4
-  m_FillAmount: 1
-  m_FillClockwise: 1
-  m_FillOrigin: 0
-  m_UseSpriteMesh: 0
-  m_PixelsPerUnitMultiplier: 1
---- !u!1 &8343227582733672098
-GameObject:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  serializedVersion: 6
-  m_Component:
-  - component: {fileID: 5513462987468654464}
-  - component: {fileID: 1868177848860616074}
-  - component: {fileID: 5822429161686063271}
-  m_Layer: 5
-  m_Name: ConfirmIcon
-  m_TagString: Untagged
-  m_Icon: {fileID: 0}
-  m_NavMeshLayer: 0
-  m_StaticEditorFlags: 0
-  m_IsActive: 1
---- !u!224 &5513462987468654464
-RectTransform:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8343227582733672098}
-  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0}
-  m_LocalScale: {x: 1, y: 1, z: 1}
-  m_ConstrainProportionsScale: 0
-  m_Children: []
-  m_Father: {fileID: 3278545935897761282}
-  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0.5}
-  m_AnchorMax: {x: 0.5, y: 0.5}
-  m_AnchoredPosition: {x: 0, y: -23.097202}
-  m_SizeDelta: {x: 39.1606, y: 19.493}
-  m_Pivot: {x: 0.5, y: 0.5}
---- !u!222 &1868177848860616074
-CanvasRenderer:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8343227582733672098}
-  m_CullTransparentMesh: 1
---- !u!114 &5822429161686063271
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 8343227582733672098}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: UnityEngine.UI::UnityEngine.UI.Image
-  m_Material: {fileID: 0}
-  m_Color: {r: 0.7169812, g: 0.7169812, b: 0.7169812, a: 1}
-  m_RaycastTarget: 0
-  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
-  m_Maskable: 1
-  m_OnCullStateChanged:
-    m_PersistentCalls:
-      m_Calls: []
-  m_Sprite: {fileID: -2077288402, guid: 4c4e39b5e611f304eab64ccbdc05d05b, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -1821,7 +1717,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 2559730873441064765, guid: 1745335920a4eff45b3cf4c577bb9918, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -0.60279846
+      value: -7.2
       objectReference: {fileID: 0}
     - target: {fileID: 2559730873441064765, guid: 1745335920a4eff45b3cf4c577bb9918, type: 3}
       propertyPath: m_LocalEulerAnglesHint.x
@@ -2309,19 +2205,10 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 2559730873441064765, guid: 1745335920a4eff45b3cf4c577bb9918, type: 3}
       insertIndex: -1
       addedObject: {fileID: 2843026304474651179}
-    - targetCorrespondingSourceObject: {fileID: 2559730873441064765, guid: 1745335920a4eff45b3cf4c577bb9918, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 5513462987468654464}
     - targetCorrespondingSourceObject: {fileID: 254359220851674810, guid: 1745335920a4eff45b3cf4c577bb9918, type: 3}
       insertIndex: -1
       addedObject: {fileID: 626645932180927071}
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 4508705207012706401, guid: 1745335920a4eff45b3cf4c577bb9918, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 2099323801740938696}
-    - targetCorrespondingSourceObject: {fileID: 4508705207012706401, guid: 1745335920a4eff45b3cf4c577bb9918, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 6914993974679713196}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: 1745335920a4eff45b3cf4c577bb9918, type: 3}
 --- !u!114 &24836255362959711 stripped
 MonoBehaviour:
@@ -2344,37 +2231,6 @@ RectTransform:
   m_CorrespondingSourceObject: {fileID: 2559730873441064765, guid: 1745335920a4eff45b3cf4c577bb9918, type: 3}
   m_PrefabInstance: {fileID: 1079247088802496831}
   m_PrefabAsset: {fileID: 0}
---- !u!1 &3488146751171381598 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 4508705207012706401, guid: 1745335920a4eff45b3cf4c577bb9918, type: 3}
-  m_PrefabInstance: {fileID: 1079247088802496831}
-  m_PrefabAsset: {fileID: 0}
---- !u!225 &2099323801740938696
-CanvasGroup:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3488146751171381598}
-  m_Enabled: 1
-  m_Alpha: 1
-  m_Interactable: 1
-  m_BlocksRaycasts: 1
-  m_IgnoreParentGroups: 0
---- !u!114 &6914993974679713196
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 3488146751171381598}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 1be40bac1f357164ca3763c86d82e994, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Combat.CombatSkillSelectionCanvasAlpha
-  presentationHub: {fileID: 0}
-  hideWhenCombatEnds: 1
 --- !u!1001 &2063938651112047116
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -3246,8 +3102,8 @@ MonoBehaviour:
     unitIcon: {fileID: 1553037142, guid: cef30b8c85648c740909c1cb423ab659, type: 3}
   - unitPrefab: {fileID: 5574332463597868988, guid: 030827a5940fa4e48aa2f23ea25497cf, type: 3}
     unitIcon: {fileID: 113630335, guid: cef30b8c85648c740909c1cb423ab659, type: 3}
-  - unitPrefab: {fileID: 4123258501965928279, guid: a6a8f9d04d9e6214b99a37c6a2d90ac5, type: 3}
-    unitIcon: {fileID: 802182168, guid: 0d38348b39ece9a48bba9802a475ad53, type: 3}
+  - unitPrefab: {fileID: 4068692333910293207, guid: b6274cc697882a846ac58ebc3e98ffcd, type: 3}
+    unitIcon: {fileID: 766345237, guid: cef30b8c85648c740909c1cb423ab659, type: 3}
   - unitPrefab: {fileID: 8035148977738974675, guid: 363efdbff9585f3438256474c5a6f2ce, type: 3}
     unitIcon: {fileID: -1713155678, guid: cef30b8c85648c740909c1cb423ab659, type: 3}
   - unitPrefab: {fileID: 1198561148555242824, guid: 17efad2d53c905542956e503bf5aa92a, type: 3}
@@ -3256,8 +3112,8 @@ MonoBehaviour:
     unitIcon: {fileID: -1121635523, guid: f97d8ac0a1574f84c85e260921eb059c, type: 3}
   - unitPrefab: {fileID: 4638987764178196120, guid: 45afffc3e963f214b855d5cb6c284138, type: 3}
     unitIcon: {fileID: -2139956276, guid: cef30b8c85648c740909c1cb423ab659, type: 3}
-  - unitPrefab: {fileID: 8323242251799260082, guid: a23a207e8b4d1ed4387678a6d8611fab, type: 3}
-    unitIcon: {fileID: 21300000, guid: 443dd28372fab0c458c27f78a52798aa, type: 3}
+  - unitPrefab: {fileID: 3699314557824090624, guid: deebb17deba0d2247a2b7d28389b4dc4, type: 3}
+    unitIcon: {fileID: -503803748, guid: cef30b8c85648c740909c1cb423ab659, type: 3}
   - unitPrefab: {fileID: 28199718563720750, guid: 1c7298b681f33bc4e930b8d702e90abb, type: 3}
     unitIcon: {fileID: 113630335, guid: cef30b8c85648c740909c1cb423ab659, type: 3}
 --- !u!114 &6793355060109273317 stripped

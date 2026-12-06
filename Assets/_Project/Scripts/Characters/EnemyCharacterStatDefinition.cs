@@ -5,9 +5,7 @@ using UnityEngine;
 namespace Erumperem.Characters
 {
     /// <summary>
-    /// Stats de combate de um arquétipo inimigo. Legado: a fonte de verdade para inimigos
-    /// do catálogo do motor é o engine (EnemyDefinition); <see cref="ApplyToCombatant"/> só
-    /// é chamado para IDs fora desse catálogo.
+    /// Stats de combate de um arquétipo inimigo.
     /// </summary>
     [CreateAssetMenu(
         menuName = "Erumperem/Characters/Enemy Character Stat Definition",
@@ -36,7 +34,6 @@ namespace Erumperem.Characters
         [SerializeField] private double burnResistance = 0.05;
         [SerializeField] private double blightResistance = 0.05;
         [SerializeField] private double stunResistance = 0.05;
-        [SerializeField] private double bleedResistance = 0.05;
 
         [SerializeField] private ElementType elementType = ElementType.Anomaly;
 
@@ -57,8 +54,7 @@ namespace Erumperem.Characters
                 blightResistance,
                 stunResistance,
                 elementType,
-                preserveCurrentHitPoints,
-                bleedResistance: bleedResistance);
+                preserveCurrentHitPoints);
         }
     }
 }

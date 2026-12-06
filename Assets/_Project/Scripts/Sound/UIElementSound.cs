@@ -48,7 +48,7 @@ public class UIElementSound : MonoBehaviour, IPointerEnterHandler, IPointerDownH
         if (_slider != null) return;
         if (_uiElement != null && _uiElement.interactable && AudioManager.instance != null)
         {
-            AudioManager.instance.PlayUISFX(hoverSound);
+            AudioManager.instance.PlaySFX(hoverSound);
         }
     }
 
@@ -57,7 +57,7 @@ public class UIElementSound : MonoBehaviour, IPointerEnterHandler, IPointerDownH
         if (_slider != null) return;
         if (_uiElement != null && _uiElement.interactable && AudioManager.instance != null)
         {
-            AudioManager.instance.PlayUISFX(clickSound);
+            AudioManager.instance.PlaySFX(clickSound);
         }
     }
 
@@ -68,7 +68,7 @@ public class UIElementSound : MonoBehaviour, IPointerEnterHandler, IPointerDownH
         {
             if (Time.unscaledTime >= _lastDragTime + dragTickInterval)
             {
-                AudioManager.instance.PlayUISFX(hoverSound);
+                AudioManager.instance.PlaySFX(hoverSound);
                 _lastDragTime = Time.unscaledTime;
             }
         }

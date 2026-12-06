@@ -104,7 +104,7 @@ public sealed class CombatInputReader : MonoBehaviour
 
     private void ReadNavigation()
     {
-        if (_navigateAction == null || PauseTimeController.IsPaused)
+        if (_navigateAction == null)
         {
             return;
         }
@@ -155,11 +155,6 @@ public sealed class CombatInputReader : MonoBehaviour
 
     private void HandleConfirmPerformed(InputAction.CallbackContext context)
     {
-        if (PauseTimeController.IsPaused)
-        {
-            return;
-        }
-
         if (_invertGamepadConfirmCancel && context.control.device is Gamepad)
         {
             CancelRequested?.Invoke();

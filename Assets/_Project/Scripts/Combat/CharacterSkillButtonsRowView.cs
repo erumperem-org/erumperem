@@ -1,6 +1,7 @@
 using System;
 using System.Linq;
 using DG.Tweening;
+using Game.Core.Domain;
 using Game.Core.Engine;
 using Game.Core.Models;
 using UnityEngine;
@@ -8,10 +9,8 @@ using UnityEngine;
 namespace Erumperem.Combat
 {
     /// <summary>
-    /// Carrossel de skills do herói no turno do jogador, dentro do <c>SkillsPanel</c> da HUD.
-    /// Uma janela fixa de botões: o do meio mostra a skill do cursor e cada vizinho a skill seguinte/anterior,
-    /// dando a volta na lista (depois da última vem a primeira). Com poucas skills a mesma skill pode aparecer
-    /// dos dois lados; nunca a central.
+    /// Spawns up to <see cref="MaxSlots"/> <see cref="SkillButtonCombat"/> instances inside the combat HUD
+    /// <c>SkillsPanel</c> horizontal layout.
     /// </summary>
     [DisallowMultipleComponent]
     public sealed class CharacterSkillButtonsRowView : MonoBehaviour
@@ -21,62 +20,31 @@ namespace Erumperem.Combat
         /// Must stay aligned with PlayerActionBuilder / keys 1–7.
         /// </summary>
         public const int MaxVisibleSlots = 7;
-
-        private const int MaxSideSlots = 3;
-        private const int WindowSize = MaxSideSlots * 2 + 1;
+        private const int MaxSlots = MaxVisibleSlots;
         private const float RowIntroScaleFrom = 0.94f;
         private const float RowIntroDuration = 0.2f;
 
-        private readonly SkillButtonPanelView[] _windowViews = new SkillButtonPanelView[WindowSize];
-        private readonly bool[] _slotUsableScratch = new bool[MaxVisibleSlots];
+        private readonly SkillButtonPanelView[] _slots = new SkillButtonPanelView[MaxSlots];
         private string _combatantId = string.Empty;
-        private int? _cursorSlot;
-        private bool _isShowing;
-        private InfinitySkillScroll _carousel;
+        private int? _hoveredZeroBasedSlotIndex;
+        private CombatSkillButtonBarUIManager _barManager;
+        private GameObject _skillButtonCombatPrefab;
         private SkillVisualCatalog _skillVisualCatalog;
         private RectTransform _rowRect;
 
-        /// <summary>Herói cujas skills estão na barra; vazio fora do turno do jogador.</summary>
-        public string CombatantId => _isShowing ? _combatantId : string.Empty;
+        public string CombatantId => _combatantId;
 
-        public bool IsShowing => _isShowing;
-
-        /// <summary>Slot sob o mouse (só em modo mouse).</summary>
-        public int? HoveredZeroBasedSlotIndex
-        {
-            get
-            {
-                if (!_isShowing || global::InputDeviceModeManager.IsKeyboardMode)
-                {
-                    return null;
-                }
-
-                for (var viewIndex = 0; viewIndex < WindowSize; viewIndex++)
-                {
-                    var view = _windowViews[viewIndex];
-                    if (view != null && view.IsHovered)
-                    {
-                        return view.SlotIndex;
-                    }
-                }
-
-                return null;
-            }
-        }
-
-        /// <summary>Skill que a HUD descreve agora: a do mouse, senão a do cursor.</summary>
-        public int? PreviewedZeroBasedSlotIndex => _isShowing ? HoveredZeroBasedSlotIndex ?? _cursorSlot : null;
+        public int? HoveredZeroBasedSlotIndex => _hoveredZeroBasedSlotIndex;
 
         public void Build(
+            CombatSkillButtonBarUIManager barManager,
             GameObject skillButtonCombatPrefab,
             SkillVisualCatalog skillVisualCatalog,
-            InfinitySkillScroll carouselOrNull,
-            Action<int, int> onSlotClickedAtOffset)
+            CombatSkillBarSelectionController skillBarSelectionOrNull = null)
         {
+            _barManager = barManager;
+            _skillButtonCombatPrefab = skillButtonCombatPrefab;
             _skillVisualCatalog = skillVisualCatalog;
-            _carousel = carouselOrNull;
-            _rowRect = (RectTransform)transform;
-            _carousel?.Configure(_rowRect);
 
             for (var childIndex = transform.childCount - 1; childIndex >= 0; childIndex--)
             {
@@ -87,68 +55,82 @@ namespace Erumperem.Combat
                 }
             }
 
-            for (var viewIndex = 0; viewIndex < WindowSize; viewIndex++)
+            for (var slotIndex = 0; slotIndex < MaxSlots; slotIndex++)
             {
-                var instance = Instantiate(skillButtonCombatPrefab, transform, false);
-                if (!instance.TryGetComponent<SkillButtonPanelView>(out var view))
+                var skillButtonInstance = Instantiate(_skillButtonCombatPrefab, transform, false);
+                var slot = skillButtonInstance.GetComponent<SkillButtonPanelView>() ??
+                           skillButtonInstance.AddComponent<SkillButtonPanelView>();
+                var indexCopy = slotIndex;
+                if (skillBarSelectionOrNull != null)
                 {
-                    view = instance.AddComponent<SkillButtonPanelView>();
+                    slot.Wire(
+                        indexCopy,
+                        () => skillBarSelectionOrNull.RequestSelectSkillSlot(_combatantId, indexCopy));
+                }
+                else
+                {
+                    slot.Wire(
+                        indexCopy,
+                        () => _barManager.NotifySkillBarSlotSelected(_combatantId, indexCopy));
                 }
 
-                var offsetFromCenter = viewIndex - MaxSideSlots;
-                view.Wire();
-                view.Clicked += clickedView => onSlotClickedAtOffset?.Invoke(clickedView.SlotIndex, offsetFromCenter);
-                _carousel?.PlaceSlot((RectTransform)instance.transform, offsetFromCenter);
-                view.SetVisible(false);
-                _windowViews[viewIndex] = view;
+                var capturedSlotIndex = slotIndex;
+                slot.PointerEntered += _ => HandleSkillSlotPointerEntered(capturedSlotIndex);
+                slot.PointerExited += _ => HandleSkillSlotPointerExited(capturedSlotIndex);
+
+                _slots[slotIndex] = slot;
             }
         }
+
+        private void HandleSkillSlotPointerEntered(int zeroBasedSlotIndex)
+        {
+            _hoveredZeroBasedSlotIndex = zeroBasedSlotIndex;
+        }
+
+        private void HandleSkillSlotPointerExited(int zeroBasedSlotIndex)
+        {
+            if (_hoveredZeroBasedSlotIndex == zeroBasedSlotIndex)
+            {
+                _hoveredZeroBasedSlotIndex = null;
+            }
+        }
+
+        public void SetActiveCombatantId(string combatantId) =>
+            _combatantId = combatantId ?? string.Empty;
 
         public void HideAllSlots()
         {
-            _isShowing = false;
-            _cursorSlot = null;
-            for (var viewIndex = 0; viewIndex < WindowSize; viewIndex++)
+            _hoveredZeroBasedSlotIndex = null;
+            for (var slotIndex = 0; slotIndex < MaxSlots; slotIndex++)
             {
-                _windowViews[viewIndex]?.SetVisible(false);
+                _slots[slotIndex]?.SetVisible(false);
             }
         }
 
-        public void ClearHover()
+        public void DismissOtherDescriptionPanels(SkillButtonPanelView openSlot)
         {
-            for (var viewIndex = 0; viewIndex < WindowSize; viewIndex++)
+            for (var slotIndex = 0; slotIndex < MaxSlots; slotIndex++)
             {
-                _windowViews[viewIndex]?.ClearHover();
-            }
-        }
-
-        /// <summary>Balança todas as cópias visíveis da skill recusada.</summary>
-        public void PlayRejectFeedback(int zeroBasedSlot)
-        {
-            for (var viewIndex = 0; viewIndex < WindowSize; viewIndex++)
-            {
-                var view = _windowViews[viewIndex];
-                if (view != null && view.isActiveAndEnabled && view.SlotIndex == zeroBasedSlot)
+                var slot = _slots[slotIndex];
+                if (slot == null || slot == openSlot)
                 {
-                    view.PlayRejectFeedback();
+                    continue;
                 }
+
+                slot.DismissDescriptionFromSiblings();
             }
         }
 
-        private void OnDisable()
-        {
-            if (_rowRect != null)
-            {
-                _rowRect.DOKill(false);
-                _rowRect.localScale = Vector3.one;
-            }
-        }
-
-        private void PlayIntro()
+        private void OnEnable()
         {
             if (_rowRect == null)
             {
                 _rowRect = (RectTransform)transform;
+            }
+
+            if (_rowRect == null)
+            {
+                return;
             }
 
             _rowRect.DOKill(false);
@@ -159,12 +141,23 @@ namespace Erumperem.Combat
                 .SetLink(_rowRect.gameObject);
         }
 
+        private void OnDisable()
+        {
+            if (_rowRect == null)
+            {
+                return;
+            }
+
+            _rowRect.DOKill(false);
+        }
+
         public void Refresh(
             BattleState battleState,
             BattleSimulator battleSimulator,
             Combatant subject,
-            int cursorSlot,
-            int? selectedSlot,
+            bool canThisRowIssuePlayerCommands,
+            int? barSelectedZeroBased,
+            string barSelectedOwnerCombatantId,
             Combatant selectedEnemyOrNull)
         {
             if (subject == null || string.IsNullOrEmpty(subject.Identity.Id))
@@ -173,80 +166,58 @@ namespace Erumperem.Combat
                 return;
             }
 
+            _combatantId = subject.Identity.Id;
+            var isEnemy = subject.Position.Side == Side.Enemies;
             var skillIds = subject.SkillLoadout.Skills
                 .Where(skillId => battleState.SkillsById.ContainsKey(skillId))
-                .Take(MaxVisibleSlots)
+                .Take(MaxSlots)
                 .ToList();
-            var slotCount = skillIds.Count;
-            if (slotCount == 0)
-            {
-                HideAllSlots();
-                return;
-            }
 
-            if (!_isShowing)
+            for (var slotIndex = 0; slotIndex < MaxSlots; slotIndex++)
             {
-                // A barra reaparece no começo do turno: nenhum hover antigo sobrevive.
-                ClearHover();
-                PlayIntro();
-            }
+                var slot = _slots[slotIndex];
+                if (slotIndex >= skillIds.Count)
+                {
+                    slot.SetVisible(false);
+                    continue;
+                }
 
-            _isShowing = true;
-            _combatantId = subject.Identity.Id;
-            _cursorSlot = Mathf.Clamp(cursorSlot, 0, slotCount - 1);
+                var skillId = skillIds[slotIndex];
+                if (!battleState.SkillsById.TryGetValue(skillId, out var skillDefinition))
+                {
+                    slot.SetVisible(false);
+                    continue;
+                }
 
-            for (var slotIndex = 0; slotIndex < slotCount; slotIndex++)
-            {
-                _slotUsableScratch[slotIndex] = CombatSkillSlotUiEligibility.IsSlotUiInteractable(
+                var playerLine = CombatSkillPlayerDescriptionFormatter.BuildSummaryLine(
+                    skillDefinition,
                     battleState,
-                    battleSimulator,
                     subject,
-                    slotIndex,
                     selectedEnemyOrNull);
-            }
+                ResolveSkillIconVisuals(skillId, out var skillIcon, out var skillIconColor);
+                var interactable = !isEnemy && canThisRowIssuePlayerCommands &&
+                    CombatSkillSlotUiEligibility.IsSlotUiInteractable(
+                        battleState,
+                        battleSimulator,
+                        subject,
+                        slotIndex,
+                        selectedEnemyOrNull);
 
-            // O balão de descrição fica sempre no botão do centro: mostra a skill sob o mouse, senão a do cursor.
-            var describedSlot = Mathf.Clamp(PreviewedZeroBasedSlotIndex ?? _cursorSlot.Value, 0, slotCount - 1);
-            var centerDescription = battleState.SkillsById.TryGetValue(skillIds[describedSlot], out var describedSkill)
-                ? CombatSkillPlayerDescriptionFormatter.BuildHudEssentialsLine(
-                    describedSkill,
-                    battleState,
-                    subject,
-                    selectedEnemyOrNull)
-                : null;
-
-            var sideSlots = Mathf.Min(
-                _carousel != null ? _carousel.SideSlotCount : MaxSideSlots,
-                slotCount - 1);
-
-            for (var viewIndex = 0; viewIndex < WindowSize; viewIndex++)
-            {
-                var view = _windowViews[viewIndex];
-                if (view == null)
-                {
-                    continue;
-                }
-
-                var offsetFromCenter = viewIndex - MaxSideSlots;
-                if (Mathf.Abs(offsetFromCenter) > sideSlots)
-                {
-                    view.SetVisible(false);
-                    continue;
-                }
-
-                var slotIndex = ((_cursorSlot.Value + offsetFromCenter) % slotCount + slotCount) % slotCount;
-                var isCenter = offsetFromCenter == 0;
-                ResolveSkillIconVisuals(skillIds[slotIndex], out var skillIcon, out var skillIconColor);
-
-                view.SetVisible(true);
-                view.Render(new SkillSlotViewState(
-                    slotIndex,
+                var isSelected = barSelectedZeroBased.HasValue &&
+                    barSelectedZeroBased.Value == slotIndex &&
+                    !string.IsNullOrEmpty(barSelectedOwnerCombatantId) &&
+                    string.Equals(
+                        barSelectedOwnerCombatantId,
+                        _combatantId,
+                        StringComparison.Ordinal);
+                slot.SetVisible(true);
+                slot.ApplyVisuals(
                     skillIcon,
                     skillIconColor,
-                    _slotUsableScratch[slotIndex],
-                    isFocused: isCenter,
-                    isSelected: isCenter && selectedSlot == slotIndex,
-                    descriptionOrNull: isCenter ? centerDescription : null));
+                    interactable,
+                    isSelected,
+                    playerLine,
+                    hotkeyLabelOneToSeven: slotIndex + 1);
             }
         }
 

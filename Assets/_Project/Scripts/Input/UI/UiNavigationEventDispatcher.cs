@@ -1,35 +1,26 @@
-
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
 
 public static class UiNavigationEventDispatcher
 {
-    public static GameObject FocusedGameObject { get; private set; }
-
     public static void Focus(UiNavigationTarget previous, UiNavigationTarget current)
     {
-        DispatchPointerEvent(previous, false);
-        FocusedGameObject = current != null ? current.GameObject : null;
+        DispatchPointerExit(previous);
 
         if (EventSystem.current != null)
         {
             EventSystem.current.SetSelectedGameObject(null);
-
-            if (current != null && current.Selectable != null && current.Selectable.IsInteractable())
-            {
-                EventSystem.current.SetSelectedGameObject(current.GameObject);
-            }
         }
 
-        DispatchPointerEvent(current, true);
+        DispatchPointerEnter(current);
     }
 
     public static void ClearFocus(UiNavigationTarget current)
     {
-        DispatchPointerEvent(current, false);
-        FocusedGameObject = null;
+        DispatchPointerExit(current);
 
         if (EventSystem.current != null)
         {
@@ -55,25 +46,28 @@ public static class UiNavigationEventDispatcher
         }
 
         EventSystem.current.SetSelectedGameObject(current.GameObject);
-        GameObject before = EventSystem.current.currentSelectedGameObject;
-        ExecuteMove(current.GameObject, direction);
-        GameObject after = EventSystem.current.currentSelectedGameObject;
+        var selectedBeforeMove = EventSystem.current.currentSelectedGameObject;
 
-        if (after == null || after == before || after == current.GameObject)
+        ExecuteMove(current.GameObject, direction);
+
+        var selectedAfterMove = EventSystem.current.currentSelectedGameObject;
+
+        if (selectedAfterMove == null || selectedAfterMove == selectedBeforeMove || selectedAfterMove == current.GameObject)
         {
             EventSystem.current.SetSelectedGameObject(null);
             return false;
         }
 
-        UiNavigationTarget candidate = UiNavigationTargetCatalog.FindForGameObject(targets, after);
+        var matchingTarget = UiNavigationTargetCatalog.FindForGameObject(targets, selectedAfterMove);
+
         EventSystem.current.SetSelectedGameObject(null);
 
-        if (candidate == null)
+        if (matchingTarget == null)
         {
             return false;
         }
 
-        selectedTarget = candidate;
+        selectedTarget = matchingTarget;
         return true;
     }
 
@@ -84,7 +78,8 @@ public static class UiNavigationEventDispatcher
             return false;
         }
 
-        return ExecuteEvents.Execute(current.GameObject, new BaseEventData(EventSystem.current), ExecuteEvents.cancelHandler);
+        var cancelEventData = new BaseEventData(EventSystem.current);
+        return ExecuteEvents.Execute(current.GameObject, cancelEventData, ExecuteEvents.cancelHandler);
     }
 
     public static void Activate(KeyboardNavigablePanel panel, UiNavigationTarget target, bool debugActivation)
@@ -94,208 +89,303 @@ public static class UiNavigationEventDispatcher
             return;
         }
 
-        if (target.Selectable != null && !target.Selectable.IsInteractable())
+        if (debugActivation)
         {
+            Debug.Log($"[GlobalUiKeyboardNavigation] Confirmando '{target.GameObject.name}'.", target.GameObject);
+        }
+
+        var pointerEventData = CreatePointerEventData(target);
+
+        if (TryActivateThroughUiRaycast(panel, pointerEventData, debugActivation))
+        {
+            RestoreKeyboardHoverAfterActivation(target);
             return;
         }
 
-        GameObject source = target.GameObject;
+        if (TryActivateThroughHierarchy(target.GameObject, pointerEventData, debugActivation))
+        {
+            RestoreKeyboardHoverAfterActivation(target);
+            return;
+        }
+
+        EventSystem.current.SetSelectedGameObject(target.GameObject);
+
+        var submitEventData = new BaseEventData(EventSystem.current);
+
+        if (ExecuteEvents.Execute(target.GameObject, submitEventData, ExecuteEvents.submitHandler))
+        {
+            RestoreKeyboardHoverAfterActivation(target);
+            return;
+        }
+
+        EventSystem.current.SetSelectedGameObject(null);
 
         if (debugActivation)
         {
-            Debug.Log("[GlobalUiKeyboardNavigation] Confirmando '" + source.name + "'.", source);
-        }
-
-        // Unity UI's mouse click calls Button.onClick. Use exactly the
-        // same event for Enter/Space, including listeners added at runtime.
-        Button button = source.GetComponent<Button>();
-
-        if (button != null && button.isActiveAndEnabled && button.IsInteractable())
-        {
-            button.onClick.Invoke();
-            CloseUnwiredExitButton(panel, source, button);
-            return;
-        }
-
-        // Some of this project's buttons have no Unity Button component.
-        // Their action is in UiButtonController.OnPointerDownHandled.
-        PointerEventData data = CreatePointerEventData(target);
-        MonoBehaviour custom = FindFirstCustomButton(source);
-
-        if (custom is IPointerDownHandler customDown)
-        {
-            customDown.OnPointerDown(data);
-            return;
-        }
-
-        if (ExecuteEvents.Execute(source, new BaseEventData(EventSystem.current), ExecuteEvents.submitHandler))
-        {
-            return;
-        }
-
-        GameObject handler = ExecuteEvents.GetEventHandler<IPointerClickHandler>(source);
-
-        if (handler != null)
-        {
-            ExecuteEvents.Execute(handler, data, ExecuteEvents.pointerClickHandler);
-        }
-        else if (debugActivation)
-        {
-            Debug.LogWarning("[GlobalUiKeyboardNavigation] Ação não encontrada em '" + source.name + "'.", source);
+            Debug.LogWarning($"[GlobalUiKeyboardNavigation] Nenhuma ação encontrada para '{target.GameObject.name}'.", target.GameObject);
         }
     }
 
-    public static void RefreshHover(UiNavigationTarget target)
+    private static bool TryActivateThroughUiRaycast(KeyboardNavigablePanel panel, PointerEventData pointerEventData, bool debugActivation)
     {
-        DispatchPointerEvent(target, true);
-    }
-
-    private static void CloseUnwiredExitButton(KeyboardNavigablePanel panel, GameObject source, Button button)
-    {
-        if (panel == null || !panel.gameObject.activeInHierarchy || source == null || button == null)
+        if (panel == null || EventSystem.current == null)
         {
-            return;
+            return false;
         }
 
-        string name = source.name;
+        var panelTransform = panel.transform;
+        var raycastResults = new List<RaycastResult>();
 
-        if (name != "Leave" && name != "BtnLeave" && name != "Close" && name != "BtnClose")
-        {
-            return;
-        }
+        EventSystem.current.RaycastAll(pointerEventData, raycastResults);
 
-        // Fallback for prefabs whose serialized onClick contains only
-        // missing targets. Do not override any valid persistent binding.
-        for (int index = 0; index < button.onClick.GetPersistentEventCount(); index++)
+        for (var resultIndex = 0; resultIndex < raycastResults.Count; resultIndex++)
         {
-            if (button.onClick.GetPersistentTarget(index) != null)
+            var raycastResult = raycastResults[resultIndex];
+
+            if (raycastResult.gameObject == null)
             {
-                return;
+                continue;
+            }
+
+            var raycastTransform = raycastResult.gameObject.transform;
+
+            if (raycastTransform != panelTransform && !raycastTransform.IsChildOf(panelTransform))
+            {
+                continue;
+            }
+
+            var pointerDownTarget = ExecuteEvents.GetEventHandler<IPointerDownHandler>(raycastResult.gameObject);
+            var pointerClickTarget = ExecuteEvents.GetEventHandler<IPointerClickHandler>(raycastResult.gameObject);
+
+            if (pointerDownTarget == null && pointerClickTarget == null)
+            {
+                continue;
+            }
+
+            pointerEventData.pointerPressRaycast = raycastResult;
+            pointerEventData.rawPointerPress = raycastResult.gameObject;
+
+            if (debugActivation)
+            {
+                Debug.Log($"[GlobalUiKeyboardNavigation] Raycast encontrou '{raycastResult.gameObject.name}'.", raycastResult.gameObject);
+            }
+
+            if (pointerDownTarget != null)
+            {
+                pointerEventData.pointerPress = pointerDownTarget;
+
+                ExecuteEvents.Execute(pointerDownTarget, pointerEventData, ExecuteEvents.pointerDownHandler);
+
+                if (!pointerDownTarget.activeInHierarchy)
+                {
+                    return true;
+                }
+            }
+
+            var pointerUpTarget = ExecuteEvents.GetEventHandler<IPointerUpHandler>(raycastResult.gameObject);
+
+            if (pointerUpTarget != null && pointerUpTarget.activeInHierarchy)
+            {
+                ExecuteEvents.Execute(pointerUpTarget, pointerEventData, ExecuteEvents.pointerUpHandler);
+            }
+
+            if (pointerClickTarget != null && pointerClickTarget.activeInHierarchy)
+            {
+                ExecuteEvents.Execute(pointerClickTarget, pointerEventData, ExecuteEvents.pointerClickHandler);
+            }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private static bool TryActivateThroughHierarchy(GameObject source, PointerEventData pointerEventData, bool debugActivation)
+    {
+        if (source == null)
+        {
+            return false;
+        }
+
+        var pointerDownTarget = ExecuteEvents.GetEventHandler<IPointerDownHandler>(source);
+        var pointerClickTarget = ExecuteEvents.GetEventHandler<IPointerClickHandler>(source);
+
+        if (pointerDownTarget == null)
+        {
+            pointerDownTarget = FindNonSelectableHandlerTarget<IPointerDownHandler>(source);
+        }
+
+        if (pointerDownTarget != null)
+        {
+            pointerEventData.pointerPress = pointerDownTarget;
+            pointerEventData.rawPointerPress = source;
+
+            ExecuteEvents.Execute(pointerDownTarget, pointerEventData, ExecuteEvents.pointerDownHandler);
+
+            if (!pointerDownTarget.activeInHierarchy)
+            {
+                return true;
             }
         }
 
-        if (UIManager.Instance != null)
+        if (pointerClickTarget == null)
         {
-            UIManager.Instance.ClosePanel(panel.gameObject);
+            pointerClickTarget = FindHandlerTargetInChildren<IPointerClickHandler>(source);
         }
-        else
+
+        var pointerUpTarget = ExecuteEvents.GetEventHandler<IPointerUpHandler>(source);
+
+        if (pointerUpTarget != null && pointerUpTarget.activeInHierarchy)
         {
-            panel.gameObject.SetActive(false);
+            ExecuteEvents.Execute(pointerUpTarget, pointerEventData, ExecuteEvents.pointerUpHandler);
         }
+
+        if (pointerClickTarget != null && pointerClickTarget.activeInHierarchy)
+        {
+            ExecuteEvents.Execute(pointerClickTarget, pointerEventData, ExecuteEvents.pointerClickHandler);
+            return true;
+        }
+
+        if (debugActivation && pointerDownTarget != null)
+        {
+            Debug.Log($"[GlobalUiKeyboardNavigation] Ação executada em '{pointerDownTarget.name}'.", pointerDownTarget);
+        }
+
+        return pointerDownTarget != null;
     }
 
-    private static void DispatchPointerEvent(UiNavigationTarget target, bool entering)
+    private static void RestoreKeyboardHoverAfterActivation(UiNavigationTarget target)
     {
         if (target == null || target.GameObject == null || EventSystem.current == null)
         {
             return;
         }
 
-        if (entering && !UiNavigationTargetCatalog.IsValid(target))
+        if (target.Selectable is TMP_Dropdown || target.Selectable is Dropdown)
         {
             return;
         }
 
-        PointerEventData data = CreatePointerEventData(target);
-        bool handledCustom = false;
-        bool hasHandler = false;
+        EventSystem.current.SetSelectedGameObject(null);
+    }
 
-        foreach (MonoBehaviour behaviour in target.GameObject.GetComponents<MonoBehaviour>())
+    private static void DispatchPointerEnter(UiNavigationTarget target)
+    {
+        if (!UiNavigationTargetCatalog.IsValid(target) || EventSystem.current == null)
         {
-            if (behaviour == null || !behaviour.isActiveAndEnabled)
-            {
-                continue;
-            }
-
-            if (IsCustomButton(behaviour))
-            {
-                if (handledCustom)
-                {
-                    continue;
-                }
-
-                handledCustom = true;
-            }
-
-            if (entering && behaviour is IPointerEnterHandler pointerEnter)
-            {
-                pointerEnter.OnPointerEnter(data);
-                hasHandler = true;
-            }
-            else if (!entering && behaviour is IPointerExitHandler pointerExit)
-            {
-                pointerExit.OnPointerExit(data);
-                hasHandler = true;
-            }
+            return;
         }
 
-        if (!hasHandler)
-        {
-            GameObject parentHandler = entering ? ExecuteEvents.GetEventHandler<IPointerEnterHandler>(target.GameObject) : ExecuteEvents.GetEventHandler<IPointerExitHandler>(target.GameObject);
+        var pointerEventData = CreatePointerEventData(target);
 
-            if (parentHandler != null && parentHandler != target.GameObject)
-            {
-                if (entering)
-                {
-                    ExecuteEvents.Execute(parentHandler, data, ExecuteEvents.pointerEnterHandler);
-                }
-                else
-                {
-                    ExecuteEvents.Execute(parentHandler, data, ExecuteEvents.pointerExitHandler);
-                }
-            }
+        ExecuteEvents.Execute(target.GameObject, pointerEventData, ExecuteEvents.pointerEnterHandler);
+
+        var additionalEventTarget = FindNonSelectableHandlerTarget<IPointerEnterHandler>(target.GameObject);
+
+        if (additionalEventTarget != null && additionalEventTarget != target.GameObject)
+        {
+            ExecuteEvents.Execute(additionalEventTarget, pointerEventData, ExecuteEvents.pointerEnterHandler);
         }
     }
 
-    private static MonoBehaviour FindFirstCustomButton(GameObject source)
+    private static void DispatchPointerExit(UiNavigationTarget target)
     {
-        foreach (MonoBehaviour behaviour in source.GetComponents<MonoBehaviour>())
+        if (target == null || target.GameObject == null || EventSystem.current == null)
         {
-            if (IsCustomButton(behaviour) && behaviour.isActiveAndEnabled)
+            return;
+        }
+
+        var pointerEventData = CreatePointerEventData(target);
+
+        ExecuteEvents.Execute(target.GameObject, pointerEventData, ExecuteEvents.pointerExitHandler);
+
+        var additionalEventTarget = FindNonSelectableHandlerTarget<IPointerExitHandler>(target.GameObject);
+
+        if (additionalEventTarget != null && additionalEventTarget != target.GameObject)
+        {
+            ExecuteEvents.Execute(additionalEventTarget, pointerEventData, ExecuteEvents.pointerExitHandler);
+        }
+    }
+
+    private static void ExecuteMove(GameObject target, UiNavigationDirection direction)
+    {
+        var axisEventData = new AxisEventData(EventSystem.current);
+        axisEventData.moveDir = ToMoveDirection(direction);
+        axisEventData.moveVector = UiSpatialNavigation.ToVector(direction);
+
+        ExecuteEvents.Execute(target, axisEventData, ExecuteEvents.moveHandler);
+    }
+
+    private static PointerEventData CreatePointerEventData(UiNavigationTarget target)
+    {
+        var pointerEventData = new PointerEventData(EventSystem.current);
+        pointerEventData.button = PointerEventData.InputButton.Left;
+        pointerEventData.position = UiSpatialNavigation.GetScreenCenter(target);
+
+        return pointerEventData;
+    }
+
+    private static GameObject FindNonSelectableHandlerTarget<THandler>(GameObject source) where THandler : IEventSystemHandler
+    {
+        if (source == null)
+        {
+            return null;
+        }
+
+        var current = source.transform;
+
+        while (current != null)
+        {
+            var behaviours = current.GetComponents<MonoBehaviour>();
+
+            for (var behaviourIndex = 0; behaviourIndex < behaviours.Length; behaviourIndex++)
             {
-                return behaviour;
+                var behaviour = behaviours[behaviourIndex];
+
+                if (behaviour != null && behaviour.enabled && behaviour is THandler && !(behaviour is Selectable))
+                {
+                    return current.gameObject;
+                }
+            }
+
+            current = current.parent;
+        }
+
+        return FindNonSelectableHandlerTargetInChildren<THandler>(source);
+    }
+
+    private static GameObject FindNonSelectableHandlerTargetInChildren<THandler>(GameObject source) where THandler : IEventSystemHandler
+    {
+        var behaviours = source.GetComponentsInChildren<MonoBehaviour>(true);
+
+        for (var behaviourIndex = 0; behaviourIndex < behaviours.Length; behaviourIndex++)
+        {
+            var behaviour = behaviours[behaviourIndex];
+
+            if (behaviour != null && behaviour.enabled && behaviour.gameObject.activeInHierarchy && behaviour is THandler && !(behaviour is Selectable))
+            {
+                return behaviour.gameObject;
             }
         }
 
         return null;
     }
 
-    private static bool IsCustomButton(MonoBehaviour behaviour)
+    private static GameObject FindHandlerTargetInChildren<THandler>(GameObject source) where THandler : IEventSystemHandler
     {
-        if (behaviour == null)
-        {
-            return false;
-        }
+        var behaviours = source.GetComponentsInChildren<MonoBehaviour>(true);
 
-        System.Type type = behaviour.GetType();
-
-        while (type != null)
+        for (var behaviourIndex = 0; behaviourIndex < behaviours.Length; behaviourIndex++)
         {
-            if (type.IsGenericType && type.GetGenericTypeDefinition() == typeof(UiButtonController<>))
+            var behaviour = behaviours[behaviourIndex];
+
+            if (behaviour != null && behaviour.enabled && behaviour.gameObject.activeInHierarchy && behaviour is THandler)
             {
-                return true;
+                return behaviour.gameObject;
             }
-
-            type = type.BaseType;
         }
 
-        return false;
-    }
-
-    private static void ExecuteMove(GameObject target, UiNavigationDirection direction)
-    {
-        AxisEventData data = new AxisEventData(EventSystem.current);
-        data.moveDir = ToMoveDirection(direction);
-        data.moveVector = UiSpatialNavigation.ToVector(direction);
-        ExecuteEvents.Execute(target, data, ExecuteEvents.moveHandler);
-    }
-
-    private static PointerEventData CreatePointerEventData(UiNavigationTarget target)
-    {
-        PointerEventData data = new PointerEventData(EventSystem.current);
-        data.button = PointerEventData.InputButton.Left;
-        data.position = UiSpatialNavigation.GetScreenCenter(target);
-        return data;
+        return null;
     }
 
     private static MoveDirection ToMoveDirection(UiNavigationDirection direction)

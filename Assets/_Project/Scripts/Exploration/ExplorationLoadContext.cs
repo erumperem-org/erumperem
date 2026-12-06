@@ -3,7 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
 using Erumperem.Characters;
-using Game.Core.Domain;
 using Services.DebugUtilities;
 using Services.IO;
 using System.Linq;
@@ -752,8 +751,7 @@ public sealed class ExplorationLoadContext : MonoBehaviour
         Game.Core.Models.BattleState battleState,
         IReadOnlyList<string> combatAllyCharacterNames,
         double corruptionValue,
-        bool persistToDisk = true,
-        bool alliesWon = false)
+        bool persistToDisk = true)
     {
         if (battleState == null)
         {
@@ -774,10 +772,7 @@ public sealed class ExplorationLoadContext : MonoBehaviour
 
             var ally = allies[allyIndex];
             var maxHealth = ResolveAllyMaxHealth(characterName);
-            snapshot.CurrentHealth = CombatHitPointCarryover.ResolvePostCombatHitPoints(
-                ally.Health.CurrentHp,
-                Mathf.RoundToInt(maxHealth),
-                alliesWon);
+            snapshot.CurrentHealth = Mathf.Clamp(ally.Health.CurrentHp, 0f, maxHealth);
 
             LoggerService.PrintLogMessage(LogLevel.Debug,
                 $"[HEAL-DEBUG] [COMBAT-SAVE] '{characterName}' HP pós-combate salvo → " +
@@ -842,7 +837,7 @@ public sealed class ExplorationLoadContext : MonoBehaviour
         {
             "Wulfric" => 100f,
             "Buck" => 200f,
-            "Matsuda" => MatsudaDefaultMaxHealth,
+            "Matsuda" => 100f,
             _ => 100f,
         };
     }
@@ -1759,13 +1754,11 @@ public sealed class ExplorationLoadContext : MonoBehaviour
         };
     }
 
-    private const float MatsudaDefaultMaxHealth = 70f;
-
     private static float ResolveDefaultStartingHealth(string characterName)
     {
         return characterName switch
         {
-            "Matsuda" => MatsudaDefaultMaxHealth,
+            "Matsuda" => 0f,
             _ => 0f,
         };
     }

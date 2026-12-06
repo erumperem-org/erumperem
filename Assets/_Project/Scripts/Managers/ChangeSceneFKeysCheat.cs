@@ -5,11 +5,10 @@ public sealed class ChangeSceneFKeysCheat : MonoBehaviour
 {
     public static ChangeSceneFKeysCheat Instance { get; private set; }
 
-    // Mapeado por nome (não por build index) para que cenas novas no Build Settings, como a
-    // IntroCutscene, não desloquem os atalhos. A cutscene propositalmente não tem atalho.
-    private const string F1SceneName = "_MainMenu";
-    private const string F2SceneName = "Overworld";
-    private const string F3SceneName = "CombatScene";
+    private const int F1BuildIndex = 0;
+    private const int F2BuildIndex = 1;
+    private const int F3BuildIndex = 2;
+    private const int F4BuildIndex = 3;
     private void Awake()
     {
         if (Instance != null && Instance != this)
@@ -40,32 +39,32 @@ public sealed class ChangeSceneFKeysCheat : MonoBehaviour
 
     private void HandleSceneCheatPressed(int sceneSlotIndex)
     {
-        if (!GameplaySettingsService.SceneChangeCheatEnabled)
-            return;
-
         switch (sceneSlotIndex)
         {
             case 0:
-                TryLoadSceneByName(F1SceneName);
+                TryLoadSceneByBuildIndex(F1BuildIndex);
                 break;
             case 1:
-                TryLoadSceneByName(F2SceneName);
+                TryLoadSceneByBuildIndex(F2BuildIndex);
                 break;
             case 2:
-                TryLoadSceneByName(F3SceneName);
+                TryLoadSceneByBuildIndex(F3BuildIndex);
+                break; 
+            case 3:
+                TryLoadSceneByBuildIndex(F4BuildIndex);
                 break;
         }
     }
 
-    private static void TryLoadSceneByName(string sceneName)
+    private static void TryLoadSceneByBuildIndex(int buildIndex)
     {
-        if (!Application.CanStreamedLevelBeLoaded(sceneName))
+        if (buildIndex < 0 || buildIndex >= SceneManager.sceneCountInBuildSettings)
         {
-            Debug.LogWarning($"ChangeSceneFKeysCheat: cena '{sceneName}' nao existe no Build Settings.");
+            Debug.LogWarning($"ChangeSceneFKeysCheat: build index {buildIndex} nao existe no Build Settings.");
             return;
         }
 
         Time.timeScale = 1f;
-        SceneManager.LoadScene(sceneName);
+        SceneManager.LoadScene(buildIndex);
     }
 }

@@ -537,7 +537,7 @@ public class UnitTest1
     {
         var list = SampleCombatData.CreatePassives();
         Assert.NotEmpty(list);
-        Assert.Contains(list, passive => passive.Id == "mutated_steed_passive1");
+        Assert.Contains(list, passive => passive.Id == "horse_boss_summon_fairy_on_hp_tier");
         Assert.Contains(list, passive => passive.Id == "wulfric_tree1_tier1_passive1");
         Assert.DoesNotContain(list, passive => passive.Id == "f_t1_p1");
     }
@@ -1055,7 +1055,8 @@ public class UnitTest1
         var summary = SkillPlayerDescriptionBuilder.BuildSummaryLine(bleedSkill);
 
         Assert.Contains("6–10 damage", summary, StringComparison.Ordinal);
-        Assert.Contains("applies Bleed (3 damage/turn, 3 turns)", summary, StringComparison.Ordinal);
+        Assert.Contains("Bleed", summary, StringComparison.Ordinal);
+        Assert.DoesNotContain("for 3 turns", summary, StringComparison.Ordinal);
         Assert.Contains("+1 corruption", summary, StringComparison.Ordinal);
     }
 
@@ -1140,21 +1141,24 @@ public class UnitTest1
     }
 
     [Fact]
+    public void HorseBoss_PainfulBite_RequiresBelowHalfHp()
+    {
+        var skills = SampleCombatData.CreateSkills();
+        var painfulBite = skills.First(skill => skill.Id == "horse_boss_painful_bite");
+        var simulator = new BattleSimulator(new SeededRandomSource(1), new CombatEventCollector());
+        var battle = BattleFactory.CreateSampleBattle(skills, allyCount: 1, enemyCount: 1);
+        var horseBoss = battle.Enemies[0];
+        horseBoss.Health.CurrentHp = 10;
+        Assert.False(simulator.IsSkillUsable(horseBoss, painfulBite));
+        horseBoss.Health.CurrentHp = 9;
+        Assert.True(simulator.IsSkillUsable(horseBoss, painfulBite));
+    }
+
+    [Fact]
     public void ChillingHowl_ApplyRandomDot_CanInflictBurnBlightOrBleed()
     {
         var skillsById = SampleCombatData.CreateSkills().ToDictionary(skill => skill.Id);
-        var chillingHowl = new SkillDefinition
-        {
-            Id = "test_random_dot",
-            Name = "Random dot",
-            Element = ElementType.None,
-            Type = "Active",
-            BaseDamage = new DamageRange { Min = 0, Max = 0 },
-            BaseCritChance = 0,
-            Accuracy = 1.0,
-            CorruptionCost = 0,
-            EffectsOnHit = [new EffectSpec { Type = EffectType.ApplyRandomDot, Potency = 2, Duration = 2 }],
-        };
+        var chillingHowl = skillsById["horse_boss_chilling_howl"];
         var seenDotTypes = new HashSet<DotType>();
         for (var seed = 0; seed < 300 && seenDotTypes.Count < 3; seed++)
         {
@@ -1188,6 +1192,122 @@ public class UnitTest1
         }
 
         Assert.Equal(3, seenDotTypes.Count);
+    }
+
+    [Fact]
+    public void HorseBoss_SummonPassive_SpawnsCorruptedFairyOncePerHpTier()
+    {
+        var skills = SampleCombatData.CreateSkills();
+        var passives = SampleCombatData.CreatePassives().ToDictionary(passive => passive.Id);
+        var enemyDefinitions = CombatDataLoader.BuildEnemyDefinitionIndex(
+            CombatDataLoader.LoadEnemies(CombatDataLoader.ResolveDefaultEnemiesPath()));
+        var eventCollector = new CombatEventCollector();
+        var simulator = new BattleSimulator(new SeededRandomSource(42), eventCollector);
+        var battle = BattleFactory.CreateSampleBattle(
+            skills,
+            allyCount: 1,
+            enemyCount: 4,
+            passivesById: passives,
+            enemyDefinitionsById: enemyDefinitions);
+
+        var horseBoss = battle.Enemies[0];
+        horseBoss.Progression.UnlockedNodes["horse_boss_summon_fairy_on_hp_tier"] = true;
+        horseBoss.Health.CurrentHp = 14;
+        for (var enemyIndex = 1; enemyIndex < battle.Enemies.Count; enemyIndex++)
+        {
+            battle.Enemies[enemyIndex].Health.IsDead = true;
+        }
+
+        Assert.True(simulator.TryPrepareActorTurn(battle, horseBoss));
+        var spawnedAtSeventyFive = battle.Enemies.Count(enemy =>
+            !enemy.Health.IsDead && enemy.Identity.DisplayName == "CorruptedFairy");
+        Assert.Equal(1, spawnedAtSeventyFive);
+        Assert.Contains(
+            eventCollector.Events,
+            combatEvent => combatEvent.EventType == BattleEventType.CombatantSpawned);
+
+        eventCollector.Events.Clear();
+        Assert.True(simulator.TryPrepareActorTurn(battle, horseBoss));
+        var spawnedAfterSecondTurn = battle.Enemies.Count(enemy =>
+            !enemy.Health.IsDead && enemy.Identity.DisplayName == "CorruptedFairy");
+        Assert.Equal(1, spawnedAfterSecondTurn);
+
+        horseBoss.Health.CurrentHp = 9;
+        Assert.True(simulator.TryPrepareActorTurn(battle, horseBoss));
+        var spawnedAfterFifty = battle.Enemies.Count(enemy =>
+            !enemy.Health.IsDead && enemy.Identity.DisplayName == "CorruptedFairy");
+        Assert.Equal(2, spawnedAfterFifty);
+    }
+
+    [Fact]
+    public void HorseBoss_SummonedFairy_DoesNotInheritSummonerPassives()
+    {
+        var skills = SampleCombatData.CreateSkills();
+        var passives = SampleCombatData.CreatePassives().ToDictionary(passive => passive.Id);
+        var enemyDefinitions = CombatDataLoader.BuildEnemyDefinitionIndex(
+            CombatDataLoader.LoadEnemies(CombatDataLoader.ResolveDefaultEnemiesPath()));
+        var simulator = new BattleSimulator(new SeededRandomSource(42), new CombatEventCollector());
+        var battle = BattleFactory.CreateSampleBattle(
+            skills,
+            allyCount: 1,
+            enemyCount: 4,
+            passivesById: passives,
+            enemyDefinitionsById: enemyDefinitions);
+
+        var horseBoss = battle.Enemies[0];
+        horseBoss.Progression.UnlockedNodes["horse_boss_summon_fairy_on_hp_tier"] = true;
+        battle.Enemies[1].Progression.UnlockedNodes["horse_boss_summon_fairy_on_hp_tier"] = true;
+        battle.Enemies[1].Health.IsDead = true;
+        battle.Enemies[1].Health.CurrentHp = 0;
+        horseBoss.Health.CurrentHp = 14;
+
+        Assert.True(simulator.TryPrepareActorTurn(battle, horseBoss));
+
+        var spawnedFairy = battle.Enemies[1];
+        Assert.Equal("CorruptedFairy", spawnedFairy.Identity.DisplayName);
+        Assert.False(
+            spawnedFairy.Progression.UnlockedNodes.TryGetValue(
+                "horse_boss_summon_fairy_on_hp_tier",
+                out var hasSummonPassive) && hasSummonPassive);
+    }
+
+    [Fact]
+    public void HorseBoss_KillingAllEnemiesAfterSummons_FinishesWithAllyVictory()
+    {
+        var skills = SampleCombatData.CreateSkills();
+        var passives = SampleCombatData.CreatePassives().ToDictionary(passive => passive.Id);
+        var enemyDefinitions = CombatDataLoader.BuildEnemyDefinitionIndex(
+            CombatDataLoader.LoadEnemies(CombatDataLoader.ResolveDefaultEnemiesPath()));
+        var simulator = new BattleSimulator(new SeededRandomSource(42), new CombatEventCollector());
+        var battle = BattleFactory.CreateSampleBattle(
+            skills,
+            allyCount: 1,
+            enemyCount: 4,
+            passivesById: passives,
+            enemyDefinitionsById: enemyDefinitions);
+
+        var horseBoss = battle.Enemies[0];
+        horseBoss.Progression.UnlockedNodes["horse_boss_summon_fairy_on_hp_tier"] = true;
+        for (var enemyIndex = 1; enemyIndex < battle.Enemies.Count; enemyIndex++)
+        {
+            battle.Enemies[enemyIndex].Health.IsDead = true;
+            battle.Enemies[enemyIndex].Health.CurrentHp = 0;
+        }
+
+        horseBoss.Health.CurrentHp = 14;
+        Assert.True(simulator.TryPrepareActorTurn(battle, horseBoss));
+        horseBoss.Health.CurrentHp = 9;
+        Assert.True(simulator.TryPrepareActorTurn(battle, horseBoss));
+
+        foreach (var enemy in battle.Enemies)
+        {
+            enemy.Health.CurrentHp = 0;
+            enemy.Health.IsDead = true;
+        }
+
+        Assert.False(battle.HasActiveEnemies);
+        Assert.True(battle.IsFinished);
+        Assert.Equal(Side.Allies, battle.Winner);
     }
 
     [Fact]

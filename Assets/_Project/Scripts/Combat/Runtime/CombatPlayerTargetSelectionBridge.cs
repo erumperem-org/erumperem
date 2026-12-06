@@ -1,11 +1,9 @@
 using System;
-using System.Collections.Generic;
 using System.Linq;
 using Game.Core.Domain;
 using Game.Core.Engine;
 using Game.Core.Models;
 using UnityEngine;
-using UnityEngine.EventSystems;
 
 namespace Erumperem.Combat.Runtime
 {
@@ -59,7 +57,6 @@ namespace Erumperem.Combat.Runtime
                     out var capsuleTag,
                     out _))
             {
-                CancelSkillBarSelectionIfClickedOutsideSkillBar(pointerScreenPosition);
                 return;
             }
 
@@ -79,42 +76,6 @@ namespace Erumperem.Combat.Runtime
             }
 
             HandleEnemyClick(hitEnemy);
-        }
-
-        /// <summary>Clique fora da barra de skills (e fora de um combatente) cancela a ação, igual à tecla Q.</summary>
-        private void CancelSkillBarSelectionIfClickedOutsideSkillBar(Vector2 pointerScreenPosition)
-        {
-            if (!_session.HasSkillBarSelectionPendingUse() || IsPointerOverSkillBar(pointerScreenPosition))
-            {
-                return;
-            }
-
-            ClearSkillBarSelection();
-        }
-
-        private static readonly List<RaycastResult> UiRaycastResults = new();
-
-        private static bool IsPointerOverSkillBar(Vector2 pointerScreenPosition)
-        {
-            var eventSystem = EventSystem.current;
-            if (eventSystem == null)
-            {
-                return false;
-            }
-
-            UiRaycastResults.Clear();
-            eventSystem.RaycastAll(new PointerEventData(eventSystem) { position = pointerScreenPosition }, UiRaycastResults);
-            foreach (var result in UiRaycastResults)
-            {
-                if (result.gameObject != null &&
-                    (result.gameObject.GetComponentInParent<CharacterSkillButtonsRowView>() != null ||
-                     result.gameObject.GetComponentInParent<InfinitySkillScroll>() != null))
-                {
-                    return true;
-                }
-            }
-
-            return false;
         }
 
         public void ClearSkillBarSelection()

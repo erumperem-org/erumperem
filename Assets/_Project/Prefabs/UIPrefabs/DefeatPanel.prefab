@@ -666,7 +666,6 @@ GameObject:
   - component: {fileID: 6998080655461220446}
   - component: {fileID: 1715942714818245396}
   - component: {fileID: 5556822986976215937}
-  - component: {fileID: 5617445243732063588}
   m_Layer: 5
   m_Name: yes
   m_TagString: Untagged
@@ -905,7 +904,6 @@ GameObject:
   - component: {fileID: 7936924125810716154}
   - component: {fileID: 2739589459612550394}
   - component: {fileID: 7410687362649872356}
-  - component: {fileID: 4846739547612260836}
   m_Layer: 5
   m_Name: No
   m_TagString: Untagged
@@ -1041,33 +1039,3 @@ MonoBehaviour:
     _disabledEnterEffects: []
     _disabledExitEffects: []
   isDisabled: 0
---- !u!114 &5617445243732063588
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4996011740440165836}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe77452b858b7964a8d0913d3e8dc450, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UIElementSound
-  hoverSound: Hover
-  clickSound: Press
-  dragTickInterval: 0.1
---- !u!114 &4846739547612260836
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 7897896358895649533}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe77452b858b7964a8d0913d3e8dc450, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UIElementSound
-  hoverSound: Hover
-  clickSound: Press
-  dragTickInterval: 0.1

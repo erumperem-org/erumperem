@@ -1,7 +1,6 @@
 using System;
 using System.Collections;
 using DG.Tweening;
-using Game.Core.Domain;
 using UnityEngine;
 
 namespace Erumperem.Combat
@@ -14,8 +13,6 @@ namespace Erumperem.Combat
         [Header("Animator state names (Base Layer)")]
         [SerializeField] private string idleStateName = "Idle";
         [SerializeField] private string attackStateName = "Attack";
-        [Tooltip("Usado para Strong e Strong Special quando o controller tem este estado; senão toca Attack.")]
-        [SerializeField] private string hardAttackStateName = "HardAttack";
         [SerializeField] private string hitTakenStateName = "HitTaken";
         [SerializeField] private string deathStateName = "Death";
 
@@ -39,21 +36,7 @@ namespace Erumperem.Combat
         [SerializeField] private bool destroySpawnedHitVfx = true;
         [SerializeField] private float destroyHitVfxAfterSeconds = 5f;
 
-        [Header("SFX (opcional; vazio = silêncio)")]
-[Tooltip("Toca no início do turno do inimigo, antes do ataque.")]
-[SerializeField] private AudioClip[] idleSfx;
-[SerializeField] private AudioClip[] attackSfx;
-[Tooltip("Strong / Strong Special. Vazio = usa attackSfx.")]
-[SerializeField] private AudioClip[] hardAttackSfx;
-[SerializeField] private AudioClip[] hitTakenSfx;
-[SerializeField] private AudioClip[] deathSfx;
-[Range(0f, 1f)] [SerializeField] private float sfxVolume = 1f;
-[Tooltip("Tempo máximo entre o idle e o som de ataque (usa o tamanho do idle se for menor).")]
-[SerializeField] private float maxIdleToAttackSfxDelaySeconds = 0.8f;
-
-private AudioSource _sfxSource;
-private Coroutine _attackSfxRoutine;
-private Coroutine _attackReturnToIdleRoutine;
+        private Coroutine _attackReturnToIdleRoutine;
         private Coroutine _deathVisualRoutine;
         private Coroutine _hitTakenReturnToIdleRoutine;
         private bool _deathVisualSequenceStarted;
@@ -95,28 +78,9 @@ private Coroutine _attackReturnToIdleRoutine;
             }
         }
 
-        public float ComputeAttackPresentationDurationSeconds(float marginSeconds, SkillRole skillRole = SkillRole.None)
+        public float ComputeAttackPresentationDurationSeconds(float marginSeconds)
         {
-            return Mathf.Max(
-                0.05f,
-                TryResolveClipLengthSeconds(ResolveAttackStateName(skillRole), attackClipLengthFallbackSeconds) + marginSeconds);
-        }
-
-        /// <summary>
-        /// Strong e Strong Special tocam HardAttack quando o Animator tem esse estado; o resto toca Attack.
-        /// </summary>
-        public string ResolveAttackStateName(SkillRole skillRole)
-        {
-            var isHeavyRole = skillRole == SkillRole.Strong || skillRole == SkillRole.StrongSpecial;
-            if (isHeavyRole &&
-                unitAnimator != null &&
-                !string.IsNullOrEmpty(hardAttackStateName) &&
-                unitAnimator.HasState(0, Animator.StringToHash(hardAttackStateName)))
-            {
-                return hardAttackStateName;
-            }
-
-            return attackStateName;
+            return Mathf.Max(0.05f, TryResolveClipLengthSeconds(attackStateName, attackClipLengthFallbackSeconds) + marginSeconds);
         }
 
         public float ComputeHitTakenPresentationDurationSeconds(float marginSeconds)
@@ -129,18 +93,7 @@ private Coroutine _attackReturnToIdleRoutine;
             return Mathf.Max(0.05f, TryResolveClipLengthSeconds(deathStateName, deathClipLengthFallbackSeconds) + marginAfterClipSeconds);
         }
 
-        /// <summary>Clip de morte + margem + punch + encolher, em segundos de velocidade 1x.</summary>
-        public float ComputeDeathVisualSequenceTotalSeconds(float marginAfterClipSeconds)
-        {
-            return ComputeDeathPresentationWaitSeconds(marginAfterClipSeconds) +
-                   deathDespawnPunchDurationSeconds +
-                   deathDespawnScaleDownDurationSeconds;
-        }
-
-        public void NotifyAttackPresentationBegin(
-            float holdAttackStateSeconds,
-            float speedMultiplier = 1f,
-            SkillRole skillRole = SkillRole.None)
+        public void NotifyAttackPresentationBegin(float holdAttackStateSeconds, float speedMultiplier = 1f)
         {
             if (_deathVisualSequenceStarted || unitAnimator == null)
             {
@@ -148,13 +101,8 @@ private Coroutine _attackReturnToIdleRoutine;
             }
 
             StopAttackReturnRoutine();
-            StartAttackSfx(skillRole, speedMultiplier);
             SetPlaybackSpeed(speedMultiplier);
-            unitAnimator.CrossFade(
-                ResolveAttackStateName(skillRole),
-                crossFadeSeconds / Mathf.Max(0.1f, speedMultiplier),
-                0,
-                0f);
+            unitAnimator.CrossFade(attackStateName, crossFadeSeconds / Mathf.Max(0.1f, speedMultiplier), 0, 0f);
             _attackReturnToIdleRoutine = StartCoroutine(AttackHoldThenIdleRoutine(holdAttackStateSeconds));
         }
 
@@ -166,7 +114,6 @@ private Coroutine _attackReturnToIdleRoutine;
             }
 
             StopHitTakenReturnRoutine();
-            PlaySfx(hitTakenSfx);
             SpawnHitTakenVfx();
             SetPlaybackSpeed(speedMultiplier);
             unitAnimator.CrossFade(hitTakenStateName, crossFadeSeconds / Mathf.Max(0.1f, speedMultiplier), 0, 0f);
@@ -190,7 +137,6 @@ private Coroutine _attackReturnToIdleRoutine;
 
             _deathVisualSequenceStarted = true;
             StopAttackReturnRoutine();
-            PlaySfx(deathSfx);
             SetPlaybackSpeed(speedMultiplier);
             unitAnimator.CrossFade(deathStateName, crossFadeSeconds / Mathf.Max(0.1f, speedMultiplier), 0, 0f);
             var waitSeconds = (ComputeDeathPresentationWaitSeconds(marginAfterClipSeconds)) / Mathf.Max(0.1f, speedMultiplier);
@@ -200,63 +146,11 @@ private Coroutine _attackReturnToIdleRoutine;
         private void StopPresentationCoroutines()
         {
             StopAttackReturnRoutine();
-            if (_attackSfxRoutine != null)
-            {
-                StopCoroutine(_attackSfxRoutine);
-                _attackSfxRoutine = null;
-            }
             if (_deathVisualRoutine != null)
             {
                 StopCoroutine(_deathVisualRoutine);
                 _deathVisualRoutine = null;
             }
-        }
-
-        private void StartAttackSfx(SkillRole skillRole, float speedMultiplier)
-        {
-            if (_attackSfxRoutine != null)
-            {
-                StopCoroutine(_attackSfxRoutine);
-            }
-
-            _attackSfxRoutine = StartCoroutine(AttackSfxRoutine(skillRole, speedMultiplier));
-        }
-
-        private IEnumerator AttackSfxRoutine(SkillRole skillRole, float speedMultiplier)
-        {
-            var idleClip = PlaySfx(idleSfx);
-            if (idleClip != null)
-            {
-                var delay = Mathf.Min(idleClip.length, maxIdleToAttackSfxDelaySeconds);
-                yield return new WaitForSeconds(delay / Mathf.Max(0.1f, speedMultiplier));
-            }
-
-            var heavy = ResolveAttackStateName(skillRole) == hardAttackStateName &&
-                        hardAttackSfx != null && hardAttackSfx.Length > 0;
-            PlaySfx(heavy ? hardAttackSfx : attackSfx);
-            _attackSfxRoutine = null;
-        }
-
-        private AudioClip PlaySfx(AudioClip[] clips)
-        {
-            if (clips == null || clips.Length == 0) return null;
-
-            var clip = clips[UnityEngine.Random.Range(0, clips.Length)];
-            if (clip == null) return null;
-
-            if (_sfxSource == null)
-            {
-                _sfxSource = gameObject.AddComponent<AudioSource>();
-                _sfxSource.playOnAwake = false;
-                _sfxSource.spatialBlend = 0f;
-                if (AudioManager.instance != null && AudioManager.instance.sfxSource != null)
-                {
-                    _sfxSource.outputAudioMixerGroup = AudioManager.instance.sfxSource.outputAudioMixerGroup;
-                }
-            }
-
-            _sfxSource.PlayOneShot(clip, sfxVolume);
-            return clip;
         }
 
         private void StopAttackReturnRoutine()
