@@ -635,7 +635,6 @@ RectTransform:
   m_Children:
   - {fileID: 5744488679578545417}
   - {fileID: 6396692098929225944}
-  - {fileID: 5834441188561257374}
   - {fileID: 1866583159832553456}
   - {fileID: 2166998810720547743}
   - {fileID: 8224962685311334947}
@@ -745,6 +744,7 @@ MonoBehaviour:
   cancelTarget: {fileID: 0}
   wrapNavigation: 1
   navigationPriority: 0
+  additionalPageGroups: []
 --- !u!114 &5795248073159493429
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9284,6 +9284,7 @@ RectTransform:
   - {fileID: 8617022353974271619}
   - {fileID: 3837115228070917373}
   - {fileID: 7686886727058023788}
+  - {fileID: 5834441188561257374}
   m_Father: {fileID: 7937064299157103423}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.27264586, y: 0.8981477}
@@ -20673,7 +20674,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 146562629593602736}
   m_Direction: 2
   m_Value: 1.0000006
-  m_Size: 0.4580521
+  m_Size: 0.45805207
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -21106,6 +21107,7 @@ GameObject:
   - component: {fileID: 587227627813494779}
   - component: {fileID: 4660510410941664239}
   - component: {fileID: 4464734585712978792}
+  - component: {fileID: 2341606843334605839}
   m_Layer: 5
   m_Name: BtnRestoreSettingsDefaults
   m_TagString: Untagged
@@ -21126,13 +21128,13 @@ RectTransform:
   m_ConstrainProportionsScale: 0
   m_Children:
   - {fileID: 5777867635687847046}
-  m_Father: {fileID: 7937064299157103423}
+  m_Father: {fileID: 1866583159832553456}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.71500003, y: 0.15448971}
-  m_AnchorMax: {x: 0.71500003, y: 0.15448971}
-  m_AnchoredPosition: {x: -335.14, y: 0}
+  m_AnchorMin: {x: 0, y: 0}
+  m_AnchorMax: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 217.06299, y: 61.59198}
-  m_Pivot: {x: 0, y: 0.5}
+  m_Pivot: {x: 1, y: 0.5}
 --- !u!222 &5806725207125067829
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -21242,6 +21244,36 @@ CanvasGroup:
   m_Interactable: 0
   m_BlocksRaycasts: 0
   m_IgnoreParentGroups: 0
+--- !u!114 &2341606843334605839
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6748881043995529119}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fdd008c10a152e24ea23e2d24ad38dad, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::ChangePanelButtonController
+  uiButtonModel:
+    panelToOpen: {fileID: 0}
+    panelToHide: {fileID: 0}
+  uiButtonView:
+    _defaultEnterEffects: []
+    _defaultExitEffects: []
+    _hoverEnterEffects:
+    - {fileID: 11400000, guid: b4e519ca65770ab42b9057e8fe8af045, type: 2}
+    _hoverExitEffects:
+    - {fileID: 11400000, guid: 4c1ebc9f27a2b2a43b8622fb2c1dfafe, type: 2}
+    _pressedEnterEffects: []
+    _pressedExitEffects: []
+    _disabledEnterEffects: []
+    _disabledExitEffects: []
+  isDisabled: 0
+  panelTransition: {fileID: 0}
+  useCloseTransition: 0
+  panelToOpenName: 
 --- !u!1 &6753180783617204206
 GameObject:
   m_ObjectHideFlags: 0
@@ -28511,12 +28543,12 @@ MonoBehaviour:
   m_fontSizeMax: 72
   m_fontStyle: 1
   m_HorizontalAlignment: 1
-  m_VerticalAlignment: 512
+  m_VerticalAlignment: 256
   m_textAlignment: 65535
   m_characterSpacing: 0
   m_characterHorizontalScale: 1
   m_wordSpacing: 0
-  m_lineSpacing: 0
+  m_lineSpacing: -32.81
   m_lineSpacingMax: 0
   m_paragraphSpacing: 0
   m_charWidthMaxAdj: 0
