@@ -10,8 +10,8 @@ namespace Core.Inventory.UI.ItemUse
     /// <summary>
     /// State machine of the item-use flow (no visuals — see ItemUseFlowView):
     ///
-    ///   click slot → [SelectingTarget] → pick character → [AwaitingConfirmation] → Confirm
-    ///                      (skipped for items that need no target)
+    ///   Use → effect applied → [ShowingResult] → close          (items that need no target)
+    ///   Use → [SelectingTarget] → pick character → [AwaitingConfirmation] → Confirm → [ShowingResult]
     ///   Cancel is valid at any step. Clicking another slot restarts with that item.
     ///
     /// Accumulates an <see cref="ItemUseContext"/>. On Confirm it re-checks
@@ -61,7 +61,10 @@ namespace Core.Inventory.UI.ItemUse
             Context.SetItem(source, slotIndex, item);
             AttachSource(source);
 
-            SetStep(Context.RequiresTarget ? ItemUseStep.SelectingTarget : ItemUseStep.AwaitingConfirmation);
+            if (Context.RequiresTarget)
+                SetStep(ItemUseStep.SelectingTarget);
+            else
+                UseItem();
         }
 
         /// <summary>Step 2 — the "which character" button. Returns false (and raises OnRejected) if the item can't be applied to it.</summary>
@@ -95,6 +98,11 @@ namespace Core.Inventory.UI.ItemUse
         {
             if (Step != ItemUseStep.AwaitingConfirmation || !Context.IsReadyToConfirm) return;
 
+            UseItem();
+        }
+
+        private void UseItem()
+        {
             var source = Context.Source;
             int slotIndex = Context.SlotIndex;
             var item = Context.Item;
@@ -121,18 +129,35 @@ namespace Core.Inventory.UI.ItemUse
 
             DetachSource(); // our own removal below must not abort the flow
 
+            string message = $"{item.DisplayName} used.";
+            bool used = true;
+
             if (targeted != null)
                 targeted.ExecuteItemEffect(target);
+            else if (item is ItemDefinition definition)
+                used = definition.TryUse(out message);
             else
                 item.ExecuteItemEffect();
+
+            if (!used)
+            {
+                ShowResult(message); // nothing was applied: the item is kept
+                return;
+            }
 
             int removed = source.TryRemoveFromSlot(slotIndex, item, 1);
             if (removed <= 0)
                 Log(LogLevel.Error, $"Effect of '{item.StorageableId}' executed but the item could not be removed from slot {slotIndex} of '{source.name}'.");
 
             var result = new ItemUseResult(source, slotIndex, item, target);
-            ResetFlow();
+            ShowResult(message);
             OnCompleted?.Invoke(result);
+        }
+
+        private void ShowResult(string message)
+        {
+            Context.SetResult(message);
+            SetStep(ItemUseStep.ShowingResult);
         }
 
         /// <summary>Cancel — valid at any step.</summary>
@@ -140,8 +165,9 @@ namespace Core.Inventory.UI.ItemUse
         {
             if (Step == ItemUseStep.Idle) return;
 
+            bool wasShowingResult = Step == ItemUseStep.ShowingResult;
             ResetFlow();
-            OnCancelled?.Invoke();
+            if (!wasShowingResult) OnCancelled?.Invoke();
         }
 
         // ── Internals ────────────────────────────────────────────────

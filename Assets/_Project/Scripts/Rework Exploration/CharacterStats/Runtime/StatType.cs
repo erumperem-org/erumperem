@@ -9,6 +9,9 @@ namespace Core.CharacterStats
     {
         Health,
         Defense,
-        Critical
+        Critical,
+
+        /// <summary>Fraction of damage dealt that heals the attacker. Has no base value; only exists in combat.</summary>
+        LifeSteal
     }
 }

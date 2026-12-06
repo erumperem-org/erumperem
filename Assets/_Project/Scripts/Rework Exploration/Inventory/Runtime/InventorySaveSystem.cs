@@ -1,8 +1,6 @@
 using System;
-using System.Collections.Concurrent;
+using System.Collections.Generic;
 using System.IO;
-using System.Threading;
-using System.Threading.Tasks;
 using Services.DebugUtilities;
 using UnityEngine;
 using Core.Exploration.Items;
@@ -16,21 +14,38 @@ namespace Core.Inventory
     /// are independent). The file lives inside the currently selected
     /// save slot's directory (SaveSlotAccess.Data.SlotDirectory), the same
     /// way SceneObjectAllocationSaveSystem resolves its path.
+    /// Loads when the scene starts and saves on every change, so the items
+    /// survive scene changes (Overworld ↔ Combat). I/O is synchronous on
+    /// purpose: the file is tiny and the next scene must never read a
+    /// half-written save.
     /// </summary>
     public sealed class InventorySaveSystem : MonoBehaviour
     {
         private const string DefaultFileName = "inventory_default.json";
         private const string LosableFileName = "inventory_losable.json";
         private const string PermanentFileName = "inventory_permanent.json";
-        private const int FileWriteMaxAttempts = 5;
-        private const int FileWriteRetryDelayMilliseconds = 25;
-
-        private static readonly ConcurrentDictionary<string, SemaphoreSlim> FileWriteLocks =
-            new(StringComparer.OrdinalIgnoreCase);
 
         [SerializeField] private InventorySystem _inventory;
         [SerializeField] private NewItemRegistry _NewItemRegistry;
         [SerializeField] private string _fileName = DefaultFileName;
+
+        private bool _loaded;
+
+        private void Start()
+        {
+            if (!_loaded) Load();
+            if (_inventory != null) _inventory.OnInventoryChanged += HandleInventoryChanged;
+        }
+
+        private void OnDestroy()
+        {
+            if (_inventory != null) _inventory.OnInventoryChanged -= HandleInventoryChanged;
+        }
+
+        private void HandleInventoryChanged(InventorySlotChangedEventArgs args)
+        {
+            if (args.ChangeType != InventoryChangeType.Restored) SaveAsync();
+        }
 
         // ── Path resolution (slot-based) ─────────────────────────────
 
@@ -60,9 +75,11 @@ namespace Core.Inventory
 
         // ── Public API ───────────────────────────────────────────────
 
-        public async void SaveAsync()
+        /// <summary>Name kept because scene UnityEvents call it; the write itself is synchronous.</summary>
+        public void SaveAsync()
         {
-            if (!Validate())
+            // Before the load the inventory is empty: saving it would erase the player's items.
+            if (!Validate() || !_loaded)
             {
                 return;
             }
@@ -94,7 +111,7 @@ namespace Core.Inventory
 
             try
             {
-                await WriteTextWithRetryAsync(destinationPath, json);
+                WriteTextAtomically(destinationPath, json);
                 Log(LogLevel.Debug, $"Inventory saved to '{destinationPath}'.");
             }
             catch (Exception exception)
@@ -103,7 +120,7 @@ namespace Core.Inventory
             }
         }
 
-        public async Task LoadAsync()
+        public void Load()
         {
             if (!Validate())
             {
@@ -116,6 +133,8 @@ namespace Core.Inventory
                 return; // error already logged by GetSavePath
             }
 
+            _loaded = true;
+
             if (!File.Exists(sourcePath))
             {
                 Log(LogLevel.Debug, "No inventory save found — keeping current state.");
@@ -124,7 +143,7 @@ namespace Core.Inventory
 
             try
             {
-                string json = await ReadTextWithRetryAsync(sourcePath);
+                string json = File.ReadAllText(sourcePath);
                 var data = JsonUtility.FromJson<InventorySaveData>(json);
 
                 if (data.Size != _inventory.Size)
@@ -133,6 +152,7 @@ namespace Core.Inventory
                         $"Saved size ({data.Size}) differs from current ({_inventory.Size}) — loading anyway.");
                 }
 
+                var entries = new List<(IIITem item, int quantity)>();
                 foreach (var entry in data.Slots)
                 {
                     var item = _NewItemRegistry.Resolve(entry.StorageableId);
@@ -142,8 +162,10 @@ namespace Core.Inventory
                         continue;
                     }
 
-                    _inventory.AddAsMuchAsPossible(item, entry.Quantity);
+                    entries.Add((item, entry.Quantity));
                 }
+
+                _inventory.RestoreState(entries);
 
                 Log(LogLevel.Debug, $"Inventory loaded: {data.Slots.Count} entrie(s).");
             }
@@ -207,71 +229,7 @@ namespace Core.Inventory
 
         // ── File I/O ─────────────────────────────────────────────────
 
-        private static async Task WriteTextWithRetryAsync(string destinationPath, string content)
-        {
-            var fileWriteLock = GetFileWriteLock(destinationPath);
-            await fileWriteLock.WaitAsync();
-
-            try
-            {
-                for (var attemptIndex = 0; attemptIndex < FileWriteMaxAttempts; attemptIndex++)
-                {
-                    try
-                    {
-                        await WriteTextAtomicallyAsync(destinationPath, content);
-                        return;
-                    }
-                    catch (IOException ioException) when (IsSharingViolation(ioException))
-                    {
-                        if (attemptIndex >= FileWriteMaxAttempts - 1)
-                        {
-                            throw;
-                        }
-
-                        await Task.Delay(FileWriteRetryDelayMilliseconds * (attemptIndex + 1));
-                    }
-                }
-            }
-            finally
-            {
-                fileWriteLock.Release();
-            }
-        }
-
-        private static async Task<string> ReadTextWithRetryAsync(string sourcePath)
-        {
-            var fileWriteLock = GetFileWriteLock(sourcePath);
-            await fileWriteLock.WaitAsync();
-
-            try
-            {
-                for (var attemptIndex = 0; attemptIndex < FileWriteMaxAttempts; attemptIndex++)
-                {
-                    try
-                    {
-                        return await File.ReadAllTextAsync(sourcePath);
-                    }
-                    catch (IOException ioException) when (IsSharingViolation(ioException))
-                    {
-                        if (attemptIndex >= FileWriteMaxAttempts - 1)
-                        {
-                            throw;
-                        }
-
-                        await Task.Delay(FileWriteRetryDelayMilliseconds * (attemptIndex + 1));
-                    }
-                }
-
-                throw new IOException(
-                    $"Failed to read '{sourcePath}' after {FileWriteMaxAttempts} attempt(s).");
-            }
-            finally
-            {
-                fileWriteLock.Release();
-            }
-        }
-
-        private static async Task WriteTextAtomicallyAsync(string destinationPath, string content)
+        private static void WriteTextAtomically(string destinationPath, string content)
         {
             var directoryPath = Path.GetDirectoryName(destinationPath);
             if (!string.IsNullOrWhiteSpace(directoryPath))
@@ -280,7 +238,7 @@ namespace Core.Inventory
             }
 
             var temporaryPath = destinationPath + ".tmp";
-            await File.WriteAllTextAsync(temporaryPath, content);
+            File.WriteAllText(temporaryPath, content);
 
             if (File.Exists(destinationPath))
             {
@@ -288,18 +246,6 @@ namespace Core.Inventory
             }
 
             File.Move(temporaryPath, destinationPath);
-        }
-
-        private static SemaphoreSlim GetFileWriteLock(string filePath)
-        {
-            return FileWriteLocks.GetOrAdd(filePath, _ => new SemaphoreSlim(1, 1));
-        }
-
-        private static bool IsSharingViolation(IOException ioException)
-        {
-            const int sharingViolationHResult = unchecked((int)0x80070020);
-            return ioException.HResult == sharingViolationHResult
-                || ioException.Message.IndexOf("Sharing violation", StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
         // ── Validation ───────────────────────────────────────────────

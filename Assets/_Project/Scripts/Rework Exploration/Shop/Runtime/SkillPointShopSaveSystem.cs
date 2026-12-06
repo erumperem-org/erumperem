@@ -1,15 +1,13 @@
 using System;
 using System.IO;
-using System.Threading.Tasks;
 using Services.DebugUtilities;
 using UnityEngine;
 
 namespace Core.Shop
 {
     /// <summary>
-    /// Persists/restores a SkillLevelUpShopButton's tier progression.
-    /// Different from ItemShopButton (which is stateless), this button's
-    /// progress must survive across sessions to remain coherent.
+    /// Exports a SkillLevelUpShopButton's tier index. The index is derived from
+    /// PlayerProgressionService (which persists the level), so it is never loaded back.
     /// </summary>
     public sealed class SkillLevelUpShopSaveSystem : MonoBehaviour
     {
@@ -37,28 +35,6 @@ namespace Core.Shop
             catch (Exception ex)
             {
                 Log(LogLevel.Error, $"Failed to save: {ex.Message}");
-            }
-        }
-
-        public async Task LoadAsync()
-        {
-            if (_button == null)
-            {
-                Log(LogLevel.Debug, "SkillLevelUpShopButton not assigned — save ignorado.");
-                return;
-            }
-            if (!File.Exists(FullPath)) { Log(LogLevel.Debug, "No save found — starting at tier 0."); return; }
-
-            try
-            {
-                string json = await File.ReadAllTextAsync(FullPath);
-                var data = JsonUtility.FromJson<SkillLevelUpShopSaveData>(json);
-                _button.RestoreState(data.GlobalTierIndex);
-                Log(LogLevel.Debug, $"State restored: tier {data.GlobalTierIndex}.");
-            }
-            catch (Exception ex)
-            {
-                Log(LogLevel.Error, $"Failed to load: {ex.Message}");
             }
         }
 

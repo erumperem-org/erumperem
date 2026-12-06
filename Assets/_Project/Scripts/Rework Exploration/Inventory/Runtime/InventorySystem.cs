@@ -24,6 +24,7 @@ namespace Core.Inventory
         [SerializeField] private Color _inventoryColor = Color.white;
 
         private InventorySlot[] _slots;
+        private bool _isRestoring;
 
         public event Action<InventorySlotChangedEventArgs> OnInventoryChanged;
 
@@ -331,6 +332,30 @@ namespace Core.Inventory
             }
         }
 
+        /// <summary>
+        /// Replaces the whole content with loaded data. Raises a single
+        /// <see cref="InventoryChangeType.Restored"/> event, so views refresh but
+        /// the loot feed does not announce the items as new.
+        /// </summary>
+        public void RestoreState(IEnumerable<(IIITem item, int quantity)> entries)
+        {
+            EnsureAllocated();
+            Array.Clear(_slots, 0, _slots.Length);
+
+            _isRestoring = true;
+            try
+            {
+                foreach (var (item, quantity) in entries)
+                    AddAsMuchAsPossible(item, quantity);
+            }
+            finally
+            {
+                _isRestoring = false;
+            }
+
+            RaiseChanged(null, 0, InventoryChangeType.Restored);
+        }
+
         // ── Helpers ──────────────────────────────────────────────────
 
         private static bool SameItem(IIITem a, IIITem b) =>
@@ -348,11 +373,17 @@ namespace Core.Inventory
             return Mathf.Max(0, Mathf.Min(amount, max - current));
         }
 
-        private void RaiseChanged(IIITem item, int quantity, InventoryChangeType type) =>
+        private void RaiseChanged(IIITem item, int quantity, InventoryChangeType type)
+        {
+            if (_isRestoring) return;
             OnInventoryChanged?.Invoke(new InventorySlotChangedEventArgs(item, quantity, _inventoryColor, type));
+        }
 
-        private void RaiseOverflow(IIITem item, int requested, int accepted) =>
+        private void RaiseOverflow(IIITem item, int requested, int accepted)
+        {
+            if (_isRestoring) return;
             OnItemRejected?.Invoke(new InventoryOverflowEventArgs(item, requested, accepted, _inventoryColor));
+        }
 
         private void Log(LogLevel level, string msg) =>
             LoggerService.PrintLogMessage(level, $"[InventorySystem:{gameObject.name}] {msg}", LogCategory.Inventory);

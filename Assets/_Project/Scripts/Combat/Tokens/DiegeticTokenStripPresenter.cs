@@ -17,6 +17,7 @@ namespace Erumperem.Combat.Tokens
 
         private readonly Dictionary<TokenType, DiegeticTokenIconSlot> _slotsByTokenType = new();
         private readonly Dictionary<DotType, DiegeticTokenIconSlot> _slotsByDotType = new();
+        private readonly List<DiegeticTokenIconSlot> _itemSlots = new();
         private CombatPrototypeController _combatSession;
         private string _combatantId = "";
 
@@ -197,10 +198,50 @@ namespace Erumperem.Combat.Tokens
                         combatant.Dots.ActiveDots));
             }
 
+            anyVisible |= RefreshItemSlots(combatant);
+
             if (!anyVisible)
             {
                 SetStripVisible(false);
             }
+        }
+
+        /// <summary>One cell per consumable item active in this battle (party members only).</summary>
+        private bool RefreshItemSlots(Combatant combatant)
+        {
+            if (combatant.Identity.Faction != Faction.Player || stripContentRoot == null || tokenIconSlotPrefab == null)
+            {
+                return false;
+            }
+
+            var activeItems = CombatConsumableItems.ActiveItems;
+            while (_itemSlots.Count < activeItems.Count)
+            {
+                _itemSlots.Add(Instantiate(tokenIconSlotPrefab, stripContentRoot));
+            }
+
+            for (var itemIndex = 0; itemIndex < _itemSlots.Count; itemIndex++)
+            {
+                var slot = _itemSlots[itemIndex];
+                var isActive = itemIndex < activeItems.Count;
+                slot.SetCellActive(isActive);
+                if (!isActive)
+                {
+                    continue;
+                }
+
+                var activeItem = activeItems[itemIndex];
+                slot.name = activeItem.SlotName;
+                slot.ApplyVisual(
+                    activeItem.Icon,
+                    Color.white,
+                    Color.white,
+                    activeItem.Stacks,
+                    showBackgroundTint: true,
+                    authoredHoverDescription: activeItem.Description);
+            }
+
+            return activeItems.Count > 0;
         }
 
         /// <summary>

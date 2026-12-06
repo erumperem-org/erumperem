@@ -18,6 +18,9 @@ namespace Core.Inventory.UI.ItemUse
         public IIITem Item { get; private set; }
         public AllyCharacterStatDefinition Target { get; private set; }
 
+        /// <summary>What happened when the item was used; only set while the result is shown.</summary>
+        public string ResultMessage { get; private set; }
+
         public bool HasItem => Item != null && Source != null && SlotIndex >= 0;
         public bool HasTarget => Target != null;
 
@@ -35,11 +38,14 @@ namespace Core.Inventory.UI.ItemUse
             SlotIndex = slotIndex;
             Item = item;
             Target = null;
+            ResultMessage = null;
         }
 
         public void SetTarget(AllyCharacterStatDefinition target) => Target = target;
 
         public void ClearTarget() => Target = null;
+
+        public void SetResult(string message) => ResultMessage = message;
 
         public void Clear()
         {
@@ -47,6 +53,7 @@ namespace Core.Inventory.UI.ItemUse
             SlotIndex = -1;
             Item = null;
             Target = null;
+            ResultMessage = null;
         }
     }
 }

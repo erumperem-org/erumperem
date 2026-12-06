@@ -15,16 +15,13 @@ namespace Core.Shop.Editor
 
             if (!Application.isPlaying)
             {
-                EditorGUILayout.HelpBox("Enter Play Mode to test save/load/delete.", MessageType.Info);
+                EditorGUILayout.HelpBox("Enter Play Mode to test save/delete.", MessageType.Info);
                 return;
             }
 
             EditorGUILayout.Space();
             if (GUILayout.Button("Save State"))
                 saveSystem.SaveAsync();
-
-            if (GUILayout.Button("Load State"))
-                _ = saveSystem.LoadAsync();
 
             EditorGUILayout.Space();
             if (GUILayout.Button("Delete Save"))

@@ -44,8 +44,13 @@ namespace Core.Inventory.UI.ItemUse
         [SerializeField] private Button _cancelButton;
         [SerializeField] private TMP_Text _feedbackText;
 
+        private TMP_Text _cancelLabel;
+        private string _cancelLabelText;
+
         private void Awake()
         {
+            CacheCancelLabel();
+
             if (_root != null && (_controller == null || _controller.Step == ItemUseStep.Idle))
             {
                 _root.SetActive(false);
@@ -80,16 +85,30 @@ namespace Core.Inventory.UI.ItemUse
             if (_changeTargetButton != null) _changeTargetButton.onClick.RemoveListener(_controller.ChangeTarget);
         }
 
+        private void CacheCancelLabel()
+        {
+            if (_cancelLabel != null || _cancelButton == null) return;
+
+            _cancelLabel = _cancelButton.GetComponentInChildren<TMP_Text>(true);
+            _cancelLabelText = _cancelLabel != null ? _cancelLabel.text : string.Empty;
+        }
+
         private void HandleStepChanged(ItemUseStep step, ItemUseContext context)
         {
             bool active = step != ItemUseStep.Idle;
+            bool showingResult = step == ItemUseStep.ShowingResult;
 
             SetRootActive(active);
             if (_targetPanel != null) _targetPanel.SetActive(step == ItemUseStep.SelectingTarget);
-            if (_confirmPanel != null) _confirmPanel.SetActive(step == ItemUseStep.AwaitingConfirmation);
+            if (_confirmPanel != null) _confirmPanel.SetActive(step == ItemUseStep.AwaitingConfirmation || showingResult);
             if (_cancelButton != null) _cancelButton.interactable = active;
-            if (_confirmButton != null) _confirmButton.interactable = step == ItemUseStep.AwaitingConfirmation;
-            if (_changeTargetButton != null) _changeTargetButton.gameObject.SetActive(active && context.RequiresTarget);
+            if (_cancelLabel != null && active) _cancelLabel.text = showingResult ? "Close" : _cancelLabelText;
+            if (_confirmButton != null)
+            {
+                _confirmButton.gameObject.SetActive(!showingResult);
+                _confirmButton.interactable = step == ItemUseStep.AwaitingConfirmation;
+            }
+            if (_changeTargetButton != null) _changeTargetButton.gameObject.SetActive(active && !showingResult && context.RequiresTarget);
 
             if (!active)
             {
@@ -110,6 +129,11 @@ namespace Core.Inventory.UI.ItemUse
                 case ItemUseStep.AwaitingConfirmation:
                     SetStepText("Confirm");
                     RefreshConfirmText(context);
+                    break;
+
+                case ItemUseStep.ShowingResult:
+                    SetStepText(string.Empty);
+                    if (_confirmText != null) _confirmText.text = context.ResultMessage;
                     break;
             }
         }

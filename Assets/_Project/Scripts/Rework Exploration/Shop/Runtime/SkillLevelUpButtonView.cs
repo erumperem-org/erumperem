@@ -1,3 +1,4 @@
+using Erumperem.Progression;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -21,6 +22,8 @@ namespace Core.Shop.UI
         [SerializeField] private Image _icon;
         [SerializeField] private Button _button;
 
+        private PlayerProgressionService _progression;
+
         private void Reset() => _button = GetComponent<Button>();
 
         private void Awake()
@@ -34,6 +37,14 @@ namespace Core.Shop.UI
             _shopButton.OnPurchaseSucceeded += RefreshUI;
             _shopButton.OnPurchaseFailed += RefreshUI;
             _shopButton.OnExhausted += RefreshUI;
+            SubscribeToProgression();
+            RefreshUI();
+        }
+
+        // No primeiro OnEnable da cena o PlayerProgressionService pode ainda não ter carregado o nível.
+        private void Start()
+        {
+            SubscribeToProgression();
             RefreshUI();
         }
 
@@ -42,7 +53,23 @@ namespace Core.Shop.UI
             _shopButton.OnPurchaseSucceeded -= RefreshUI;
             _shopButton.OnPurchaseFailed -= RefreshUI;
             _shopButton.OnExhausted -= RefreshUI;
+            UnsubscribeFromProgression();
         }
+
+        private void SubscribeToProgression()
+        {
+            UnsubscribeFromProgression();
+            _progression = _shopButton.Progression;
+            if (_progression != null) _progression.OnUnlockedNodesChanged += HandleProgressionChanged;
+        }
+
+        private void UnsubscribeFromProgression()
+        {
+            if (_progression != null) _progression.OnUnlockedNodesChanged -= HandleProgressionChanged;
+            _progression = null;
+        }
+
+        private void HandleProgressionChanged(string _) => RefreshUI();
 
         private void OnDestroy() => _button.onClick.RemoveListener(OnClick);
 
@@ -58,7 +85,7 @@ namespace Core.Shop.UI
                     _priceText.text = "MAX";
 
                 if (_levelText)
-                    _levelText.text = $"Level {_shopButton.MaxLevel}/{_shopButton.MaxLevel}";
+                    _levelText.text = $"Level {_shopButton.CurrentLevel}/{_shopButton.MaxLevel}";
 
                 if (_icon)
                 {
