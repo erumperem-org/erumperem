@@ -128,8 +128,8 @@ public sealed class MatsudaSupportTreePassiveTests
         var before = enemy.Health.CurrentHp;
         Resolve(battle, SoundStrike, matsuda, enemy, new HitNoCritRandom());
         var dealt = before - enemy.Health.CurrentHp;
-        Assert.Equal(4, dealt);
-        Assert.Equal(22, matsuda.Health.CurrentHp);
+        Assert.Equal(8, dealt);
+        Assert.Equal(24, matsuda.Health.CurrentHp);
     }
 
     [Fact]

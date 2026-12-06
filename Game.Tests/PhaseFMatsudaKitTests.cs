@@ -13,17 +13,15 @@ namespace Game.Tests;
 
 public sealed class PhaseFMatsudaKitTests
 {
-    private const int CatalogSoundStrikeDamageMinimum = 4;
-    private const int CatalogSoundStrikeDamageMaximum = 8;
+    private const int CatalogSoundStrikeDamageMinimum = 8;
+    private const int CatalogSoundStrikeDamageMaximum = 16;
     private const int HealingVoiceMinimum = 5;
     private const int HealingVoiceMaximum = 10;
     private const int LeaderExtraDebuffStacks = 1;
     private const int CatalogScreamVulnerabilityStacks = 2;
-    private const double CorruptionTier1TokenEfficiency = 0.25;
-    private const double CorruptionTier1BasicProcChance = 0.05;
     private const double HealingVoiceEffectivenessBonus = 0.5;
     private const int MatsudaAllyMaxHitPoints = 70;
-    private const double MatsudaAllyDefenseChance = 0.12;
+    private const double MatsudaAllyDefenseChance = 0.17;
     private const double MatsudaAllyCritChance = 0.01;
 
     [Fact]
@@ -142,39 +140,6 @@ public sealed class PhaseFMatsudaKitTests
         ResolveSkillWithoutCrit(battle, inspirationalSong, leader, leader);
         Assert.Equal(3, leader.Tokens.GetStacks(TokenType.Strength));
         Assert.Equal(3, companion.Tokens.GetStacks(TokenType.Strength));
-    }
-
-    [Fact]
-    public void CorruptionTier1_HasTokenEfficiencyAndBasicProcChance()
-    {
-        var passives = LoadMatsudaPassives("matsuda_corruption_tier1_passive1");
-        var corruptionPassive = passives["matsuda_corruption_tier1_passive1"];
-        Assert.Equal(1, corruptionPassive.CorruptionMinTier);
-        Assert.Contains(
-            corruptionPassive.Effects,
-            effect =>
-                effect.Operation == PassiveEffectOperationKind.TokenStatChange && effect.StatChangeTarget == PassiveStatChangeTarget.AppliedByOwner &&
-                effect.Magnitude == CorruptionTier1TokenEfficiency);
-        Assert.Contains(
-            corruptionPassive.Effects,
-            effect =>
-                effect.Operation == PassiveEffectOperationKind.CastSkill &&
-                effect.SkillId == "matsuda_innate_active1" &&
-                effect.ChanceToTrigger == CorruptionTier1BasicProcChance);
-
-        var smack = CreateFixedDamageSkill("phase_f_corruption_smack", 10);
-        var battle = CreateMatsudaBattle(
-            [smack],
-            allySkillIds: [smack.Id],
-            passivesById: passives,
-            unlockPassiveIds: ["matsuda_corruption_tier1_passive1"],
-            corruptionValue: CorruptionRules.Tier0UpperInclusive + 1);
-        var matsuda = battle.Allies[0];
-        matsuda.Tokens.Add(TokenType.Strength, 2, matsuda.Identity.Id);
-        Assert.Equal(
-            1.0 + CorruptionTier1TokenEfficiency,
-            PassiveDataDrivenEngine.GetTokenEfficiencyMultiplier(battle, matsuda, TokenType.Strength),
-            5);
     }
 
     [Fact]

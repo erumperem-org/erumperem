@@ -3525,11 +3525,11 @@ RectTransform:
   - {fileID: 2903497218178466833}
   - {fileID: 8233872340251891144}
   - {fileID: 348700011564533842}
+  - {fileID: 4419913489270648090}
   - {fileID: 4046634206538601273}
   - {fileID: 41365192339300299}
   - {fileID: 2523855291726579156}
   - {fileID: 6230308325923952085}
-  - {fileID: 4419913489270648090}
   - {fileID: 1205838946283986526}
   - {fileID: 6433511168881773353}
   - {fileID: 6447359755779707199}
@@ -6655,6 +6655,11 @@ MonoBehaviour:
   - {fileID: 0}
   - {fileID: 0}
   corruptionTierHoverLabel: {fileID: 0}
+  tierMarkHoverPanelPrefabs:
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
+  - {fileID: 0}
 --- !u!1 &5166286863666919413
 GameObject:
   m_ObjectHideFlags: 0
@@ -13931,10 +13936,6 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 8388951779318037253}
     m_Modifications:
-    - target: {fileID: 41951355295360841, guid: c0b602d37e8b25644b7f45de886d814a, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: 6.326172
-      objectReference: {fileID: 0}
     - target: {fileID: 306661233892189934, guid: c0b602d37e8b25644b7f45de886d814a, type: 3}
       propertyPath: m_Softness.x
       value: 1114
@@ -14350,10 +14351,6 @@ PrefabInstance:
     - target: {fileID: 3309334183474421316, guid: c0b602d37e8b25644b7f45de886d814a, type: 3}
       propertyPath: m_Color.a
       value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 3686893480357048422, guid: c0b602d37e8b25644b7f45de886d814a, type: 3}
-      propertyPath: m_AnchoredPosition.x
-      value: -6.326172
       objectReference: {fileID: 0}
     - target: {fileID: 3752625637755433851, guid: c0b602d37e8b25644b7f45de886d814a, type: 3}
       propertyPath: m_AnchorMax.y
@@ -19054,6 +19051,10 @@ MonoBehaviour:
   speedText: {fileID: 1897305798945131216}
   defenseText: {fileID: 482460816868217478}
   criticalText: {fileID: 1914807411354865449}
+  increasedColor: {r: 0, g: 1, b: 0, a: 1}
+  decreasedColor: {r: 1, g: 0, b: 0, a: 1}
+  normalColor: {r: 1, g: 1, b: 1, a: 1}
+  valueFormat: 0.##
 --- !u!114 &1640240610982143229
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -19206,6 +19207,7 @@ MonoBehaviour:
   playableCharactersHudViewElements:
     icon: {fileID: 3534401079981221481}
     name: {fileID: 3725105301462198355}
+    healthBar: {fileID: 0}
   playableCharacterController: {fileID: 0}
   desiredCharacterRole: 0
 --- !u!1 &6340623917083165457 stripped
@@ -19245,6 +19247,7 @@ MonoBehaviour:
   playableCharactersHudViewElements:
     icon: {fileID: 2877935034367811359}
     name: {fileID: 2688356701068366117}
+    healthBar: {fileID: 0}
   playableCharacterController: {fileID: 0}
   desiredCharacterRole: 2
 --- !u!1 &6971280267689045631 stripped
@@ -19267,6 +19270,7 @@ MonoBehaviour:
   playableCharactersHudViewElements:
     icon: {fileID: 2173115771311181937}
     name: {fileID: 2060108485320826443}
+    healthBar: {fileID: 0}
   playableCharacterController: {fileID: 0}
   desiredCharacterRole: 1
 --- !u!224 &6998748811285385889 stripped

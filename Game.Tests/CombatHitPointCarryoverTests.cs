@@ -29,9 +29,9 @@ public sealed class CombatHitPointCarryoverTests
     }
 
     [Fact]
-    public void PostCombat_DownedHeroAfterDefeatStaysAtZero()
+    public void PostCombat_DefeatReturnsHeroFullyHealed()
     {
-        Assert.Equal(0, CombatHitPointCarryover.ResolvePostCombatHitPoints(0, overworldMaxHp: 30, alliesWon: false));
+        Assert.Equal(30, CombatHitPointCarryover.ResolvePostCombatHitPoints(0, overworldMaxHp: 30, alliesWon: false));
     }
 
     [Fact]

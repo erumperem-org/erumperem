@@ -106,9 +106,6 @@ public static class BattleFactory
     [
         "wulfric_leader_passive1",
         "wulfric_companion_passive1",
-        "wulfric_corruption_tier1_passive1",
-        "wulfric_corruption_tier2_passive1",
-        "wulfric_corruption_tier3_passive1",
     ];
 
     public static readonly string[] BuckFullSkillLoadout =
@@ -123,9 +120,6 @@ public static class BattleFactory
     [
         "buck_leader_passive1",
         "buck_companion_passive1",
-        "buck_corruption_tier1_passive1",
-        "buck_corruption_tier2_passive1",
-        "buck_corruption_tier3_passive1",
     ];
 
     public static readonly string[] MatsudaFullSkillLoadout =
@@ -140,9 +134,6 @@ public static class BattleFactory
     [
         "matsuda_leader_passive1",
         "matsuda_companion_passive1",
-        "matsuda_corruption_tier1_passive1",
-        "matsuda_corruption_tier2_passive1",
-        "matsuda_corruption_tier3_passive1",
     ];
 
     /// <summary>

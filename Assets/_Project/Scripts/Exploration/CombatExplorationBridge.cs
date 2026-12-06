@@ -472,6 +472,14 @@ public sealed class CombatExplorationBridge : MonoBehaviour
 
         var allies = battleState.Allies;
         var combatAllyCharacterNames = CombatPartyResolver.GetCombatAllyCharacterNames();
+        var isPartyWiped = IsWholePartyDefeated(combatAllyCharacterNames, savedAllyHealthByCharacter);
+        if (isPartyWiped)
+        {
+            LoggerService.PrintLogMessage(LogLevel.Warning,
+                "[COMBAT-BRIDGE] Party inteira salva com 0 HP — combate inicia com HP cheio.",
+                LogCategory.Player);
+        }
+
         for (int allyIndex = 0; allyIndex < allies.Count && allyIndex < combatAllyCharacterNames.Count; allyIndex++)
         {
             var characterName = combatAllyCharacterNames[allyIndex];
@@ -497,7 +505,9 @@ public sealed class CombatExplorationBridge : MonoBehaviour
 
             // O máximo de combate (stats + deltas) já foi escrito pelo catálogo; o overworld só define o atual.
             int maxHitPoints = maxHitPointsBeforeSeed;
-            int currentHitPoints = CombatHitPointCarryover.ResolveStartHitPoints(allyHealth.CurrentHealth, maxHitPoints);
+            int currentHitPoints = isPartyWiped
+                ? maxHitPoints
+                : CombatHitPointCarryover.ResolveStartHitPoints(allyHealth.CurrentHealth, maxHitPoints);
             _seededStartHitPointsByCharacter[characterName] = currentHitPoints;
 
             ally.Health = new HealthComponent
@@ -530,6 +540,24 @@ public sealed class CombatExplorationBridge : MonoBehaviour
         LoggerService.PrintLogMessage(LogLevel.Debug,
             $"[COMBAT-BRIDGE] Combate inicializado com corrupção {battleState.CorruptionValue:F1}.",
             LogCategory.Player);
+    }
+
+    /// <summary>Saves antigos podem ter a party toda morta, o que tornaria o combate impossível de jogar.</summary>
+    private static bool IsWholePartyDefeated(
+        IReadOnlyList<string> partyCharacterNames,
+        IReadOnlyDictionary<string, AllyHealthState> savedHealthByCharacter)
+    {
+        foreach (var characterName in partyCharacterNames)
+        {
+            // Mesmo arredondamento do HP inicial: menos de meio ponto também entraria morto.
+            if (!savedHealthByCharacter.TryGetValue(characterName, out var health)
+                || CombatHitPointCarryover.ResolveStartHitPoints(health.CurrentHealth, int.MaxValue) > 0)
+            {
+                return false;
+            }
+        }
+
+        return partyCharacterNames.Count > 0;
     }
 
     /// <summary>

@@ -231,19 +231,6 @@ function buildSpecs() {
   add({ id: "matsuda_leader_passive1", display: "Leader: +1 extra debuff stack", kind: KIND.Passive, placement: PLACE.Leader, role: 1, conditions: [cond(ACT.Apply, MATCH.AnyDebuff)], passiveEffects: [pfx(OP.TokenManip, { stacks: 1, target: SCOPE.EventRecipient })] });
   add({ id: "matsuda_companion_passive1", display: "Companion: +1 extra buff stack", kind: KIND.Passive, placement: PLACE.Companion, role: 2, conditions: [cond(ACT.Apply, MATCH.AnyBuff)], passiveEffects: [pfx(OP.TokenManip, { stacks: 1, target: SCOPE.EventRecipient })] });
 
-  for (const [tier, efficiency, proc] of [[1, 0.25, 0.05], [2, 0.5, 0.1], [3, 1.0, 0.15]]) {
-    add({
-      id: `matsuda_corruption_tier${tier}_passive1`,
-      display: `Corruption T${tier}: token efficiency and basic proc`,
-      kind: KIND.Passive, placement: PLACE.Corruption, corruptionMin: tier,
-      conditions: [cond(ACT.Perm), cond(ACT.Apply)],
-      passiveEffects: [
-        pfx(OP.TokenStat, { magnitude: efficiency, target: SCOPE.Self }),
-        pfx(OP.TokenStat, { magnitude: efficiency, target: SCOPE.Opposite }),
-        pfx(OP.Cast, { skillId: "matsuda_innate_active1", chance: proc, target: SCOPE.Opposite }),
-      ],
-    });
-  }
 
   add({ id: "matsuda_tree1_tier1_passive1", display: "Healing voice +50% effective", kind: KIND.Passive, placement: PLACE.Tree, tree: 1, tier: 1, passiveIndex: 1, conditions: [cond(ACT.Perm)], passiveEffects: [pfx(OP.Skill, { magnitude: 0.5, skillId: "matsuda_innate_active2", skillStat: SKILL.HealEff })] });
   add({ id: "matsuda_tree1_tier1_passive2", display: "2 Strength after healing", kind: KIND.Passive, placement: PLACE.Tree, tree: 1, tier: 1, passiveIndex: 2, conditions: [cond(ACT.Heal)], passiveEffects: [pfx(OP.TokenManip, { hasToken: 1, token: T.Strength, stacks: 2, target: SCOPE.Self })] });
@@ -356,17 +343,6 @@ function matsudaPassives() {
     pdef("matsuda_leader_passive1", { role: "Leader", conditions: [condJson("UponApplyingStatus", "AnyDebuff")], effects: [effectJson("TokenManipulation", { stacks: 1, target: "EventRecipient" })] }),
     pdef("matsuda_companion_passive1", { role: "Companion", conditions: [condJson("UponApplyingStatus", "AnyBuff")], effects: [effectJson("TokenManipulation", { stacks: 1, target: "EventRecipient" })] }),
   ];
-  for (const [tier, efficiency, proc] of [[1, 0.25, 0.05], [2, 0.5, 0.1], [3, 1.0, 0.15]]) {
-    passives.push(pdef(`matsuda_corruption_tier${tier}_passive1`, {
-      corruptionMin: tier,
-      conditions: [condJson("Permanent"), condJson("UponApplyingStatus")],
-      effects: [
-        effectJson("TokenStatChange", { magnitude: efficiency, target: "Self" }),
-        effectJson("TokenStatChange", { magnitude: efficiency, target: "Opposite" }),
-        effectJson("CastSkill", { skillId: "matsuda_innate_active1", chance: proc, target: "Opposite" }),
-      ],
-    }));
-  }
   passives.push(
     pdef("matsuda_tree1_tier1_passive1", { conditions: [condJson("Permanent")], effects: [effectJson("SkillStatChange", { magnitude: 0.5, skillId: "matsuda_innate_active2", skillStat: "HealEffectiveness" })] }),
     pdef("matsuda_tree1_tier1_passive2", { conditions: [condJson("UponHealing")], effects: [effectJson("TokenManipulation", { token: "Strength", stacks: 2, target: "Self" })] }),

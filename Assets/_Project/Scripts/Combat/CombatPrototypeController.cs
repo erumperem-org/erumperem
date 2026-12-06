@@ -34,6 +34,9 @@ namespace Erumperem.Combat
     {
         private const string CorruptionPulseTweenId = "CombatCorruptionPulse";
 
+        /// <summary>Limite de espera pela câmara antes de mostrar o resultado (o painel nunca pode ficar preso nela).</summary>
+        private const float MaxOutcomeCameraReturnSeconds = 5f;
+
         [Header("Sessão (eventos)")]
         [Tooltip("Opcional: emite apresentação e hooks de turno. Use CombatSceneViewBinder na cena para ligar UI.")]
         [SerializeField] private CombatSessionHub _sessionHub;
@@ -734,7 +737,14 @@ namespace Erumperem.Combat
                 return;
             }
 
-            while (!_runtime.BattleEnded && !_runtime.NeedsPlayerInput && !_runtime.PresentationBusy && !_isWaitingForEnemyRoundPause)
+            // Batalha decidida: ninguém mais age. Sem isto o loop abaixo nunca termina na vitória (aliados vivos
+            // não podem preparar turno) e repete a ronda inimiga para sempre se a party já começar morta.
+            if (_runtime.State.IsFinished)
+            {
+                EndBattle();
+            }
+
+            while (!_runtime.State.IsFinished && !_runtime.BattleEnded && !_runtime.NeedsPlayerInput && !_runtime.PresentationBusy && !_isWaitingForEnemyRoundPause)
             {
                 if (_runtime.ActorIndex >= _runtime.RoundOrder.Count)
                 {
@@ -845,9 +855,11 @@ namespace Erumperem.Combat
                 yield return null;
             }
 
+            _sessionHub?.RaiseCinemachineFocusEnded();
             var brain = Camera.main != null ? Camera.main.GetComponent<CinemachineBrain>() : null;
             var wideBattleCamera = ResolveWideBattleCamera();
-            while (brain != null && brain.isActiveAndEnabled &&
+            var cameraReturnDeadline = Time.unscaledTime + MaxOutcomeCameraReturnSeconds;
+            while (Time.unscaledTime < cameraReturnDeadline && brain != null && brain.isActiveAndEnabled &&
                    (brain.IsBlending || (wideBattleCamera != null && wideBattleCamera.isActiveAndEnabled &&
                                          !ReferenceEquals(brain.ActiveVirtualCamera, wideBattleCamera))))
             {
