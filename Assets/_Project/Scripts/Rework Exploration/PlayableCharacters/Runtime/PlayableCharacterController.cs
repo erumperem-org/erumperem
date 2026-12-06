@@ -247,6 +247,11 @@ public class PlayableCharacterController : MonoBehaviour
             {
                 character.Teleport(record.Position, record.Rotation);
             }
+            else if (character.RestingPoint != null)
+            {
+                // Sem posição salva (ex.: derrota em combate): começa na vila, no mesmo ponto do Give Up.
+                character.Teleport(character.RestingPoint.position, character.transform.rotation);
+            }
 
             if (character.CharacterId == data.InGameCharacterId)
             {
