@@ -14080,6 +14080,53 @@ Animator:
   m_AllowConstantClipSamplingOptimization: 1
   m_KeepAnimatorStateOnDisable: 0
   m_WriteDefaultValuesOnDisable: 0
+--- !u!1 &428596414
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 428596416}
+  - component: {fileID: 428596415}
+  m_Layer: 0
+  m_Name: InventoryTestbed
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!114 &428596415
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 428596414}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9019fe84f6e573d4fb5079417a627482, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Core.Inventory.Testing.InventoryTestbed
+  _inventory: {fileID: 1396786785}
+  _itemAsset: {fileID: 11400000, guid: c58fe0efdab270247bca1e85fbf45f91, type: 2}
+  _amount: 1
+--- !u!4 &428596416
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 428596414}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 603, y: 663.51013, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 0}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!4 &434477717 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: 5837748708101796503, guid: 8e8bfb105b8c6c748921aa6c1fecb64e, type: 3}
@@ -24028,6 +24075,17 @@ GameObject:
   m_CorrespondingSourceObject: {fileID: 5803142073960546820, guid: ae08eb99b18dc624a8dace5cd3813983, type: 3}
   m_PrefabInstance: {fileID: 2122725727}
   m_PrefabAsset: {fileID: 0}
+--- !u!114 &1338855562 stripped
+MonoBehaviour:
+  m_CorrespondingSourceObject: {fileID: 3754356288698748980, guid: 969030f0c6fba954fbecb70806b9b4d6, type: 3}
+  m_PrefabInstance: {fileID: 1594658620}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 88875660782d6564b9c75e64ed0d0a10, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Core.Inventory.UI.SelectedItemPanelView
 --- !u!1 &1345599502
 GameObject:
   m_ObjectHideFlags: 0
@@ -26074,6 +26132,10 @@ PrefabInstance:
       propertyPath: _inventory
       value: 
       objectReference: {fileID: 1069320473}
+    - target: {fileID: 2042024899518016155, guid: 969030f0c6fba954fbecb70806b9b4d6, type: 3}
+      propertyPath: _detailPanel
+      value: 
+      objectReference: {fileID: 1338855562}
     - target: {fileID: 3754356288698748980, guid: 969030f0c6fba954fbecb70806b9b4d6, type: 3}
       propertyPath: _useFlow
       value: 
@@ -32793,6 +32855,10 @@ PrefabInstance:
       propertyPath: 'inventories.Array.data[1]'
       value: 
       objectReference: {fileID: 1396786785}
+    - target: {fileID: 3210062994565833403, guid: 42d5b48e2df88a64681fc04dd8a347c0, type: 3}
+      propertyPath: closeOtherPanelsOnOpen
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 3451372431009576326, guid: 42d5b48e2df88a64681fc04dd8a347c0, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -33028,6 +33094,10 @@ PrefabInstance:
       value: -45.35913
       objectReference: {fileID: 0}
     - target: {fileID: 883602042840331230, guid: 8edc84cca0e89c248a2a4d703ef8e85a, type: 3}
+      propertyPath: closeOtherPanelsOnOpen
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 883602042840331230, guid: 8edc84cca0e89c248a2a4d703ef8e85a, type: 3}
       propertyPath: animationGroups.Array.data[0].openTween.duration
       value: 0.5
       objectReference: {fileID: 0}
@@ -33211,6 +33281,10 @@ PrefabInstance:
       propertyPath: _right.inventory
       value: 
       objectReference: {fileID: 1396786785}
+    - target: {fileID: 6875307989248612416, guid: 8edc84cca0e89c248a2a4d703ef8e85a, type: 3}
+      propertyPath: closeOtherPanelsOnOpen
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 7746002882597898521, guid: 8edc84cca0e89c248a2a4d703ef8e85a, type: 3}
       propertyPath: m_AnchorMax.y
       value: 1
@@ -34349,4 +34423,5 @@ SceneRoots:
   - {fileID: 1640955107}
   - {fileID: 562347423}
   - {fileID: 630983727}
+  - {fileID: 428596416}
   - {fileID: 1920912554}
