@@ -155,7 +155,73 @@ public class SaveSlotManager : MonoBehaviour
             currentSlotData.ClearSlot();
         }
     }
+    /// <summary>
+    /// Deletes ALL contents (files and subfolders) of the currently selected slot,
+    /// keeping the slot's folder itself and keeping the slot selected in CurrentSlotData.
+    /// Use DeleteSlot(int) if you want to remove the folder and clear the selection.
+    /// </summary>
+    /// <returns>True if the contents were cleared; false if there is no slot selected or an error occurred.</returns>
+    public bool ClearCurrentSlotContents()
+    {
+        if (currentSlotData == null)
+        {
+            Debug.LogError($"[{nameof(SaveSlotManager)}] CurrentSlotData not assigned in the Inspector.", this);
+            return false;
+        }
 
+        int slotIndex = currentSlotData.SlotIndex;
+        if (slotIndex < 0)
+        {
+            Debug.LogWarning($"[{nameof(SaveSlotManager)}] No slot selected; nothing to clear.");
+            return false;
+        }
+
+        string path = GetSlotPath(slotIndex);
+
+        // Folder missing: just recreate it so the slot stays in a valid, empty state.
+        if (!Directory.Exists(path))
+        {
+            EnsureDirectoryExists(path);
+            return true;
+        }
+
+        try
+        {
+            var directory = new DirectoryInfo(path);
+
+            foreach (FileInfo file in directory.GetFiles())
+            {
+                file.Delete();
+            }
+
+            foreach (DirectoryInfo subDirectory in directory.GetDirectories())
+            {
+                subDirectory.Delete(recursive: true);
+            }
+        }
+        catch (IOException e)
+        {
+            Debug.LogError($"[{nameof(SaveSlotManager)}] Failed to clear slot {slotIndex} ({path}): {e.Message}", this);
+            return false;
+        }
+        catch (System.UnauthorizedAccessException e)
+        {
+            Debug.LogError($"[{nameof(SaveSlotManager)}] No permission to clear slot {slotIndex} ({path}): {e.Message}", this);
+            return false;
+        }
+
+        Debug.Log($"[{nameof(SaveSlotManager)}] Contents of slot {slotIndex} cleared ({path}).");
+        return true;
+    }
+
+    /// <summary>
+    /// Void wrapper of ClearCurrentSlotContents() so it can be hooked to a UI Button's OnClick in the Inspector.
+    /// </summary>
+    public void ClearCurrentSlotContentsButton()
+    {
+        ClearCurrentSlotContents();
+    }
+    
     private void EnsureDirectoryExists(string path)
     {
         if (!Directory.Exists(path))
