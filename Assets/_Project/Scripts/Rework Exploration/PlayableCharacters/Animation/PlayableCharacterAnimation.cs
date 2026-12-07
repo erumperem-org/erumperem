@@ -13,6 +13,12 @@ public class PlayableCharacterAnimation : MonoBehaviour
 
     private void OnEnable()
     {
+        if (animator != null && !TryGetComponent<PlayableCharacterFootsteps>(out var footsteps))
+        {
+            footsteps = gameObject.AddComponent<PlayableCharacterFootsteps>();
+            footsteps.Initialize(animator, characterState);
+        }
+
         if (characterState == null)
         {
             return;

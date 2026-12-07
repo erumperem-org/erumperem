@@ -5077,6 +5077,32 @@ MonoBehaviour:
   hitTakenVfxOffset: {x: 0, y: 0, z: 0}
   destroySpawnedHitVfx: 1
   destroyHitVfxAfterSeconds: 5
+  idleSfx:
+  - {fileID: 8300000, guid: 00a3c53d7daae614cbae6f58ff283fb6, type: 3}
+  - {fileID: 8300000, guid: 3f82bb06e8683df4fa3f8a3eb682848b, type: 3}
+  attackSfx:
+  - {fileID: 8300000, guid: 6616261688095d44a9687e7028d307a1, type: 3}
+  - {fileID: 8300000, guid: 86abced3dbff1e64ebdaf809961f3c74, type: 3}
+  hardAttackSfx:
+  - {fileID: 8300000, guid: 19b905b0b2b223c45bfccdf126c48222, type: 3}
+  hitTakenSfx:
+  - {fileID: 8300000, guid: 223ee416f519c3c4c959062dd7f5587f, type: 3}
+  - {fileID: 8300000, guid: dd44337226dcc6e4d9207542c95ba692, type: 3}
+  - {fileID: 8300000, guid: 1ed5703fe31589c498209cf520511b66, type: 3}
+  - {fileID: 8300000, guid: aa7a0c6068f510d4887a6f595edfc54a, type: 3}
+  deathSfx:
+  - {fileID: 8300000, guid: 0a1064ec58af53e4d8b1c1c87fb19e7d, type: 3}
+  - {fileID: 8300000, guid: 24cdb242b6823524c8a9a0b8b3dff15a, type: 3}
+  - {fileID: 8300000, guid: 067ff75762edd1e46b39a92fd5b6182d, type: 3}
+  customSfx:
+  - name: Heal
+    clips:
+    - {fileID: 8300000, guid: ef3a583cee9bcc448949f074b31908cf, type: 3}
+    volume: 1
+    fadeInSeconds: 0
+  sfxVolume: 0.2
+  sfxPitch: 0.8
+  maxIdleToAttackSfxDelaySeconds: 0.8
 --- !u!114 &-6031508365522009814
 MonoBehaviour:
   m_ObjectHideFlags: 0

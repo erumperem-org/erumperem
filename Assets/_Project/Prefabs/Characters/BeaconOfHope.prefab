@@ -149,6 +149,80 @@ MonoBehaviour:
   hitTakenVfxOffset: {x: 0, y: 0, z: 0}
   destroySpawnedHitVfx: 1
   destroyHitVfxAfterSeconds: 5
+  idleSfx:
+  - {fileID: 8300000, guid: 05ccd73440372b1458cef439a415fe29, type: 3}
+  attackSfx:
+  - {fileID: 8300000, guid: 49f052c2d054d664fa7fad89970643bc, type: 3}
+  hardAttackSfx:
+  - {fileID: 8300000, guid: dfc45c180b87aa745bf4da2f4a551d7a, type: 3}
+  hitTakenSfx:
+  - {fileID: 8300000, guid: 05ccd73440372b1458cef439a415fe29, type: 3}
+  deathSfx:
+  - {fileID: 8300000, guid: dfc45c180b87aa745bf4da2f4a551d7a, type: 3}
+  sfxVolume: 0.4
+  sfxPitch: 0.9
+  maxIdleToAttackSfxDelaySeconds: 0.8
+--- !u!114 &7298925103832828784
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3158546309966885509}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: a4d5d6085cc849e8913183d605cb7de1, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Combat.EnemyCombatOutline
+  _visibilityMode: 1
+  _outlineMaterial: {fileID: 2100000, guid: 45ca974c78bef03409711fccc00d44d7, type: 2}
+  _outlineColor: {r: 1, g: 0.08, b: 0.06, a: 1}
+  _outlineWidth: 0.0001
+  _fadeDuration: 0.15
+  _targetRenderers: []
+--- !u!114 &5729431087551759461
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3158546309966885509}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 7e2fa43ff361f14438625a701d6826f0, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Systems.Audio.CombatantSkillAudio
+  sfxMixerGroup: {fileID: 0}
+  skillSounds: []
+  minDistance: 2
+  maxDistance: 20
+  _pitch: 1
+--- !u!65 &5805046283488416572
+BoxCollider:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3158546309966885509}
+  m_Material: {fileID: 0}
+  m_IncludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_ExcludeLayers:
+    serializedVersion: 2
+    m_Bits: 0
+  m_LayerOverridePriority: 0
+  m_IsTrigger: 0
+  m_ProvidesContacts: 0
+  m_Enabled: 1
+  serializedVersion: 3
+  m_Size: {x: 0.9871826, y: 1.3995383, z: 0.6548767}
+  m_Center: {x: 0.0064086914, y: 0.60124147, z: 0.18730164}
+--- !u!95 &8538426158461481541 stripped
+Animator:
+  m_CorrespondingSourceObject: {fileID: 5866666021909216657, guid: 0d43ea6c6c6348f46a27817b91204871, type: 3}
+  m_PrefabInstance: {fileID: 2815876713781612500}
+  m_PrefabAsset: {fileID: 0}
 --- !u!65 &5531313033600689712
 BoxCollider:
   m_ObjectHideFlags: 0

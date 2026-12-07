@@ -1,4 +1,5 @@
 using System;
+using Erumperem.Combat;
 using UnityEngine;
 using UnityEngine.Audio;
 
@@ -19,6 +20,16 @@ namespace Systems.Audio
         public Transform emissionBone;
     }
 
+    [Serializable]
+    public class MuzzlePoint
+    {
+        [Tooltip("Valor do campo String do Animation Event PlayMuzzleFlash (ex.: Revolver, Shotgun, Rifle).")]
+        public string id;
+
+        [Tooltip("Empty na frente do cano. O flash nasce na posição dele e sai na direção do eixo azul (Z).")]
+        public Transform point;
+    }
+
     public class CombatantSkillAudio : MonoBehaviour
     {
         [Header("Mixer Routing")]
@@ -29,6 +40,19 @@ namespace Systems.Audio
         [Tooltip("Mapeie as skills específicas DESTE personagem para os seus sons correspondentes.")]
         public SkillAudioMapping[] skillSounds;
 
+        [Header("Auto (eventos de combate)")]
+        [Tooltip("Toca sozinho, sem Animation Event: o som da skill usada (mapeado pelo skillId; skill sem mapeamento fica muda), \"HitTaken\" ao tomar dano e \"Death\" ao morrer.")]
+        public bool autoPlayFromCombatEvents;
+
+        [Header("Muzzle Flash (usado pelas skills com muzzleFlash marcado)")]
+        [Tooltip("Um empty por arma. O Animation Event PlayMuzzleFlash usa o id para escolher qual.")]
+        public MuzzlePoint[] muzzlePoints;
+        [Tooltip("Material do clarão (alpha blend).")]
+        public Material muzzleFlashMaterial;
+        [Tooltip("Material macio para faíscas e fumaça.")]
+        public Material muzzleSoftMaterial;
+        public float muzzleFlashScale = 1f;
+
         [Header("3D Settings")]
         public float minDistance = 2f;
         public float maxDistance = 20f;
@@ -36,6 +60,8 @@ namespace Systems.Audio
 
         private AudioSource _audioSource;
         private Transform _emitterTransform;
+        private CombatSessionHub _hub;
+        private CombatCapsuleTag _capsuleTag;
 
         private void Awake()
         {
@@ -57,6 +83,44 @@ namespace Systems.Audio
             _audioSource.maxDistance = maxDistance;
             _audioSource.playOnAwake = false;
             _audioSource.outputAudioMixerGroup = sfxMixerGroup;
+        }
+
+        private void OnEnable()
+        {
+            if (!autoPlayFromCombatEvents) return;
+
+            _capsuleTag = GetComponentInParent<CombatCapsuleTag>() ?? GetComponentInChildren<CombatCapsuleTag>(true);
+            _hub = FindFirstObjectByType<CombatSessionHub>();
+            if (_hub == null || _capsuleTag == null) return;
+
+            _hub.OnCombatSkillExecutionPresentationStarted += HandleSkillStarted;
+            _hub.OnCombatantPresentationHitTaken += HandleHitTaken;
+            _hub.OnCombatantPresentationDeath += HandleDeath;
+        }
+
+        private void OnDisable()
+        {
+            if (_hub == null) return;
+
+            _hub.OnCombatSkillExecutionPresentationStarted -= HandleSkillStarted;
+            _hub.OnCombatantPresentationHitTaken -= HandleHitTaken;
+            _hub.OnCombatantPresentationDeath -= HandleDeath;
+            _hub = null;
+        }
+
+        private void HandleSkillStarted(string actorCombatantId, string targetCombatantId, string skillId)
+        {
+            if (actorCombatantId == _capsuleTag.combatantId) PlaySkillSound(skillId);
+        }
+
+        private void HandleHitTaken(string combatantId)
+        {
+            if (combatantId == _capsuleTag.combatantId) PlaySkillSound("HitTaken");
+        }
+
+        private void HandleDeath(string combatantId)
+        {
+            if (combatantId == _capsuleTag.combatantId) PlaySkillSound("Death");
         }
 
         /// <summary>
@@ -86,6 +150,25 @@ namespace Systems.Audio
 
                 _audioSource.PlayOneShot(clipToPlay, mapping.volume);
             }
+        }
+
+        /// <summary>
+        /// Animation Event no frame exato do disparo (string = id de um item de <see cref="muzzlePoints"/>).
+        /// Independente do som, pra o clarão acompanhar o frame do tiro.
+        /// </summary>
+        public void PlayMuzzleFlash(string muzzleId)
+        {
+            if (string.IsNullOrEmpty(muzzleId) || muzzlePoints == null) return;
+
+            var muzzle = Array.Find(muzzlePoints, x => x != null && x.point != null && x.id == muzzleId);
+            if (muzzle == null) return;
+
+            MuzzleFlashVfx.Spawn(
+                muzzle.point.position,
+                muzzle.point.forward,
+                muzzleFlashMaterial,
+                muzzleSoftMaterial,
+                muzzleFlashScale);
         }
     }
 }

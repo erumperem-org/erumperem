@@ -6,6 +6,17 @@ using UnityEngine;
 
 namespace Erumperem.Combat
 {
+    [Serializable]
+    public sealed class NamedEnemySfx
+    {
+        [Tooltip("Nome usado no Animation Event EnemySfx (string). Ex.: Heal.")]
+        public string name;
+        public AudioClip[] clips;
+        [Range(0f, 1f)] public float volume = 1f;
+        [Tooltip("Fade-in em segundos (0 = sem fade).")]
+        public float fadeInSeconds;
+    }
+
     [DisallowMultipleComponent]
     public sealed class EnemyAnimationController : MonoBehaviour
     {
@@ -50,8 +61,38 @@ namespace Erumperem.Combat
 [Range(0f, 1f)] [SerializeField] private float sfxVolume = 1f;
 [Tooltip("Tempo máximo entre o idle e o som de ataque (usa o tamanho do idle se for menor).")]
 [SerializeField] private float maxIdleToAttackSfxDelaySeconds = 0.8f;
+[Tooltip("Fade-in do som de ataque forte, em segundos (0 = sem fade).")]
+[SerializeField] private float hardAttackSfxFadeInSeconds = 0.3f;
+[Tooltip("Fade-in do som de ataque normal, em segundos (0 = sem fade).")]
+[SerializeField] private float attackSfxFadeInSeconds = 0.15f;
+[Tooltip("Pitch dos SFX do inimigo (<1 = mais grave).")]
+[Range(0.5f, 1.5f)] [SerializeField] private float sfxPitch = 0.6f;
+[Tooltip("Variação de pitch: cada play usa sfxPitch × (1 − x) ou × (1 + x). O mesmo clip+variação não repete em seguida.")]
+[Range(0f, 0.2f)] [SerializeField] private float sfxPitchVariation = 0.04f;
+[Header("SFX por Animation Event (EnemySfx)")]
+[Tooltip("Se ligado, idle/ataque/ataque forte NÃO tocam sozinhos no início do ataque: só quando o Animation Event EnemySfx (idle, attack, hardattack) disparar.")]
+[SerializeField] private bool attackSfxFromAnimationEvents;
+[Tooltip("Sons extras chamados pelo nome no Animation Event EnemySfx (ex.: Heal da fada).")]
+[SerializeField] private NamedEnemySfx[] customSfx = Array.Empty<NamedEnemySfx>();
+[Header("Passos (Animation Event \"Footstep\")")]
+[Tooltip("Um por passo; o evento Footstep nas animações toca um destes. Vazio = sem som de passo.")]
+[SerializeField] private AudioClip[] footstepSfx;
+[Range(0f, 1f)] [SerializeField] private float footstepVolume = 0.3f;
+[Tooltip("Pitch de cada passo, em ordem e repetindo: sfxPitch × (1 + valor). Padrão: um mais agudo, o normal e três mais graves seguidos.")]
+[SerializeField] private float[] footstepPitchPattern = { 0.1f, 0f, -0.08f, -0.16f, -0.24f };
+[Tooltip("Variação aleatória pequena somada a cada passo, pra não soar mecânico.")]
+[Range(0f, 0.1f)] [SerializeField] private float footstepPitchJitter = 0.015f;
+[Tooltip("Passos usam um alcance 3D mais curto que os outros SFX: o volume cai mais rápido com a distância da câmera.")]
+[SerializeField] private float footstepMinDistance = 1f;
+[SerializeField] private float footstepMaxDistance = 12f;
+[Header("SFX 3D")]
+[Range(0f, 1f)] [SerializeField] private float sfxSpatialBlend = 1f;
+[SerializeField] private float sfxMinDistance = 1f;
+[SerializeField] private float sfxMaxDistance = 25f;
 
-private AudioSource _sfxSource;
+private readonly System.Collections.Generic.Dictionary<AudioClip[], AudioSource> _sfxSources = new();
+private readonly System.Collections.Generic.Dictionary<AudioClip[], int> _lastSfxPick = new();
+private int _footstepIndex;
 private Coroutine _attackSfxRoutine;
 private Coroutine _attackReturnToIdleRoutine;
         private Coroutine _deathVisualRoutine;
@@ -67,12 +108,74 @@ private Coroutine _attackReturnToIdleRoutine;
             {
                 unitAnimator = GetComponentInChildren<Animator>(true);
             }
+
+            if (unitAnimator != null && !unitAnimator.TryGetComponent<EnemyAnimationEventRelay>(out _))
+            {
+                unitAnimator.gameObject.AddComponent<EnemyAnimationEventRelay>();
+            }
+        }
+
+        /// <summary>
+        /// Animation Event <c>EnemySfx</c> (string): idle, attack, hardattack, hit, death, footstep
+        /// ou o nome de um item de <see cref="customSfx"/>.
+        /// </summary>
+        public void PlaySfxEvent(string sfxName)
+        {
+            if (string.IsNullOrEmpty(sfxName)) return;
+
+            switch (sfxName.Trim().ToLowerInvariant())
+            {
+                case "idle": PlaySfx(idleSfx); return;
+                case "attack": PlaySfx(attackSfx, attackSfxFadeInSeconds); return;
+                case "hardattack":
+                    var hasHard = hardAttackSfx != null && hardAttackSfx.Length > 0;
+                    PlaySfx(hasHard ? hardAttackSfx : attackSfx, hasHard ? hardAttackSfxFadeInSeconds : attackSfxFadeInSeconds);
+                    return;
+                case "hit":
+                case "hittaken": PlaySfx(hitTakenSfx); return;
+                case "death": PlaySfx(deathSfx); return;
+                case "footstep": PlayFootstep(); return;
+            }
+
+            if (customSfx == null) return;
+            foreach (var named in customSfx)
+            {
+                if (named != null && string.Equals(named.name, sfxName, StringComparison.OrdinalIgnoreCase))
+                {
+                    PlaySfx(named.clips, named.fadeInSeconds, named.volume);
+                    return;
+                }
+            }
+        }
+
+        /// <summary>Chamado pelo EnemyAnimationEventRelay (Animation Event Footstep): um passo, pitch sempre diferente do anterior.</summary>
+        public void PlayFootstep()
+        {
+            if (footstepSfx == null || footstepSfx.Length == 0) return;
+
+            var clip = footstepSfx[UnityEngine.Random.Range(0, footstepSfx.Length)];
+            if (clip == null) return;
+
+            if (!_sfxSources.TryGetValue(footstepSfx, out var source) || source == null)
+            {
+                source = CreateSfxSource();
+                source.minDistance = footstepMinDistance;
+                source.maxDistance = footstepMaxDistance;
+                _sfxSources[footstepSfx] = source;
+            }
+
+            var pattern = footstepPitchPattern;
+            var offset = pattern != null && pattern.Length > 0 ? pattern[_footstepIndex++ % pattern.Length] : 0f;
+            offset += UnityEngine.Random.Range(-footstepPitchJitter, footstepPitchJitter);
+            source.pitch = sfxPitch * (1f + offset);
+            source.PlayOneShot(clip, footstepVolume);
         }
 
         private void OnDisable()
         {
             StopPresentationCoroutines();
             transform.DOKill(false);
+            foreach (var src in _sfxSources.Values) if (src != null) DOTween.Kill(src);
             if (unitAnimator != null)
             {
                 unitAnimator.speed = 1f;
@@ -148,7 +251,11 @@ private Coroutine _attackReturnToIdleRoutine;
             }
 
             StopAttackReturnRoutine();
-            StartAttackSfx(skillRole, speedMultiplier);
+            if (!attackSfxFromAnimationEvents)
+            {
+                StartAttackSfx(skillRole, speedMultiplier);
+            }
+
             SetPlaybackSpeed(speedMultiplier);
             unitAnimator.CrossFade(
                 ResolveAttackStateName(skillRole),
@@ -233,30 +340,66 @@ private Coroutine _attackReturnToIdleRoutine;
 
             var heavy = ResolveAttackStateName(skillRole) == hardAttackStateName &&
                         hardAttackSfx != null && hardAttackSfx.Length > 0;
-            PlaySfx(heavy ? hardAttackSfx : attackSfx);
+            PlaySfx(heavy ? hardAttackSfx : attackSfx, heavy ? hardAttackSfxFadeInSeconds : attackSfxFadeInSeconds);
             _attackSfxRoutine = null;
         }
 
-        private AudioClip PlaySfx(AudioClip[] clips)
+        private AudioClip PlaySfx(AudioClip[] clips, float fadeInSeconds = 0f, float volumeScale = 1f)
         {
             if (clips == null || clips.Length == 0) return null;
 
-            var clip = clips[UnityEngine.Random.Range(0, clips.Length)];
-            if (clip == null) return null;
-
-            if (_sfxSource == null)
+            // Escolhe (clip, variação baixa/alta) sem repetir a combinação anterior desta lista.
+            var last = _lastSfxPick.TryGetValue(clips, out var previous) ? previous : -1;
+            int pick;
+            var guard = 0;
+            do
             {
-                _sfxSource = gameObject.AddComponent<AudioSource>();
-                _sfxSource.playOnAwake = false;
-                _sfxSource.spatialBlend = 0f;
-                if (AudioManager.instance != null && AudioManager.instance.sfxSource != null)
-                {
-                    _sfxSource.outputAudioMixerGroup = AudioManager.instance.sfxSource.outputAudioMixerGroup;
-                }
+                pick = UnityEngine.Random.Range(0, clips.Length * 2);
+            } while ((pick == last || clips[pick / 2] == null) && ++guard < 32);
+
+            var clip = clips[pick / 2];
+            if (clip == null) return null;
+            _lastSfxPick[clips] = pick;
+
+            if (!_sfxSources.TryGetValue(clips, out var source) || source == null)
+            {
+                source = CreateSfxSource();
+                _sfxSources[clips] = source;
             }
 
-            _sfxSource.PlayOneShot(clip, sfxVolume);
+            source.pitch = sfxPitch * (pick % 2 == 0 ? 1f - sfxPitchVariation : 1f + sfxPitchVariation);
+
+            if (fadeInSeconds <= 0f)
+            {
+                source.PlayOneShot(clip, sfxVolume * volumeScale);
+                return clip;
+            }
+
+            DOTween.Kill(source);
+            source.clip = clip;
+            source.volume = 0f;
+            source.Play();
+            DOTween.To(() => source.volume, v => source.volume = v, sfxVolume * volumeScale, fadeInSeconds)
+                .SetTarget(source);
             return clip;
+        }
+
+        private AudioSource CreateSfxSource()
+        {
+            var source = gameObject.AddComponent<AudioSource>();
+            source.playOnAwake = false;
+            source.pitch = sfxPitch;
+            source.spatialBlend = sfxSpatialBlend;
+            source.dopplerLevel = 0f;
+            source.rolloffMode = AudioRolloffMode.Linear;
+            source.minDistance = sfxMinDistance;
+            source.maxDistance = sfxMaxDistance;
+            if (AudioManager.instance != null && AudioManager.instance.sfxSource != null)
+            {
+                source.outputAudioMixerGroup = AudioManager.instance.sfxSource.outputAudioMixerGroup;
+            }
+
+            return source;
         }
 
         private void StopAttackReturnRoutine()

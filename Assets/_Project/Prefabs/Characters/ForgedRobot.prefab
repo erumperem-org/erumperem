@@ -127,6 +127,9 @@ PrefabInstance:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7ff6781a7d229014cbe8b53c051611c6, type: 3}
       insertIndex: -1
       addedObject: {fileID: 5917991595879285921}
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: 7ff6781a7d229014cbe8b53c051611c6, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7351840291736482011}
   m_SourcePrefab: {fileID: 100100000, guid: 7ff6781a7d229014cbe8b53c051611c6, type: 3}
 --- !u!1 &8323242251799260082 stripped
 GameObject:
@@ -206,6 +209,29 @@ MonoBehaviour:
   hitTakenVfxOffset: {x: 0, y: 0, z: 0}
   destroySpawnedHitVfx: 1
   destroyHitVfxAfterSeconds: 5
+  idleSfx: []
+  attackSfx:
+  - {fileID: 8300000, guid: 9f89b060d96fac54c8ff556b12405d8d, type: 3}
+  hardAttackSfx: []
+  hitTakenSfx: []
+  deathSfx: []
+  sfxVolume: 0.3
+  sfxPitch: 1
+  maxIdleToAttackSfxDelaySeconds: 0.8
+  attackSfxFromAnimationEvents: 1
+  sfxPitchVariation: 0.1
+  sfxMinDistance: 1
+  sfxMaxDistance: 12
+  footstepSfx:
+  - {fileID: 8300000, guid: b1ad8e00c1d9448d95baa361ce5475c0, type: 3}
+  footstepVolume: 0.3
+  footstepPitchPattern:
+  - 0.1
+  - 0
+  - -0.08
+  - -0.16
+  - -0.24
+  footstepPitchJitter: 0.015
 --- !u!114 &948367035295580879
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -241,3 +267,15 @@ MonoBehaviour:
   minDistance: 2
   maxDistance: 20
   _pitch: 1
+--- !u!114 &7351840291736482011
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8323242251799260082}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e70d481630f786847ae6a97d3d32c5da, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Erumperem.Combat.EnemyAnimationEventRelay

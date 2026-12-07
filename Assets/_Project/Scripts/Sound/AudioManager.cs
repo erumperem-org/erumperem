@@ -352,7 +352,7 @@ public class AudioManager : MonoBehaviour
     public void PlayCombatOutcome(bool victory)
     {
         FadeOutBGM(_battleEndFadeSeconds);
-        if (victory) PlaySFX("CombatVictory");
+        if (victory) PlaySFX("CombatVictory", 0.4f);
     }
 
     private void OnDestroy()

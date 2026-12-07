@@ -1,5 +1,36 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
+--- !u!1 &248203651509404094
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7975028855625734039}
+  m_Layer: 0
+  m_Name: MuzzlePoint_Shotgun
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &7975028855625734039
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 248203651509404094}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.61908764, y: 0.023130745, z: 0.096497454, w: 0.7790274}
+  m_LocalPosition: {x: -0.000069, y: 0.001777, z: 0.000207}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 3443938691081960443}
+  m_LocalEulerAnglesHint: {x: -104.295, y: 160.249, z: -150.468}
 --- !u!1 &1198561148555242824
 GameObject:
   m_ObjectHideFlags: 0
@@ -243,8 +274,50 @@ MonoBehaviour:
     - {fileID: 8300000, guid: a51c1381240dbff4b87a9d7a97fb11fb, type: 3}
     volume: 0.3
     emissionBone: {fileID: 6823885314788893465}
+  muzzlePoints:
+  - id: Revolver
+    point: {fileID: 1234540424953478363}
+  - id: Shotgun
+    point: {fileID: 7975028855625734039}
+  - id: Rifle
+    point: {fileID: 4269838716638090507}
+  muzzleFlashMaterial: {fileID: 2100000, guid: ebde85442bc0d2d46b01aaaf5a13ea24, type: 2}
+  muzzleSoftMaterial: {fileID: 2100000, guid: 636e1032ca1f4ad4f9bf91281f235ce8, type: 2}
+  muzzleFlashScale: 1
   minDistance: 2
   maxDistance: 20
+  _pitch: 1
+--- !u!1 &1336005116285332611
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1234540424953478363}
+  m_Layer: 0
+  m_Name: MuzzlePoint_Revolver
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1234540424953478363
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 1336005116285332611}
+  serializedVersion: 2
+  m_LocalRotation: {x: -0.561305, y: -0.08865058, z: -0.028770255, w: 0.8223443}
+  m_LocalPosition: {x: -0.000046, y: 0.001809, z: -0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5002384718915308453}
+  m_LocalEulerAnglesHint: {x: -111.833, y: 162.23, z: -171.931}
 --- !u!1 &4210822563780227239
 GameObject:
   m_ObjectHideFlags: 0
@@ -279,6 +352,37 @@ Transform:
   - {fileID: 941822714125661954}
   m_Father: {fileID: 5184079684666947725}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!1 &8681646790936591210
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 4269838716638090507}
+  m_Layer: 0
+  m_Name: MuzzlePoint_Rifle
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &4269838716638090507
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8681646790936591210}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0.15457001, y: 0.45000112, z: 0.8350972, w: -0.27607927}
+  m_LocalPosition: {x: 0, y: 0.0063947868, z: 0.0031408267}
+  m_LocalScale: {x: 0.010000001, y: 0.010000001, z: 0.010000001}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 7103688655041286654}
+  m_LocalEulerAnglesHint: {x: 119.44299, y: 45.897995, z: 47.796997}
 --- !u!1001 &763570941390737641
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -458,9 +562,22 @@ PrefabInstance:
       propertyPath: m_Name
       value: BuckWyatt 2
       objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: d788b6fdf3ea1bc4a90eb8dbfca1b14c, type: 3}
+      propertyPath: m_IsActive
+      value: 1
+      objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
-    m_AddedGameObjects: []
+    m_AddedGameObjects:
+    - targetCorrespondingSourceObject: {fileID: 7568390206723684938, guid: d788b6fdf3ea1bc4a90eb8dbfca1b14c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 1234540424953478363}
+    - targetCorrespondingSourceObject: {fileID: 5688336185826484241, guid: d788b6fdf3ea1bc4a90eb8dbfca1b14c, type: 3}
+      insertIndex: 0
+      addedObject: {fileID: 4269838716638090507}
+    - targetCorrespondingSourceObject: {fileID: 265443343673887252, guid: d788b6fdf3ea1bc4a90eb8dbfca1b14c, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7975028855625734039}
     m_AddedComponents:
     - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: d788b6fdf3ea1bc4a90eb8dbfca1b14c, type: 3}
       insertIndex: -1
@@ -528,6 +645,21 @@ MonoBehaviour:
 --- !u!4 &3165715888053163524 stripped
 Transform:
   m_CorrespondingSourceObject: {fileID: -8679921383154817045, guid: d788b6fdf3ea1bc4a90eb8dbfca1b14c, type: 3}
+  m_PrefabInstance: {fileID: 3198779142531543535}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &3443938691081960443 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 265443343673887252, guid: d788b6fdf3ea1bc4a90eb8dbfca1b14c, type: 3}
+  m_PrefabInstance: {fileID: 3198779142531543535}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &5002384718915308453 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 7568390206723684938, guid: d788b6fdf3ea1bc4a90eb8dbfca1b14c, type: 3}
+  m_PrefabInstance: {fileID: 3198779142531543535}
+  m_PrefabAsset: {fileID: 0}
+--- !u!4 &7103688655041286654 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 5688336185826484241, guid: d788b6fdf3ea1bc4a90eb8dbfca1b14c, type: 3}
   m_PrefabInstance: {fileID: 3198779142531543535}
   m_PrefabAsset: {fileID: 0}
 --- !u!1001 &6359030377326378229

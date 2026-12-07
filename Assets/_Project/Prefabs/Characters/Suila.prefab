@@ -153,6 +153,18 @@ MonoBehaviour:
   hitTakenVfxOffset: {x: 0, y: 0, z: 0}
   destroySpawnedHitVfx: 1
   destroyHitVfxAfterSeconds: 5
+  idleSfx:
+  - {fileID: 8300000, guid: 6e049731077be9946aa59b86b1e9bf30, type: 3}
+  attackSfx:
+  - {fileID: 8300000, guid: 9d83248b6a4367748bf1de861b8cee34, type: 3}
+  hardAttackSfx: []
+  hitTakenSfx:
+  - {fileID: 8300000, guid: e665324808c18354e879577f650584b7, type: 3}
+  deathSfx:
+  - {fileID: 8300000, guid: afb9c39c43c23544e921848c8865ce11, type: 3}
+  sfxVolume: 0.3
+  sfxPitch: 1
+  maxIdleToAttackSfxDelaySeconds: 0.8
 --- !u!114 &6649297008202495260
 MonoBehaviour:
   m_ObjectHideFlags: 0

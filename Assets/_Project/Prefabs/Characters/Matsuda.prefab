@@ -183,8 +183,29 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7e2fa43ff361f14438625a701d6826f0, type: 3}
   m_Name:
   m_EditorClassIdentifier: Assembly-CSharp::Systems.Audio.CombatantSkillAudio
-  sfxMixerGroup: {fileID: 0}
-  skillSounds: []
+  sfxMixerGroup: {fileID: 127650834811761244, guid: 3f947617aa2247d49b73c5dc9f8a4b7b, type: 2}
+  skillSounds:
+  - skillId: matsuda_innate_active1
+    skillClips:
+    - {fileID: 8300000, guid: 3cdd4ab25f144078ab2005705297610a, type: 3}
+    volume: 0.25
+    emissionBone: {fileID: 0}
+  - skillId: matsuda_innate_active3
+    skillClips:
+    - {fileID: 8300000, guid: c4b19f58c085460db614c057ede7af02, type: 3}
+    volume: 0.25
+    emissionBone: {fileID: 0}
+  - skillId: HitTaken
+    skillClips:
+    - {fileID: 8300000, guid: 177d7adf55b04d99a6d358a8c7923c35, type: 3}
+    volume: 0.25
+    emissionBone: {fileID: 0}
+  - skillId: Death
+    skillClips:
+    - {fileID: 8300000, guid: f830e9da17d24ac8b28471818ebafdd8, type: 3}
+    volume: 0.25
+    emissionBone: {fileID: 0}
+  autoPlayFromCombatEvents: 1
   minDistance: 2
   maxDistance: 20
   _pitch: 1
