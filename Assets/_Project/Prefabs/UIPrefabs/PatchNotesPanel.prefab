@@ -34,7 +34,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 388.995, y: -5553.991}
+  m_AnchoredPosition: {x: 388.995, y: -1286.775}
   m_SizeDelta: {x: 777.99, y: 93.594}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5709084834622341831
@@ -65,7 +65,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Art & Visuals
+  m_text: Settings Improvements
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
   m_sharedMaterial: {fileID: -4590058019579560374, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
@@ -171,8 +171,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 388.995, y: -14704.736}
-  m_SizeDelta: {x: 777.99, y: 1143.91}
+  m_AnchoredPosition: {x: 388.995, y: -6457.3433}
+  m_SizeDelta: {x: 777.99, y: 379.97}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &3802429104842208229
 CanvasRenderer:
@@ -202,37 +202,13 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Fixed issues affecting Matsuda in combat.
+  m_text: 'Added individual hover panels for each corruption tier mark, using editable
+    prefabs.
 
-
-    Fixed combat HUD compilation
-    errors.
-
-
-    Improved damage reduction and Corruption calculations.
-
-
-    Prevented
-    passive-generated Tokens from triggering repeated passive effects.
-
-
-    Improved
-    character visibility behind objects.
-
-
-    Refined combat camera behavior and
-    Action Shot transitions.
-
-
-    Improved combat lighting, outlines, materials,
-    and environmental details.
-
-
-    Improved input compatibility across the game.
-
+    Hovering over the corruption slider now displays its current value.
 
     Updated
-    enemy data and post-combat rewards.'
+    the corruption slider to display a scale from 0 to 200.'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
   m_sharedMaterial: {fileID: -4590058019579560374, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
@@ -338,7 +314,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 388.995, y: -12109.211}
+  m_AnchoredPosition: {x: 388.995, y: -4713.9067}
   m_SizeDelta: {x: 777.99, y: 93.594}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1718198144721663031
@@ -369,7 +345,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: UI & UX
+  m_text: New Game & Intro Cutscene
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
   m_sharedMaterial: {fileID: -4590058019579560374, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
@@ -563,7 +539,7 @@ MonoBehaviour:
   m_HandleRect: {fileID: 5136111108121964070}
   m_Direction: 2
   m_Value: 1
-  m_Size: 0.0516818
+  m_Size: 0.067462154
   m_NumberOfSteps: 0
   m_OnValueChanged:
     m_PersistentCalls:
@@ -729,7 +705,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 388.995, y: -13441.108}
+  m_AnchoredPosition: {x: 388.995, y: -5345.15}
   m_SizeDelta: {x: 777.99, y: 93.594}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1482852052665035927
@@ -760,7 +736,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: DATA & CONTENT
+  m_text: Progression & Economy
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
   m_sharedMaterial: {fileID: -4590058019579560374, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
@@ -866,8 +842,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 388.995, y: -13763.549}
-  m_SizeDelta: {x: 777.99, y: 551.28}
+  m_AnchoredPosition: {x: 388.995, y: -5782.856}
+  m_SizeDelta: {x: 777.99, y: 781.817}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &6109554224325361319
 CanvasRenderer:
@@ -897,19 +873,25 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Scriptable Objects
+  m_text: 'Players can now choose which reward items to take after combat.
 
+    Consumable
+    items now properly apply their effects when used.
 
-    Completed the Scriptable Objects for the game''s
-    items.
+    Wallet and inventory data
+    now persist across scene transitions.
 
+    The selected save slot now persists
+    across scene transitions.
 
-    Completed the Scriptable Objects for dynamic objects used in the
-    Overworld.
+    Boss defeats are now saved, and defeated bosses
+    no longer appear in the Overworld.
 
+    When the party is defeated or gives up,
+    players are sent home and their wallet is emptied.
 
-    Improved the organization and configuration of item and environment
-    data.'
+    The shop''s skill level
+    is now determined by player progression.'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
   m_sharedMaterial: {fileID: -4590058019579560374, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
@@ -1114,7 +1096,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 388.995, y: -7111.1226}
+  m_AnchoredPosition: {x: 388.995, y: -2396.391}
   m_SizeDelta: {x: 777.99, y: 93.594}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7631268909333929041
@@ -1145,7 +1127,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: COMBAT
+  m_text: Extras & Almanac
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
   m_sharedMaterial: {fileID: -4590058019579560374, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
@@ -1262,12 +1244,18 @@ RectTransform:
   - {fileID: 7502792366217320256}
   - {fileID: 2379011762515645110}
   - {fileID: 8473422784017932494}
+  - {fileID: 5531470194546811655}
+  - {fileID: 3823131174734990007}
+  - {fileID: 6332815939142079179}
+  - {fileID: 2641214766235428429}
+  - {fileID: 3710026516457296867}
+  - {fileID: 7395881331719996381}
   m_Father: {fileID: 5657333810336927994}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 15285.787}
+  m_SizeDelta: {x: 0, y: 11710.227}
   m_Pivot: {x: 0, y: 1}
 --- !u!114 &7030970471540881150
 MonoBehaviour:
@@ -1329,8 +1317,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 388.995, y: -8232.638}
-  m_SizeDelta: {x: 777.99, y: 2149.435}
+  m_AnchoredPosition: {x: 388.995, y: -3118.984}
+  m_SizeDelta: {x: 777.99, y: 1351.592}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &7606133660567712452
 CanvasRenderer:
@@ -1360,69 +1348,48 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Camera & Visual Presentation
+  m_text: 'Features: Fixed and updated the content displayed in the Features panel.
 
+    Almanac:
+    Completed the final adjustments and implemented entries for every character featured
+    in the game.
 
-    Updated the combat camera.
+    UI & HUD Improvements
 
+    Interface Polish
 
-    Added
-    a new Action Shot camera sequence for active skills.
+    Added and
+    corrected DOTween panel animations across all game scenes.
 
+    Fixed button
+    hover animations.
 
-    Improved Actor Focus
-    camera zoom, making character and enemy focus more pronounced and centered.
+    Adjusted fonts in the Pause and Character Status panels.
 
+    Improved
+    panel transitions and general UI consistency.
 
-    Adjusted
-    the zoom distance when focusing on enemies.
+    Added new player confirmation
+    dialogs for specific in-game actions.
 
+    Updated the Extras panel with new
+    Features and Almanac content.
 
-    Reworked the overall visual
-    presentation of combat.
+    HUD Updates
 
-
-    Improved combat scene lighting.
-
-
-    Refined enemy
-    outlines and grass details.
-
-
-    Updated environmental materials.
-
-
-    Finalized
-    the visual flow of combat actions.
-
-
-    Combat Environment & Behavior
-
+    Corrected the naming of the
+    horse (Futopus), dog (Chimera), and Matsuda (The Popstar) in the HUD.
 
     Updated
-    enemy data.
+    the Extranger, Trap Chest, Corvus, and Obsticken icons.
 
+    Updated the Overworld
+    corruption bar.
 
-    Improved character visibility when positioned behind objects.
+    Added indicators to the Overworld and Combat HUDs showing
+    which cheat shortcuts are currently enabled.
 
-
-    Added
-    an avoidance system for characters in the Resting state.
-
-
-    Updated the post-combat
-    reward system.
-
-
-    The Horse Boss now consistently appears in the rightmost
-    enemy position.
-
-
-    Updated the Beacon of Hope model.
-
-
-    Increased the emission
-    glow of the Protection Circle material.'
+'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
   m_sharedMaterial: {fileID: -4590058019579560374, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
@@ -1696,7 +1663,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: GAMEPLAY & SYSTEMS
+  m_text: NEW ENEMIES
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
   m_sharedMaterial: {fileID: -4590058019579560374, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
@@ -1725,6 +1692,300 @@ MonoBehaviour:
     rgba: 4294967295
   m_fontSize: 45
   m_fontSizeBase: 45
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 16
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 256
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 2.7222898, z: -3.373169, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &3918833250108195582
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6332815939142079179}
+  - component: {fileID: 7298556199183755220}
+  - component: {fileID: 6613206869011381666}
+  m_Layer: 5
+  m_Name: FixSub (2)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &6332815939142079179
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3918833250108195582}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.999989, y: 0.999989, z: 0.999989}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 597642312125936265}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 388.995, y: -8198.327}
+  m_SizeDelta: {x: 777.99, y: 93.593}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &7298556199183755220
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3918833250108195582}
+  m_CullTransparentMesh: 1
+--- !u!114 &6613206869011381666
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 3918833250108195582}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: Balance Changes
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
+  m_sharedMaterial: {fileID: -4590058019579560374, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 45
+  m_fontSizeBase: 45
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 16
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 256
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 2.7222898, z: -3.373169, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &4126033413646925707
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 7395881331719996381}
+  - component: {fileID: 8619348435299288995}
+  - component: {fileID: 7790122386399819452}
+  m_Layer: 5
+  m_Name: FixText (3)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &7395881331719996381
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4126033413646925707}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.999989, y: 0.999989, z: 0.999989}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 597642312125936265}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 388.995, y: -10210.529}
+  m_SizeDelta: {x: 777.99, y: 2906.843}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &8619348435299288995
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4126033413646925707}
+  m_CullTransparentMesh: 1
+--- !u!114 &7790122386399819452
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4126033413646925707}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: "Character Selection\r\n\r\nFixed the Character Selection panel interacting
+    with the wrong NPC. It now correctly acts on the NPC being interacted with.\r\nFixed
+    an issue that allowed promotions with no actual effect.\r\nThe Character Selection
+    panel now opens on the Main tab by default.\r\nFixed an issue where panel text
+    could block button clicks.\r\nFixed the PlayableNpcInteractable namespace.\r\nInterface
+    & Other Fixes\r\nFixed the player status panel in the Overworld.\r\nFixed an
+    issue where pausing the game did not properly freeze time.\r\nFixed the Splash
+    Screen.\r\nFixed the Scavenger skill tree opening off-screen after being closed
+    for the first time.\r\nParty HUD cards now consistently display the current hero
+    assigned to each role.\r\nSpecification Review Fixes (#234)\r\nFixed Stats Panel
+    activation.\r\nFixed the Reset Service.\r\nAddressed issues related to the Intro
+    Cutscene.\r\nFixed the Character Selection collider.\r\n\r\nSave System\r\n\r\nReset
+    Save now has a single entry point, clearing all save data and returning players
+    to the Main Menu (#239).\r\nNew Game and Reset Save now share the same routine
+    for wiping player progress.\r\nImproved save data consistency across scene transitions.\r\n\r\nCheats
+    & Debug Tools\r\n\r\nAdded and updated several debugging shortcuts and tools:\r\nF10:
+    Grants infinite money in the Overworld.\r\n8, 9, 0: Instantly jump into specific
+    boss fights.\r\nF1\u2013F3: Scene shortcuts are now mapped by scene name.\r\nRemoved
+    the shortcut for the IntroCutscene.\r\nAdded a Settings toggle for cheat I, allowing
+    players to instantly kill the currently hovered enemy.\r\nAdded the Skill Catalog.\r\nCheat
+    shortcut indicators are now displayed in both Overworld and Combat HUDs."
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
+  m_sharedMaterial: {fileID: -4590058019579560374, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 35
+  m_fontSizeBase: 35
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -1889,6 +2150,324 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!1 &4957743955671223077
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3823131174734990007}
+  - component: {fileID: 45560479315015825}
+  - component: {fileID: 9221912073186174417}
+  m_Layer: 5
+  m_Name: FixText (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &3823131174734990007
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4957743955671223077}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.999989, y: 0.999989, z: 0.999989}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 597642312125936265}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 388.995, y: -7477.8687}
+  m_SizeDelta: {x: 777.99, y: 1347.324}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &45560479315015825
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4957743955671223077}
+  m_CullTransparentMesh: 1
+--- !u!114 &9221912073186174417
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4957743955671223077}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: 'Added PanelAnimationConfig to manage panel transitions.
+
+    The Scavenger,
+    Market, Inventory, and Character Selection panels now feature opening and closing
+    animations.
+
+    Added PanelActivationWatcher, allowing Overworld panels to animate
+    even when opened directly through SetActive.
+
+    Automatic panel registration
+    now takes place in Start.
+
+    Skill nodes now turn yellow when hovered, with
+    configurable tint settings.
+
+    Purchased skills now display separate tint colors
+    for each skill tree in SkillTreeView.
+
+    Added CombatSkillVfxSpawner to handle
+    skill visual effects.
+
+    Moved skill VFX bindings into SkillVisualCatalog.
+
+    Token
+    status VFX now preserve their rotation settings from the editor.
+
+    Combat
+    Improvements
+
+    Combatant selection capsules are now generated automatically
+    based on each combatant''s renderer bounds (#238).
+
+    Clicking outside the
+    skill bar now cancels the currently selected skill.
+
+    Improved combat stability
+    and overall interaction behavior.'
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
+  m_sharedMaterial: {fileID: -4590058019579560374, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 35
+  m_fontSizeBase: 35
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 16
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 256
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 2.7222898, z: -3.373169, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &4974434722645548404
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 2641214766235428429}
+  - component: {fileID: 865484262974434835}
+  - component: {fileID: 1884358037573439585}
+  m_Layer: 5
+  m_Name: FixText (2)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &2641214766235428429
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4974434722645548404}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.999989, y: 0.999989, z: 0.999989}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 597642312125936265}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 388.995, y: -8454.319}
+  m_SizeDelta: {x: 777.99, y: 418.392}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &865484262974434835
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4974434722645548404}
+  m_CullTransparentMesh: 1
+--- !u!114 &1884358037573439585
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 4974434722645548404}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: 'Rebalanced active skill damage and accuracy.
+
+    Increased hero effectiveness
+    through general buffs.
+
+    Hero defense now scales with the shared level.
+
+    Removed
+    corruption passives from heroes.'
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
+  m_sharedMaterial: {fileID: -4590058019579560374, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 35
+  m_fontSizeBase: 35
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 16
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 256
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 2.7222898, z: -3.373169, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &5952824452889115378
 GameObject:
   m_ObjectHideFlags: 0
@@ -2032,6 +2611,20 @@ MonoBehaviour:
   cancelTarget: {fileID: 0}
   wrapNavigation: 1
   navigationPriority: 0
+--- !u!114 &6608081640843721502
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 5952824452889115378}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0270a85c63657a247946dfe0f43ced52, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::Systems.Audio.UIMenuAudio
+  onOpenSound: MapOpen
+  onCloseSound: MapClose
 --- !u!1 &5963329745576076169
 GameObject:
   m_ObjectHideFlags: 0
@@ -2066,8 +2659,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 388.995, y: -1368.9475}
-  m_SizeDelta: {x: 777.99, y: 2550.707}
+  m_AnchoredPosition: {x: 388.995, y: -377.8595}
+  m_SizeDelta: {x: 777.99, y: 568.531}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1282535670888762302
 CanvasRenderer:
@@ -2097,21 +2690,19 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: "Matsuda \u2014 Playable Character\n\nRenamed Maria to Matsuda.\n\nAdded
-    Matsuda as a playable character in the Overworld.\n\nAdded her own animations
-    and character behavior, including a resting state and designated resting point.\n\nInteracting
-    with Matsuda now opens the Character Selection screen.\n\nAdded Matsuda to combat
-    with her own battle model, shared skill budget, and third Skill Tree profile.\n\nUpdated
-    her character stats and skill configuration.\n\nMatsuda's Skills\n\nImplemented
-    the active skills and all nine passive abilities in the Deafening Scream Skill
-    Tree.\n\nUpdated support skill effects, allowing certain abilities to revive
-    defeated allies.\n\nUpdated Battle Hymn (T3P1) so it also activates when an ally
-    takes damage.\n\nImproved token potency based on the character applying the effect.\n\nRefined
-    corruption tier calculations to use exact tier values.\n\nFixed the basic attack
-    follow-up so it only targets enemies.\n\nCombat Mechanics\n\nImproved damage
-    reduction and Corruption systems.\n\nImproved the Accuracy system.\n\nPrevented
-    passive-generated Tokens from repeatedly triggering other apply/receive passive
-    effects.\n\nTested Confusion effects across both heroes and enemies."
+  m_text: 'Added four new enemies, all featuring fully completed 3D models, textures,
+    and animations:
+
+    Forged Robot: Idle, Attack, Hard Attack, Hit Taken, and
+    Death animations.
+
+    Corvus: Idle, Attack, Hard Attack, Hit Taken, and Death
+    animations.
+
+    Obsticken: Idle, Attack, Hard Attack, Hit Taken, and Death animations.
+
+    Ankoku
+    Matsuda: Idle, Attack, Hard Attack, Hit Taken, and Death animations.'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
   m_sharedMaterial: {fileID: -4590058019579560374, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
@@ -2217,8 +2808,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 388.995, y: -4122.5415}
-  m_SizeDelta: {x: 777.99, y: 2769.299}
+  m_AnchoredPosition: {x: 388.995, y: -997.8485}
+  m_SizeDelta: {x: 777.99, y: 484.259}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &360649743715617441
 CanvasRenderer:
@@ -2248,95 +2839,21 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'New & Updated Models
+  m_text: 'Updated existing character and enemy models with finalized textures and
+    new animations:
 
+    Trap Chest: Finalized model and textures, with a new Hard
+    Attack animation.
 
-    Added a new Extranger model with updated textures.
+    Suilla: Finalized model and textures.
 
-
-    Added
-    new proxy models for Suilla and Chimera.
-
-
-    Updated the Corrupted Miner animations.
-
-
-    Updated
-    character models and enemy assets.
-
-
-    Added new enemy portraits for:
-
-
-    Extranger
-
-
-    Trap
-    Chest
-
-
-    Obsticken
-
-
-    Corvus
-
-
-    New & Updated Animations
-
-
-    Corrupted
-    Miner
-
-
-    Death
-
-
-    Hit Taken
-
-
-    Attack
-
-
-    Suilla
-
-
-    Idle
-
-
-    Attack
-
-
-    Heavy
-    Attack
-
-
-    Hit Taken
-
-
-    Death
-
-
-    Chimera
-
-
-    Idle
-
-
-    Attack
-
-
-    Extranger
-
-
-    Updated
+    Wulfric: Finalized
     model and textures.
 
+    Maria Matsuda: Finalized model and textures, with a
+    new animation.
 
-    Matsuda
-
-
-    Added a new walking animation while carrying
-    her torch.'
+'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
   m_sharedMaterial: {fileID: -4590058019579560374, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
@@ -2365,6 +2882,143 @@ MonoBehaviour:
     rgba: 4294967295
   m_fontSize: 35
   m_fontSizeBase: 35
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 16
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 256
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 2.7222898, z: -3.373169, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
+--- !u!1 &6459570737829745869
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 3710026516457296867}
+  - component: {fileID: 4461313270984687684}
+  - component: {fileID: 4226201263076728724}
+  m_Layer: 5
+  m_Name: FixSub (3)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &3710026516457296867
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6459570737829745869}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.999989, y: 0.999989, z: 0.999989}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 597642312125936265}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 388.995, y: -8710.312}
+  m_SizeDelta: {x: 777.99, y: 93.593}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &4461313270984687684
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6459570737829745869}
+  m_CullTransparentMesh: 1
+--- !u!114 &4226201263076728724
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6459570737829745869}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: Bug Fixes
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
+  m_sharedMaterial: {fileID: -4590058019579560374, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 45
+  m_fontSizeBase: 45
   m_fontWeight: 400
   m_enableAutoSizing: 0
   m_fontSizeMin: 18
@@ -2836,6 +3490,7 @@ MonoBehaviour:
   isDisabled: 0
   panelTransition: {fileID: 0}
   useCloseTransition: 1
+  panelToOpenName: 
 --- !u!114 &2717427217631324426
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -2863,6 +3518,143 @@ CanvasGroup:
   m_Interactable: 1
   m_BlocksRaycasts: 1
   m_IgnoreParentGroups: 0
+--- !u!1 &7874271689725317500
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 5531470194546811655}
+  - component: {fileID: 7696282970584852801}
+  - component: {fileID: 1863706937566705714}
+  m_Layer: 5
+  m_Name: FixSub (1)
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!224 &5531470194546811655
+RectTransform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7874271689725317500}
+  m_LocalRotation: {x: -0, y: -0, z: -0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 0.999989, y: 0.999989, z: 0.999989}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 597642312125936265}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+  m_AnchorMin: {x: 0, y: 1}
+  m_AnchorMax: {x: 0, y: 1}
+  m_AnchoredPosition: {x: 388.995, y: -6725.7676}
+  m_SizeDelta: {x: 777.99, y: 156.878}
+  m_Pivot: {x: 0.5, y: 0.5}
+--- !u!222 &7696282970584852801
+CanvasRenderer:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7874271689725317500}
+  m_CullTransparentMesh: 1
+--- !u!114 &1863706937566705714
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 7874271689725317500}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f4688fdb7df04437aeb418b961361dc5, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Unity.TextMeshPro::TMPro.TextMeshProUGUI
+  m_Material: {fileID: 0}
+  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_RaycastTarget: 1
+  m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
+  m_Maskable: 1
+  m_OnCullStateChanged:
+    m_PersistentCalls:
+      m_Calls: []
+  m_text: Animations & Visual Improvements
+  m_isRightToLeft: 0
+  m_fontAsset: {fileID: 11400000, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
+  m_sharedMaterial: {fileID: -4590058019579560374, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
+  m_fontSharedMaterials: []
+  m_fontMaterial: {fileID: 0}
+  m_fontMaterials: []
+  m_fontColor32:
+    serializedVersion: 2
+    rgba: 4278190080
+  m_fontColor: {r: 0, g: 0, b: 0, a: 1}
+  m_enableVertexGradient: 0
+  m_colorMode: 3
+  m_fontColorGradient:
+    topLeft: {r: 1, g: 1, b: 1, a: 1}
+    topRight: {r: 1, g: 1, b: 1, a: 1}
+    bottomLeft: {r: 1, g: 1, b: 1, a: 1}
+    bottomRight: {r: 1, g: 1, b: 1, a: 1}
+  m_fontColorGradientPreset: {fileID: 0}
+  m_spriteAsset: {fileID: 0}
+  m_tintAllSprites: 0
+  m_StyleSheet: {fileID: 0}
+  m_TextStyleHashCode: -1183493901
+  m_overrideHtmlColors: 0
+  m_faceColor:
+    serializedVersion: 2
+    rgba: 4294967295
+  m_fontSize: 45
+  m_fontSizeBase: 45
+  m_fontWeight: 400
+  m_enableAutoSizing: 0
+  m_fontSizeMin: 18
+  m_fontSizeMax: 72
+  m_fontStyle: 16
+  m_HorizontalAlignment: 1
+  m_VerticalAlignment: 256
+  m_textAlignment: 65535
+  m_characterSpacing: 0
+  m_characterHorizontalScale: 1
+  m_wordSpacing: 0
+  m_lineSpacing: 0
+  m_lineSpacingMax: 0
+  m_paragraphSpacing: 0
+  m_charWidthMaxAdj: 0
+  m_TextWrappingMode: 1
+  m_wordWrappingRatios: 0.4
+  m_overflowMode: 0
+  m_linkedTextComponent: {fileID: 0}
+  parentLinkedComponent: {fileID: 0}
+  m_enableKerning: 0
+  m_ActiveFontFeatures: 6e72656b
+  m_enableExtraPadding: 0
+  checkPaddingRequired: 0
+  m_isRichText: 1
+  m_EmojiFallbackSupport: 1
+  m_parseCtrlCharacters: 1
+  m_isOrthographic: 1
+  m_isCullingEnabled: 0
+  m_horizontalMapping: 0
+  m_verticalMapping: 0
+  m_uvLineOffset: 0
+  m_geometrySortingOrder: 0
+  m_IsTextObjectScaleStatic: 0
+  m_VertexBufferAutoSizeReduction: 0
+  m_useMaxVisibleDescender: 1
+  m_pageToDisplay: 1
+  m_margin: {x: 0, y: 2.7222898, z: -3.373169, w: 0}
+  m_isUsingLegacyAnimationComponent: 0
+  m_isVolumetricText: 0
+  m_hasFontAssetChanged: 0
+  m_baseMaterial: {fileID: 0}
+  m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
 --- !u!1 &8075890506519660295
 GameObject:
   m_ObjectHideFlags: 0
@@ -2972,8 +3764,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 388.995, y: -12775.157}
-  m_SizeDelta: {x: 777.99, y: 1238.304}
+  m_AnchoredPosition: {x: 388.995, y: -5029.529}
+  m_SizeDelta: {x: 777.99, y: 537.649}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &9075409493185570072
 CanvasRenderer:
@@ -3003,37 +3795,20 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Combat Interface
+  m_text: 'Starting a New Game now plays the Intro Cutscene.
 
+    Players can skip
+    the cutscene using the Skip button or the Esc key (#240).
 
-    Improved the combat HUD.
+    The Skip button
+    now uses an editable prefab.
 
+    Added the Intro Cutscene video and new glossary
+    terms (#234).
 
-    Fixed compilation
-    issues affecting the combat interface.
+    Updated the New Game scene button to load the IntroCutscene.
 
-
-    Fixed issues related to Matsuda''s
-    combat integration.
-
-
-    Updated Matsuda''s Skill Tree display so it appears
-    correctly above the panel frame.
-
-
-    Input System
-
-
-    Ensured keyboard input
-    works across all game mechanics and interfaces.
-
-
-    Improved compatibility
-    between keyboard and mouse controls, preventing input conflicts.
-
-
-    Applied
-    input fixes through scripts without requiring manual interface changes.'
+'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
   m_sharedMaterial: {fileID: -4590058019579560374, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
@@ -3137,7 +3912,7 @@ RectTransform:
   m_Children: []
   m_Father: {fileID: 7249755610287130044}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0, y: 0.9483182}
+  m_AnchorMin: {x: 0, y: 0.93253785}
   m_AnchorMax: {x: 1, y: 1}
   m_AnchoredPosition: {x: 0, y: 0}
   m_SizeDelta: {x: 20, y: 20}
@@ -3214,8 +3989,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 388.995, y: -6332.5615}
-  m_SizeDelta: {x: 777.99, y: 1463.537}
+  m_AnchoredPosition: {x: 388.995, y: -1841.583}
+  m_SizeDelta: {x: 777.99, y: 1016.022}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &5358863274877229466
 CanvasRenderer:
@@ -3245,49 +4020,50 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Environment & Materials
+  m_text: 'Graphics Settings
 
+    Expanded the Graphics menu with new options and
+    functionality:
 
-    Improved combat scene lighting.
+    Resolution settings functionality.
 
+    Frame Rate control.
 
-    Refined
-    enemy outlines.
+    Brightness
+    adjustment.
 
+    Motion Blur toggle.
 
-    Adjusted grass details in the combat environment.
+    Smooth Lighting toggle.
 
+    Screen
+    Shake toggle.
 
-    Fixed
-    and updated environmental materials.
+    Ground Details toggle.
 
+    Particle Effects toggle.
 
-    Updated the Protection Circle''s visual
-    glow.
+    Gameplay
+    Settings
 
+    Added new gameplay options and debugging shortcuts:
 
-    Improved character visibility behind environmental objects.
+    Overworld
+    and Combat FOV adjustments.
 
+    Scene transition shortcuts.
 
-    Visual
-    Effects
+    Win and lose
+    combat shortcuts.
 
+    Infinite Health.
 
-    Added new chest-opening effects.
+    100% Critical Hit Chance.
 
+    Instant
+    Kill.
 
-    Added wind and environmental
-    atmosphere effects.
-
-
-    Added safe and vault opening/closing effects.
-
-
-    Added
-    enemy visual effects.
-
-
-    Added whisper effects.'
+'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
   m_sharedMaterial: {fileID: -4590058019579560374, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
@@ -3393,7 +4169,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 388.995, y: -2691.0981}
+  m_AnchoredPosition: {x: 388.995, y: -708.922}
   m_SizeDelta: {x: 777.99, y: 93.594}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &8876177466797360383
@@ -3424,9 +4200,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'ENEMIES & CHARACTERES
-
-'
+  m_text: Character & Model Updates
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
   m_sharedMaterial: {fileID: -4590058019579560374, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
@@ -3532,8 +4306,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 388.995, y: -10731.682}
-  m_SizeDelta: {x: 777.99, y: 2661.465}
+  m_AnchoredPosition: {x: 388.995, y: -4277.742}
+  m_SizeDelta: {x: 777.99, y: 778.736}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &494051067729252911
 CanvasRenderer:
@@ -3563,70 +4337,19 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'Torch Mechanics
+  m_text: 'Fixed mouse wheel scrolling across interface panels, ensuring more consistent
+    vertical navigation.
 
+    Panels now automatically return to their first page
+    and initial scroll position whenever they are closed and reopened.
 
-    Added a 5-second cooldown when switching the torch
-    on or off.
+    The Settings
+    menu now always opens on the Graphics tab, regardless of the previously selected
+    tab.
 
-
-    Added an on-screen notification when the torch cannot be switched
-    due to cooldown.
-
-
-    Prevented the torch from being lit near the village.
-
-
-    The
-    torch now turns off automatically when entering the protected area.
-
-
-    Enemy
-    Threat & Pursuit
-
-
-    Added a new threat warning: "They see you".
-
-
-    Introduced
-    distant screams, subtle red visual pulses, camera shake, and music transitions
-    to reinforce the threat of being spotted.
-
-
-    Camera shake now increases gradually
-    as enemies approach and decreases as they move away.
-
-
-    Adjusted enemy detection
-    screams to prevent repeated playback during the same activation.
-
-
-    Exploration
-    Audio
-
-
-    Added directional ambient sounds at randomized positions and intervals
-    around the player, outside the village and combat.
-
-
-    Added distance-based
-    directional audio for torches and campfires.
-
-
-    Added proximity-based ambient
-    audio that responds to the corruption boundary.
-
-
-    Added sound effects for
-    opening chests and interacting with objects.
-
-
-    Added a dedicated musical
-    track for the village.
-
-
-    Improved music transitions when returning to exploration
-    to prevent threat music from playing incorrectly while the torch is off.'
+    Added a Restore Defaults button to the Settings menu, allowing players
+    to reset all settings to their default values, including Graphics, Audio, Gameplay,
+    and Key Bindings.'
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
   m_sharedMaterial: {fileID: -4590058019579560374, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
@@ -3732,7 +4455,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 388.995, y: -14085.982}
+  m_AnchoredPosition: {x: 388.995, y: -6220.561}
   m_SizeDelta: {x: 777.99, y: 93.594}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1179834057415389823
@@ -3763,7 +4486,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: FIXES & IMPROVEMENTS
+  m_text: Corruption System
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
   m_sharedMaterial: {fileID: -4590058019579560374, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
@@ -3869,7 +4592,7 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 388.995, y: -9354.152}
+  m_AnchoredPosition: {x: 388.995, y: -3841.5771}
   m_SizeDelta: {x: 777.99, y: 93.594}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!222 &1148561055339124031
@@ -3900,9 +4623,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 'EXPLORATION & ATMOSPHERE
-
-'
+  m_text: Navigation & Scrolling
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
   m_sharedMaterial: {fileID: -4590058019579560374, guid: 5f8e6024aadc5a046ade11ad5290a252, type: 2}
@@ -3974,17 +4695,3 @@ MonoBehaviour:
   m_hasFontAssetChanged: 0
   m_baseMaterial: {fileID: 0}
   m_maskOffset: {x: 0, y: 0, z: 0, w: 0}
---- !u!114 &6608081640843721502
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 5952824452889115378}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0270a85c63657a247946dfe0f43ced52, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::Systems.Audio.UIMenuAudio
-  onOpenSound: MapOpen
-  onCloseSound: MapClose

@@ -176,7 +176,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: Version Alpha 0.25
+  m_text: Version 1.0.0
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: c2ac164896ef5434b8ebd7e88fab17d9, type: 2}
   m_sharedMaterial: {fileID: 4354765918116594972, guid: c2ac164896ef5434b8ebd7e88fab17d9, type: 2}
@@ -321,6 +321,22 @@ MonoBehaviour:
   isDisabled: 0
   panelTransition: {fileID: 0}
   useCloseTransition: 1
+  panelToOpenName: 
+--- !u!114 &5651638419321769037
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 995677375124410404}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: fe77452b858b7964a8d0913d3e8dc450, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::UIElementSound
+  hoverSound: Hover
+  clickSound: Press
+  dragTickInterval: 0.1
 --- !u!1 &1180299974131658193
 GameObject:
   m_ObjectHideFlags: 0
@@ -703,6 +719,7 @@ MonoBehaviour:
   isDisabled: 0
   panelTransition: {fileID: 0}
   useCloseTransition: 1
+  panelToOpenName: 
 --- !u!114 &5064604898330587687
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1156,6 +1173,7 @@ MonoBehaviour:
   isDisabled: 0
   panelTransition: {fileID: 0}
   useCloseTransition: 1
+  panelToOpenName: 
 --- !u!114 &6623612850492560345
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1335,6 +1353,7 @@ MonoBehaviour:
   isDisabled: 0
   panelTransition: {fileID: 0}
   useCloseTransition: 1
+  panelToOpenName: 
 --- !u!114 &6936795269271087840
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -1888,7 +1907,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7c396f2d2b540cb4fbfa77470d242db0, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::SaveFileWiper
-  _saveFolderName: Saves
+  saveSlotManager: {fileID: 0}
+  saveFolderName: Saves
 --- !u!1 &7330677952987506439
 GameObject:
   m_ObjectHideFlags: 0
@@ -2507,18 +2527,3 @@ MonoBehaviour:
   m_ChildScaleWidth: 0
   m_ChildScaleHeight: 0
   m_ReverseArrangement: 0
---- !u!114 &5651638419321769037
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 995677375124410404}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: fe77452b858b7964a8d0913d3e8dc450, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::UIElementSound
-  hoverSound: Hover
-  clickSound: Press
-  dragTickInterval: 0.1
