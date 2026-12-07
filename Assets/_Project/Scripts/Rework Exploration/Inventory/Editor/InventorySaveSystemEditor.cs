@@ -24,7 +24,7 @@ namespace Core.Inventory.Editor
                 saveSystem.SaveAsync();
 
             if (GUILayout.Button("Load Inventory"))
-                _ = saveSystem.LoadAsync();
+                saveSystem.Load();
 
             EditorGUILayout.Space();
             if (GUILayout.Button("Delete Save (use before resizing)"))

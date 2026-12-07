@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Threading.Tasks;
 using Services.DebugUtilities;
 using UnityEngine;
 
@@ -9,7 +8,10 @@ namespace Core.Economy.Currency
 {
     /// <summary>
     /// Persists and restores a WalletSystem's state to/from its own JSON file,
-    /// resolving StorageableId ↔ ICoin via CoinRegistry.
+    /// resolving StorageableId ↔ ICoin via CoinRegistry. Loads when the scene
+    /// starts and saves on every balance change, so the wallet survives scene
+    /// changes (Overworld ↔ Combat). I/O is synchronous on purpose: the file is
+    /// tiny and the next scene must never read a half-written save.
     /// </summary>
     public sealed class WalletSaveSystem : MonoBehaviour
     {
@@ -21,9 +23,28 @@ namespace Core.Economy.Currency
 
         private string FullPath => Path.Combine(Application.persistentDataPath, _fileName);
 
-        public async void SaveAsync()
+        private bool _loaded;
+
+        private void Start()
+        {
+            if (!_loaded) Load();
+            if (_wallet != null) _wallet.OnBalanceChanged += HandleBalanceChanged;
+        }
+
+        private void OnDestroy()
+        {
+            if (_wallet != null) _wallet.OnBalanceChanged -= HandleBalanceChanged;
+        }
+
+        private void HandleBalanceChanged(ICoin coin, int balance) => SaveAsync();
+
+        /// <summary>Name kept because scene UnityEvents call it; the write itself is synchronous.</summary>
+        public void SaveAsync()
         {
             if (!Validate()) return;
+
+            // Before the load the wallet is empty: saving it would erase the player's coins.
+            if (!_loaded) return;
 
             var data = new WalletSaveData();
             foreach (var (coin, amount) in _wallet.Balances)
@@ -39,7 +60,7 @@ namespace Core.Economy.Currency
 
             try
             {
-                await File.WriteAllTextAsync(FullPath, json);
+                File.WriteAllText(FullPath, json);
                 Log(LogLevel.Debug, $"Wallet saved to '{FullPath}'.");
             }
             catch (Exception ex)
@@ -48,9 +69,10 @@ namespace Core.Economy.Currency
             }
         }
 
-        public async Task LoadAsync()
+        public void Load()
         {
             if (!Validate()) return;
+            _loaded = true;
 
             if (!File.Exists(FullPath))
             {
@@ -60,7 +82,7 @@ namespace Core.Economy.Currency
 
             try
             {
-                string json = await File.ReadAllTextAsync(FullPath);
+                string json = File.ReadAllText(FullPath);
                 var data = JsonUtility.FromJson<WalletSaveData>(json);
 
                 var resolved = new Dictionary<ICoin, int>();
@@ -102,6 +124,24 @@ namespace Core.Economy.Currency
             {
                 Log(LogLevel.Error, $"Failed to delete save: {ex.Message}");
             }
+        }
+
+        /// <summary>Penalty for dying or giving up: empties every wallet in the loaded scene and its save file.</summary>
+        public static void ClearSceneWallets()
+        {
+            foreach (var saveSystem in FindObjectsByType<WalletSaveSystem>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            {
+                saveSystem.ClearWallet();
+            }
+        }
+
+        private void ClearWallet()
+        {
+            if (!Validate()) return;
+
+            _loaded = true; // the empty wallet is intentional: a pending load must not bring the coins back
+            _wallet.RestoreState(null);
+            SaveAsync();
         }
 
         /// <summary>Cheat: raises every registered coin to at least <paramref name="targetBalance"/> and saves.</summary>

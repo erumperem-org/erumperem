@@ -35,5 +35,16 @@ namespace Core.Exploration.Items
         public IStorageStrategy StorageStrategy => _storageStrategy;
 
         public abstract void ExecuteItemEffect();
+
+        /// <summary>
+        /// Uses the item and reports the outcome to the player. Returning false
+        /// means nothing was applied, so the caller must NOT consume the item.
+        /// </summary>
+        public virtual bool TryUse(out string message)
+        {
+            ExecuteItemEffect();
+            message = $"{DisplayName} used.";
+            return true;
+        }
     }
 }

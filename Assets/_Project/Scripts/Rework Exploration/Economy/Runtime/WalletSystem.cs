@@ -15,7 +15,7 @@ namespace Core.Economy.Currency
     {
         private readonly Dictionary<ICoin, int> _balances = new();
 
-        /// <summary>Raised whenever a balance changes (deposit or spend).</summary>
+        /// <summary>Raised whenever a balance changes (deposit, spend or restore).</summary>
         public event Action<ICoin, int> OnBalanceChanged;
 
         public IReadOnlyDictionary<ICoin, int> Balances => _balances;
@@ -64,11 +64,20 @@ namespace Core.Economy.Currency
         /// </summary>
         public void RestoreState(IReadOnlyDictionary<ICoin, int> loadedBalances)
         {
+            var affected = new HashSet<ICoin>(_balances.Keys);
             _balances.Clear();
-            if (loadedBalances == null) return;
 
-            foreach (var (coin, amount) in loadedBalances)
-                _balances[coin] = amount;
+            if (loadedBalances != null)
+            {
+                foreach (var (coin, amount) in loadedBalances)
+                {
+                    _balances[coin] = amount;
+                    affected.Add(coin);
+                }
+            }
+
+            foreach (var coin in affected)
+                OnBalanceChanged?.Invoke(coin, GetBalance(coin));
         }
 
         private void Log(LogLevel level, string msg) =>

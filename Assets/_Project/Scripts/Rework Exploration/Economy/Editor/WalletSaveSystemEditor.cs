@@ -24,7 +24,7 @@ namespace Core.Economy.Currency.Editor
                 saveSystem.SaveAsync();
 
             if (GUILayout.Button("Load Wallet"))
-                _ = saveSystem.LoadAsync();
+                saveSystem.Load();
 
             EditorGUILayout.Space();
             if (GUILayout.Button("Delete Save"))

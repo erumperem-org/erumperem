@@ -721,6 +721,9 @@ namespace Erumperem.Combat
             // Stats de combate escritos na iniciativa deslocam o HP atual; reaplica o HP salvo do overworld.
             CombatExplorationBridge.Instance?.ReapplyCombatStartHitPoints(_runtime.State);
 
+            // Depois da iniciativa: CombatCharacterStatsRuntime reescreve os stats nesse evento.
+            CombatConsumableItems.ApplyPendingItems(_runtime.State);
+
             _turnAdvanceDriver.BeginRound(_runtime);
             _isBattleReady = true;
             _sessionHub?.RaiseCombatSessionReadyForUi(this);

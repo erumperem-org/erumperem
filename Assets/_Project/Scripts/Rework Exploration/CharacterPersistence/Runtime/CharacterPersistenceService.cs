@@ -87,4 +87,27 @@ public static class CharacterPersistenceService
             Debug.LogError($"[CharacterPersistenceService] Falha ao salvar em '{path}': {exception}");
         }
     }
+
+    /// <summary>
+    /// Apaga as posições salvas mantendo os papéis: no próximo load cada personagem aparece no seu
+    /// ponto de descanso. Síncrono para que a próxima cena nunca leia um save meio escrito.
+    /// </summary>
+    public static void ClearSavedPositions()
+    {
+        if (!TryGetSaveFilePath(out string path) || !File.Exists(path))
+        {
+            return; // sem save, o load já usa os pontos de descanso
+        }
+
+        try
+        {
+            var data = JsonUtility.FromJson<CharacterSaveData>(File.ReadAllText(path));
+            data.Records.Clear();
+            File.WriteAllText(path, JsonUtility.ToJson(data, prettyPrint: true));
+        }
+        catch (Exception exception)
+        {
+            Debug.LogError($"[CharacterPersistenceService] Falha ao limpar posições em '{path}': {exception}");
+        }
+    }
 }

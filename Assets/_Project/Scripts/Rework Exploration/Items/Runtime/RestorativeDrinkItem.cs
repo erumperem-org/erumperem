@@ -27,19 +27,23 @@ namespace Core.CharacterStats
 
         public float HealAmount => _healAmount;
 
-        public override void ExecuteItemEffect()
+        public override void ExecuteItemEffect() => TryUse(out _);
+
+        public override bool TryUse(out string message)
         {
+            message = "This item cannot be used right now.";
+
             if (_healAmount <= 0f)
             {
                 Log(LogLevel.Warning, $"'{StorageableId}' has Heal Amount 0 — nothing healed.");
-                return;
+                return false;
             }
 
             var controller = FindController();
             if (controller == null)
             {
                 Log(LogLevel.Error, $"'{StorageableId}': no PlayableCharacterController in the scene — nobody healed.");
-                return;
+                return false;
             }
 
             int healed = 0;
@@ -54,6 +58,12 @@ namespace Core.CharacterStats
             }
 
             Log(LogLevel.Debug, $"'{StorageableId}' healed {healed} character(s) by {_healAmount}.");
+            if (healed == 0) return false;
+
+            controller.Save();
+            ExplorationLoadContext.Instance?.SaveState();
+            message = $"Restored {_healAmount:0} health to every character.";
+            return true;
         }
 
         private static PlayableCharacterController FindController()
